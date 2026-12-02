@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="CodeAnalysis.props" Sdk="TedToolkit.Build.Sdk" />
+  <Import Project="NugetPackage.props" Sdk="TedToolkit.Build.Sdk" />
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+    <Title>TedToolkit.Raii</Title>
+    <Description>Minimal, thread-safe, Native AOT-compatible synchronous and asynchronous RAII guard base classes for modern .NET.</Description>
+    <IsAotCompatible>true</IsAotCompatible>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+  </PropertyGroup>
+
+</Project>

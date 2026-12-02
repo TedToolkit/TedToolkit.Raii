@@ -1,0 +1,292 @@
+// -----------------------------------------------------------------------
+// <copyright file="RaiiGuardTests.cs" company="TedToolkit">
+// Copyright (c) TedToolkit. All rights reserved.
+// Licensed under the LGPL-3.0 license. See COPYING, COPYING.LESSER file in the project root for full license information.
+// </copyright>
+// -----------------------------------------------------------------------
+
+using System.Runtime.CompilerServices;
+
+namespace TedToolkit.Raii.Tests;
+
+/// <summary>
+/// Tests for <see cref="RaiiGuard"/>.
+/// </summary>
+public sealed class RaiiGuardTests
+{
+    /// <summary>
+    /// Verifies that entering via a static factory and disposing runs Exit once and marks IsDisposed via IRaiiGuard.
+    /// </summary>
+    [Test]
+    public async Task Enter_And_Dispose_Runs_Exit_Once()
+    {
+        var log = new List<string>();
+        SimpleGuard guard;
+        using (guard = SimpleGuard.Enter(log))
+        {
+            IRaiiGuard raiiGuard = guard;
+            await Assert.That(raiiGuard.IsDisposed).IsFalse();
+            await Assert.That(log).IsEquivalentTo(["enter",]);
+        }
+
+        await Assert.That(guard.IsDisposed).IsTrue();
+        await Assert.That(log).IsEquivalentTo(["enter", "exit",]);
+    }
+
+    /// <summary>
+    /// Verifies that calling Dispose multiple times invokes Exit strictly once.
+    /// </summary>
+    [Test]
+    public async Task Dispose_Multiple_Times_Invokes_Exit_Once()
+    {
+        var guard = CountingGuard.Enter();
+        guard.Dispose();
+        guard.Dispose();
+        guard.Dispose();
+
+        await Assert.That(guard.ExitCount).IsEqualTo(1);
+        await Assert.That(guard.IsDisposed).IsTrue();
+    }
+
+    /// <summary>
+    /// Verifies that concurrent Dispose calls across multiple threads invoke Exit strictly once.
+    /// </summary>
+    [Test]
+    public async Task Concurrent_Dispose_Invokes_Exit_Once()
+    {
+        using var guard = CountingGuard.Enter();
+        using var gate = new ManualResetEventSlim(false);
+        var tasks = Enumerable.Range(0, 16)
+            .Select(_ => Task.Run(() =>
+            {
+                gate.Wait();
+                guard.Dispose();
+            }))
+            .ToArray();
+
+        gate.Set();
+        await Task.WhenAll(tasks);
+
+        await Assert.That(guard.ExitCount).IsEqualTo(1);
+        await Assert.That(guard.IsDisposed).IsTrue();
+    }
+
+    /// <summary>
+    /// Verifies that re-entrant Dispose inside Exit does not recurse or invoke Exit twice.
+    /// </summary>
+    [Test]
+    public async Task Reentrant_Dispose_Inside_Exit_Does_Not_Recurse()
+    {
+        var guard = ReentrantExitGuard.Enter();
+        guard.Dispose();
+
+        await Assert.That(guard.ExitCount).IsEqualTo(1);
+        await Assert.That(guard.IsDisposed).IsTrue();
+    }
+
+    /// <summary>
+    /// Verifies that when Exit throws, IsDisposed remains false and disposal can be retried until it succeeds.
+    /// </summary>
+    [Test]
+    public async Task Exit_Failure_Leaves_NotDisposed_And_Allows_Retry()
+    {
+        var guard = RetryableExitGuard.Enter(failNext: true);
+
+        await Assert.That(() => guard.Dispose()).Throws<InvalidOperationException>();
+        await Assert.That(guard.IsDisposed).IsFalse();
+        await Assert.That(guard.Attempts).IsEqualTo(1);
+
+        guard.FailNext = false;
+        guard.Dispose();
+
+        await Assert.That(guard.IsDisposed).IsTrue();
+        await Assert.That(guard.Attempts).IsEqualTo(2);
+
+        guard.Dispose();
+        await Assert.That(guard.Attempts).IsEqualTo(2);
+    }
+
+    /// <summary>
+    /// Verifies that ThrowIfDisposed throws ObjectDisposedException only after disposal succeeds.
+    /// </summary>
+    [Test]
+    public async Task ThrowIfDisposed_Throws_After_Dispose()
+    {
+        var guard = CountingGuard.Enter();
+        guard.EnsureNotDisposed();
+        guard.Dispose();
+
+        await Assert.That(() => guard.EnsureNotDisposed()).Throws<ObjectDisposedException>();
+    }
+
+    /// <summary>
+    /// Verifies that the finalizer invokes Exit when Dispose is forgotten.
+    /// </summary>
+    [Test]
+    public async Task Finalizer_Invokes_Exit_When_Dispose_Is_Forgotten()
+    {
+        var tracker = new FinalizerTracker();
+        CreateUnreferencedGuard(tracker);
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        await Assert.That(tracker.ExitCount).IsEqualTo(1);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void CreateUnreferencedGuard(FinalizerTracker tracker)
+    {
+#pragma warning disable CA2000
+        _ = FinalizerGuard.Enter(tracker);
+#pragma warning restore CA2000
+    }
+
+    private sealed class FinalizerTracker
+    {
+        private int _exitCount;
+
+        public int ExitCount
+        {
+            get
+            {
+                return Volatile.Read(ref _exitCount);
+            }
+        }
+
+        public void Increment()
+        {
+            Interlocked.Increment(ref _exitCount);
+        }
+    }
+
+    private sealed class FinalizerGuard : RaiiGuard
+    {
+        private readonly FinalizerTracker _tracker;
+
+        private FinalizerGuard(FinalizerTracker tracker)
+        {
+            _tracker = tracker;
+        }
+
+        public static FinalizerGuard Enter(FinalizerTracker tracker)
+        {
+            return new(tracker);
+        }
+
+        protected override void Exit()
+        {
+            _tracker.Increment();
+        }
+    }
+
+    private sealed class SimpleGuard : RaiiGuard
+    {
+        private readonly List<string> _log;
+
+        private SimpleGuard(List<string> log)
+        {
+            _log = log;
+        }
+
+        public static SimpleGuard Enter(List<string> log)
+        {
+            log.Add("enter");
+            return new(log);
+        }
+
+        protected override void Exit()
+        {
+            _log.Add("exit");
+        }
+    }
+
+    private sealed class CountingGuard : RaiiGuard
+    {
+        private int _exitCount;
+
+        private CountingGuard()
+        {
+        }
+
+        public int ExitCount
+        {
+            get
+            {
+                return Volatile.Read(ref _exitCount);
+            }
+        }
+
+        public static CountingGuard Enter()
+        {
+            return new();
+        }
+
+        public void EnsureNotDisposed()
+        {
+            ThrowIfDisposed();
+        }
+
+        protected override void Exit()
+        {
+            Interlocked.Increment(ref _exitCount);
+        }
+    }
+
+    private sealed class ReentrantExitGuard : RaiiGuard
+    {
+        private int _exitCount;
+
+        private ReentrantExitGuard()
+        {
+        }
+
+        public int ExitCount
+        {
+            get
+            {
+                return Volatile.Read(ref _exitCount);
+            }
+        }
+
+        public static ReentrantExitGuard Enter()
+        {
+            return new();
+        }
+
+        protected override void Exit()
+        {
+            Interlocked.Increment(ref _exitCount);
+            Dispose();
+        }
+    }
+
+    private sealed class RetryableExitGuard : RaiiGuard
+    {
+        private RetryableExitGuard(bool failNext)
+        {
+            FailNext = failNext;
+        }
+
+        public bool FailNext { get; set; }
+
+        public int Attempts { get; private set; }
+
+        public static RetryableExitGuard Enter(bool failNext)
+        {
+            return new(failNext);
+        }
+
+        protected override void Exit()
+        {
+            Attempts++;
+            if (!FailNext)
+            {
+                return;
+            }
+
+            throw new InvalidOperationException("Transient exit failure.");
+        }
+    }
+}
