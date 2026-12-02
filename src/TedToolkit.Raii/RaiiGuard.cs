@@ -5,6 +5,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace TedToolkit.Raii;
@@ -16,6 +17,10 @@ namespace TedToolkit.Raii;
 /// Derived types should acquire the resource in a <see langword="static"/> factory method before constructing
 /// the guard, keep the constructor non-public, and implement <see cref="Exit"/> to release the resource.
 /// </remarks>
+[SuppressMessage(
+    "Design",
+    "CA1063:Implement IDisposable Correctly",
+    Justification = "RaiiGuard enforces at-most-once cleanup through the Exit() template method rather than Dispose(bool).")]
 public abstract class RaiiGuard : IRaiiGuard, IDisposable
 {
     /// <summary>
@@ -38,7 +43,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// </summary>
     ~RaiiGuard()
     {
-        Dispose(false);
+        Dispose();
     }
 
     /// <inheritdoc />
@@ -62,21 +67,6 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// </remarks>
     public void Dispose()
     {
-        Dispose(true);
-        GC.SuppressFinalize(this);
-    }
-
-    /// <summary>
-    /// Releases the guarded resource.
-    /// </summary>
-    protected abstract void Exit();
-
-    /// <summary>
-    /// Releases the guarded resource at most once.
-    /// </summary>
-    /// <param name="disposing"><see langword="true"/> when called from <see cref="Dispose()"/>; <see langword="false"/> when called from the finalizer.</param>
-    protected virtual void Dispose(bool disposing)
-    {
         if (!_state.TryBeginExit())
         {
             return;
@@ -93,7 +83,13 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
         }
 
         _state.CompleteExit();
+        GC.SuppressFinalize(this);
     }
+
+    /// <summary>
+    /// Releases the guarded resource.
+    /// </summary>
+    protected abstract void Exit();
 
     /// <summary>
     /// Throws an <see cref="ObjectDisposedException"/> if this guard has already been disposed.
