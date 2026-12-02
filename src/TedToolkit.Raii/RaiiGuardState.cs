@@ -14,11 +14,11 @@ namespace TedToolkit.Raii;
 /// </summary>
 internal struct RaiiGuardState
 {
-    private const int Active = 0;
+    private const int ACTIVE = 0;
 
-    private const int Exiting = 1;
+    private const int EXITING = 1;
 
-    private const int Disposed = 2;
+    private const int DISPOSED = 2;
 
     private int _value;
 
@@ -30,7 +30,7 @@ internal struct RaiiGuardState
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            return Volatile.Read(ref _value) == Disposed;
+            return Volatile.Read(ref _value) == DISPOSED;
         }
     }
 
@@ -41,7 +41,7 @@ internal struct RaiiGuardState
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool TryBeginExit()
     {
-        return Interlocked.CompareExchange(ref _value, Exiting, Active) == Active;
+        return Interlocked.CompareExchange(ref _value, EXITING, ACTIVE) == ACTIVE;
     }
 
     /// <summary>
@@ -50,7 +50,7 @@ internal struct RaiiGuardState
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void CompleteExit()
     {
-        Interlocked.Exchange(ref _value, Disposed);
+        Interlocked.Exchange(ref _value, DISPOSED);
     }
 
     /// <summary>
@@ -59,6 +59,6 @@ internal struct RaiiGuardState
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RollbackExit()
     {
-        Interlocked.Exchange(ref _value, Active);
+        Interlocked.Exchange(ref _value, ACTIVE);
     }
 }
