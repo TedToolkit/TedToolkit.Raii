@@ -86,7 +86,9 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
             {
                 try
                 {
-                    await RunExitAsync(inExitContext).ConfigureAwait(false);
+                    // Flow the marker through cleanup so a re-entrant call can skip its own task.
+                    inExitContext.Value = true;
+                    await ExitAsync().ConfigureAwait(false);
                     GC.SuppressFinalize(this);
                     completion.SetResult();
                 }
@@ -123,12 +125,5 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
     protected void ThrowIfDisposed()
     {
         ObjectDisposedException.ThrowIf(IsDisposed, this);
-    }
-
-    private async ValueTask RunExitAsync(AsyncLocal<bool> inExitContext)
-    {
-        // Scope the re-entry marker to cleanup so it flows across awaits without marking the caller.
-        inExitContext.Value = true;
-        await ExitAsync().ConfigureAwait(false);
     }
 }
