@@ -65,7 +65,8 @@ using var guard = LockGuard.Enter(semaphore);
 ## Safety Guarantees
 
 - **No object constructed on enter failure**: Because `Enter` / `EnterAsync` is `static`, failing or canceling acquisition never even constructs a guard instance.
-- **At-most-once, thread-safe disposal**: Lock-free `Interlocked` transitions prevent duplicate, concurrent, or re-entrant `Exit` / `ExitAsync` executions.
+- **Thread-safe disposal**: Each guard runs one cleanup attempt at a time. A successful attempt completes disposal.
+- **Shared asynchronous disposal**: Concurrent `DisposeAsync()` callers await the same attempt and observe its result. Re-entrant calls in the execution context flowing from `ExitAsync()` complete immediately to avoid awaiting their own cleanup.
 - **Retryable exit on failure**: If `Exit` / `ExitAsync` throws, `IsDisposed` remains `false` so disposal can be retried.
 - **Finalizer fallback**: Both `RaiiGuard` and `AsyncRaiiGuard` provide a finalizer as a last-resort safeguard if disposal is forgotten (suppressed automatically on normal disposal via `GC.SuppressFinalize`).
 - **Common contract**: Both guards implement `IRaiiGuard` (`bool IsDisposed { get; }`).

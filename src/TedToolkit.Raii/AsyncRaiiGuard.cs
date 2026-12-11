@@ -10,7 +10,7 @@ using System.Runtime.CompilerServices;
 namespace TedToolkit.Raii;
 
 /// <summary>
-/// Base class for asynchronous RAII guards that guarantees thread-safe, at-most-once asynchronous cleanup.
+/// Base class for asynchronous RAII guards that serializes cleanup attempts until one succeeds.
 /// </summary>
 /// <remarks>
 /// Derived types should acquire the resource in a <see langword="static"/> asynchronous factory method before
@@ -19,9 +19,9 @@ namespace TedToolkit.Raii;
 public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
 {
     /// <summary>
-    /// Must remain non-readonly to avoid defensive copies when calling <see cref="Interlocked"/> operations.
+    /// Publishes the completed exit task to all callers. A failed exit clears the field to allow a retry.
     /// </summary>
-    private RaiiGuardState _state;
+    private ExitAttempt? _exitAttempt;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AsyncRaiiGuard"/> class.
@@ -55,39 +55,59 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            return _state.IsDisposed;
+            var completion = Volatile.Read(ref _exitAttempt)?.Completion.Task;
+            return completion is { IsCompletedSuccessfully: true, } && completion.Result.IsCompletedSuccessfully;
         }
     }
 
     /// <summary>
-    /// Releases the guarded resource asynchronously at most once.
+    /// Releases the guarded resource asynchronously.
     /// </summary>
     /// <remarks>
-    /// Calling <see cref="DisposeAsync"/> multiple times, concurrently, or re-entrantly from inside
-    /// <see cref="ExitAsync"/> is safe and never runs <see cref="ExitAsync"/> concurrently or after a successful exit.
-    /// If <see cref="ExitAsync"/> throws an exception, <see cref="IsDisposed"/> remains <see langword="false"/> so
-    /// disposal can be retried.
+    /// Concurrent callers await the same <see cref="ExitAsync"/> attempt and observe its result.
+    /// Re-entrant calls in the execution context flowing from <see cref="ExitAsync"/> complete immediately
+    /// to avoid awaiting their own cleanup. A successful exit completes disposal. If the exit throws,
+    /// <see cref="IsDisposed"/> remains <see langword="false"/> and a later call can retry.
     /// </remarks>
-    /// <returns>A <see cref="ValueTask"/> representing the asynchronous disposal operation.</returns>
+    /// <returns>A <see cref="ValueTask"/> that completes when the exit attempt finishes or immediately on re-entry.</returns>
     public async ValueTask DisposeAsync()
     {
-        if (!_state.TryBeginExit())
+        var attempt = Volatile.Read(ref _exitAttempt);
+        if (attempt is null)
+        {
+            var newAttempt = new ExitAttempt();
+            attempt = Interlocked.CompareExchange(ref _exitAttempt, newAttempt, null) ?? newAttempt;
+            if (attempt == newAttempt)
+            {
+                var exit = attempt.RunAsync(this);
+                try
+                {
+                    await exit.ConfigureAwait(false);
+                    GC.SuppressFinalize(this);
+                }
+                finally
+                {
+                    // Reset before publishing failure so a caller can retry as soon as it observes the exception.
+                    if (!exit.IsCompletedSuccessfully)
+                    {
+                        Volatile.Write(ref _exitAttempt, null);
+                    }
+
+                    attempt.Completion.SetResult(exit);
+                }
+
+                return;
+            }
+        }
+
+        var completion = attempt.Completion.Task;
+        if (!completion.IsCompleted && attempt.IsExecutingInCurrentContext)
         {
             return;
         }
 
-        try
-        {
-            await ExitAsync().ConfigureAwait(false);
-        }
-        catch
-        {
-            _state.RollbackExit();
-            throw;
-        }
-
-        _state.CompleteExit();
-        GC.SuppressFinalize(this);
+        var completedExit = await completion.ConfigureAwait(false);
+        await completedExit.ConfigureAwait(false);
     }
 
     /// <summary>
@@ -103,5 +123,29 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
     protected void ThrowIfDisposed()
     {
         ObjectDisposedException.ThrowIf(IsDisposed, this);
+    }
+
+    private sealed class ExitAttempt
+    {
+        /// <summary>
+        /// Identifies re-entry across awaits. The attempt-specific key also survives nested disposal of other guards.
+        /// </summary>
+        private readonly AsyncLocal<bool> _isExecuting = new();
+
+        public bool IsExecutingInCurrentContext
+        {
+            get
+            {
+                return _isExecuting.Value;
+            }
+        }
+
+        public TaskCompletionSource<Task> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public async Task RunAsync(AsyncRaiiGuard guard)
+        {
+            _isExecuting.Value = true;
+            await guard.ExitAsync().ConfigureAwait(false);
+        }
     }
 }

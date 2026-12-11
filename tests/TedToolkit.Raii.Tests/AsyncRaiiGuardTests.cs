@@ -14,6 +14,8 @@ namespace TedToolkit.Raii.Tests;
 /// </summary>
 public sealed class AsyncRaiiGuardTests
 {
+    private static readonly TimeSpan _timeout = TimeSpan.FromSeconds(10);
+
     /// <summary>
     /// Verifies that entering via a static async factory and disposing runs ExitAsync once and marks IsDisposed via IRaiiGuard.
     /// </summary>
@@ -48,27 +50,55 @@ public sealed class AsyncRaiiGuardTests
     }
 
     /// <summary>
-    /// Verifies that concurrent DisposeAsync calls invoke ExitAsync strictly once without re-entry.
+    /// Verifies that concurrent DisposeAsync calls wait for a single successful exit.
     /// </summary>
     [Test]
-    public async Task Concurrent_DisposeAsync_Invokes_ExitAsync_Once()
+    public async Task Concurrent_DisposeAsync_Waits_For_The_Running_ExitAsync()
     {
         var control = new SlowExitControl();
         var guard = await SlowExitAsyncGuard.EnterAsync(control);
 
         var firstDispose = guard.DisposeAsync().AsTask();
-        await control.ExitStarted.Task;
+        await control.ExitStarted.Task.WaitAsync(_timeout);
 
-        await guard.DisposeAsync();
-        await guard.DisposeAsync();
-        await Assert.That(control.ExitCount).IsEqualTo(1);
-        await Assert.That(guard.IsDisposed).IsFalse();
+        var secondDispose = guard.DisposeAsync().AsTask();
+        var secondCompletedBeforeExit = secondDispose.IsCompleted;
+        var disposedBeforeExit = guard.IsDisposed;
 
-        control.ReleaseExit.SetResult();
-        await firstDispose;
+        control.ReleaseExit.SetResult(null);
+        await Task.WhenAll(firstDispose, secondDispose).WaitAsync(_timeout);
 
+        await Assert.That(secondCompletedBeforeExit).IsFalse();
+        await Assert.That(disposedBeforeExit).IsFalse();
         await Assert.That(control.ExitCount).IsEqualTo(1);
         await Assert.That(guard.IsDisposed).IsTrue();
+    }
+
+    /// <summary>
+    /// Verifies that all waiting callers observe the original exit failure and disposal can be retried.
+    /// </summary>
+    [Test]
+    public async Task Concurrent_DisposeAsync_Shares_ExitAsync_Failure_And_Allows_Retry()
+    {
+        var control = new SlowExitControl();
+        var guard = await SlowExitAsyncGuard.EnterAsync(control);
+        var expected = new InvalidOperationException("Exit failed.");
+
+        var firstDispose = guard.DisposeAsync().AsTask();
+        await control.ExitStarted.Task.WaitAsync(_timeout);
+        var secondDispose = guard.DisposeAsync().AsTask();
+        control.ReleaseExit.SetResult(expected);
+
+        var firstFailure = await Assert.That(async () => await firstDispose.WaitAsync(_timeout)).Throws<InvalidOperationException>();
+        var secondFailure = await Assert.That(async () => await secondDispose.WaitAsync(_timeout)).Throws<InvalidOperationException>();
+        await Assert.That(firstFailure).IsSameReferenceAs(expected);
+        await Assert.That(secondFailure).IsSameReferenceAs(expected);
+        await Assert.That(guard.IsDisposed).IsFalse();
+        await Assert.That(control.ExitCount).IsEqualTo(1);
+
+        await guard.DisposeAsync().AsTask().WaitAsync(_timeout);
+        await Assert.That(guard.IsDisposed).IsTrue();
+        await Assert.That(control.ExitCount).IsEqualTo(2);
     }
 
     /// <summary>
@@ -78,7 +108,7 @@ public sealed class AsyncRaiiGuardTests
     public async Task Reentrant_DisposeAsync_Inside_ExitAsync_Does_Not_Recurse()
     {
         var guard = ReentrantExitAsyncGuard.Enter();
-        await guard.DisposeAsync();
+        await guard.DisposeAsync().AsTask().WaitAsync(_timeout);
 
         await Assert.That(guard.ExitCount).IsEqualTo(1);
         await Assert.That(guard.IsDisposed).IsTrue();
@@ -266,6 +296,8 @@ public sealed class AsyncRaiiGuardTests
         {
             Interlocked.Increment(ref _exitCount);
             await DisposeAsync();
+            await Task.Yield();
+            await DisposeAsync();
         }
     }
 
@@ -275,7 +307,7 @@ public sealed class AsyncRaiiGuardTests
 
         public TaskCompletionSource ExitStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public TaskCompletionSource ReleaseExit { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<Exception?> ReleaseExit { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public int ExitCount
         {
@@ -285,9 +317,9 @@ public sealed class AsyncRaiiGuardTests
             }
         }
 
-        public void IncrementExit()
+        public int IncrementExit()
         {
-            Interlocked.Increment(ref _exitCount);
+            return Interlocked.Increment(ref _exitCount);
         }
     }
 
@@ -309,9 +341,15 @@ public sealed class AsyncRaiiGuardTests
 
         protected override async ValueTask ExitAsync()
         {
-            _control.IncrementExit();
-            _control.ExitStarted.TrySetResult();
-            await _control.ReleaseExit.Task;
+            if (_control.IncrementExit() == 1)
+            {
+                _control.ExitStarted.SetResult();
+                var failure = await _control.ReleaseExit.Task;
+                if (failure is not null)
+                {
+                    throw failure;
+                }
+            }
         }
     }
 

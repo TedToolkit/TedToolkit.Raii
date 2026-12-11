@@ -10,7 +10,7 @@ using System.Runtime.CompilerServices;
 namespace TedToolkit.Raii;
 
 /// <summary>
-/// Lock-free internal state machine shared by <see cref="RaiiGuard"/> and <see cref="AsyncRaiiGuard"/>.
+/// Lock-free internal state machine for <see cref="RaiiGuard"/>.
 /// </summary>
 internal struct RaiiGuardState
 {
