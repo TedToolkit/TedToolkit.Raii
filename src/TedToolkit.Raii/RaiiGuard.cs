@@ -23,16 +23,9 @@ namespace TedToolkit.Raii;
     Justification = "RaiiGuard enforces at-most-once cleanup through the Exit() template method rather than Dispose(bool).")]
 public abstract class RaiiGuard : IRaiiGuard, IDisposable
 {
-    private const int ACTIVE = 0;
+    private readonly object _disposeLock = new();
 
-    private const int EXITING = 1;
-
-    private const int DISPOSED = 2;
-
-    /// <summary>
-    /// Tracks disposal. Its default value is <see cref="ACTIVE"/>.
-    /// </summary>
-    private int _state;
+    private bool _isDisposed;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RaiiGuard"/> class.
@@ -58,7 +51,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            return Volatile.Read(ref _state) == DISPOSED;
+            return Volatile.Read(ref _isDisposed);
         }
     }
 
@@ -66,35 +59,35 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// Releases the guarded resource at most once.
     /// </summary>
     /// <remarks>
-    /// Calling <see cref="Dispose()"/> multiple times, concurrently, or re-entrantly from inside <see cref="Exit"/>
-    /// is safe and never runs <see cref="Exit"/> concurrently or after a successful exit.
-    /// If <see cref="Exit"/> throws an exception, <see cref="IsDisposed"/> remains <see langword="false"/> so disposal
-    /// can be retried.
+    /// Concurrent callers wait for cleanup. Re-entrant calls on the cleanup thread return immediately so
+    /// <see cref="Exit"/> can finish. If <see cref="Exit"/> throws, a waiting or later caller can retry disposal.
     /// </remarks>
     public void Dispose()
     {
-        if (Interlocked.CompareExchange(ref _state, EXITING, ACTIVE) != ACTIVE)
+        if (IsDisposed || Monitor.IsEntered(_disposeLock))
         {
             return;
         }
 
-        try
+        lock (_disposeLock)
         {
-            Exit();
-        }
-        catch
-        {
-            Interlocked.Exchange(ref _state, ACTIVE);
-            throw;
-        }
+            if (_isDisposed)
+            {
+                return;
+            }
 
-        Interlocked.Exchange(ref _state, DISPOSED);
-        GC.SuppressFinalize(this);
+            Exit();
+            GC.SuppressFinalize(this);
+            Volatile.Write(ref _isDisposed, true);
+        }
     }
 
     /// <summary>
     /// Releases the guarded resource.
     /// </summary>
+    /// <remarks>
+    /// Any work this method waits for on another thread must finish independently of a concurrent <see cref="Dispose"/> call.
+    /// </remarks>
     protected abstract void Exit();
 
     /// <summary>
