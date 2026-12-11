@@ -117,14 +117,15 @@ public sealed class RaiiGuardTests
     }
 
     /// <summary>
-    /// Verifies that re-entrant Dispose inside Exit does not recurse or invoke Exit twice.
+    /// Verifies that same-thread re-entry returns while cleanup is still running and the outer call completes disposal.
     /// </summary>
     [Test]
-    public async Task Reentrant_Dispose_Inside_Exit_Does_Not_Recurse()
+    public async Task Reentrant_Dispose_Returns_While_Exit_Is_Running()
     {
         var guard = ReentrantExitGuard.Enter();
         guard.Dispose();
 
+        await Assert.That(guard.IsDisposedAfterReentry).IsFalse();
         await Assert.That(guard.ExitCount).IsEqualTo(1);
         await Assert.That(guard.IsDisposed).IsTrue();
     }
@@ -299,6 +300,8 @@ public sealed class RaiiGuardTests
             }
         }
 
+        public bool? IsDisposedAfterReentry { get; private set; }
+
         public static ReentrantExitGuard Enter()
         {
             return new();
@@ -308,6 +311,7 @@ public sealed class RaiiGuardTests
         {
             Interlocked.Increment(ref _exitCount);
             Dispose();
+            IsDisposedAfterReentry = IsDisposed;
         }
     }
 
