@@ -18,10 +18,13 @@ namespace TedToolkit.Raii;
 /// </remarks>
 public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
 {
+    private static readonly Task<Task> _disposedTask = Task.FromResult(Task.CompletedTask);
+
     /// <summary>
-    /// Publishes the completed exit task to all callers. A failed exit clears the field to allow a retry.
+    /// Holds <see langword="null"/> when disposal can start, the shared completion task while cleanup runs,
+    /// or <see cref="_disposedTask"/> after successful cleanup.
     /// </summary>
-    private ExitAttempt? _exitAttempt;
+    private Task<Task>? _exitTask;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AsyncRaiiGuard"/> class.
@@ -55,8 +58,7 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            var completion = Volatile.Read(ref _exitAttempt)?.Completion.Task;
-            return completion is { IsCompletedSuccessfully: true, } && completion.Result.IsCompletedSuccessfully;
+            return Volatile.Read(ref _exitTask) == _disposedTask;
         }
     }
 
@@ -72,14 +74,15 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
     /// <returns>A <see cref="ValueTask"/> that completes when the exit attempt finishes or immediately on re-entry.</returns>
     public async ValueTask DisposeAsync()
     {
-        var attempt = Volatile.Read(ref _exitAttempt);
-        if (attempt is null)
+        var exitTask = Volatile.Read(ref _exitTask);
+        if (exitTask is null)
         {
-            var newAttempt = new ExitAttempt();
-            attempt = Interlocked.CompareExchange(ref _exitAttempt, newAttempt, null) ?? newAttempt;
-            if (attempt == newAttempt)
+            var isExecuting = new AsyncLocal<bool>();
+            var completion = new TaskCompletionSource<Task>(isExecuting, TaskCreationOptions.RunContinuationsAsynchronously);
+            exitTask = Interlocked.CompareExchange(ref _exitTask, completion.Task, null);
+            if (exitTask is null)
             {
-                var exit = attempt.RunAsync(this);
+                var exit = RunExitAsync(isExecuting);
                 try
                 {
                     await exit.ConfigureAwait(false);
@@ -87,26 +90,21 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
                 }
                 finally
                 {
-                    // Reset before publishing failure so a caller can retry as soon as it observes the exception.
-                    if (!exit.IsCompletedSuccessfully)
-                    {
-                        Volatile.Write(ref _exitAttempt, null);
-                    }
-
-                    attempt.Completion.SetResult(exit);
+                    // Set the next state before waking callers so they can observe disposal or retry immediately.
+                    Volatile.Write(ref _exitTask, exit.IsCompletedSuccessfully ? _disposedTask : null);
+                    completion.SetResult(exit);
                 }
 
                 return;
             }
         }
 
-        var completion = attempt.Completion.Task;
-        if (!completion.IsCompleted && attempt.IsExecutingInCurrentContext)
+        if (exitTask == _disposedTask || (!exitTask.IsCompleted && exitTask.AsyncState is AsyncLocal<bool> { Value: true, }))
         {
             return;
         }
 
-        var completedExit = await completion.ConfigureAwait(false);
+        var completedExit = await exitTask.ConfigureAwait(false);
         await completedExit.ConfigureAwait(false);
     }
 
@@ -125,27 +123,10 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
         ObjectDisposedException.ThrowIf(IsDisposed, this);
     }
 
-    private sealed class ExitAttempt
+    private async Task RunExitAsync(AsyncLocal<bool> isExecuting)
     {
-        /// <summary>
-        /// Identifies re-entry across awaits. The attempt-specific key also survives nested disposal of other guards.
-        /// </summary>
-        private readonly AsyncLocal<bool> _isExecuting = new();
-
-        public bool IsExecutingInCurrentContext
-        {
-            get
-            {
-                return _isExecuting.Value;
-            }
-        }
-
-        public TaskCompletionSource<Task> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        public async Task RunAsync(AsyncRaiiGuard guard)
-        {
-            _isExecuting.Value = true;
-            await guard.ExitAsync().ConfigureAwait(false);
-        }
+        // Scope the re-entry marker to cleanup so it flows across awaits without marking the caller.
+        isExecuting.Value = true;
+        await ExitAsync().ConfigureAwait(false);
     }
 }
