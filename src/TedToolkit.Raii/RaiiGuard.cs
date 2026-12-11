@@ -23,7 +23,7 @@ namespace TedToolkit.Raii;
     Justification = "RaiiGuard enforces at-most-once cleanup through the Exit() template method rather than Dispose(bool).")]
 public abstract class RaiiGuard : IRaiiGuard, IDisposable
 {
-    private readonly object _disposeLock = new();
+    private readonly object _locker = new();
 
     private bool _isDisposed;
 
@@ -64,12 +64,13 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// </remarks>
     public void Dispose()
     {
-        if (IsDisposed || Monitor.IsEntered(_disposeLock))
+        // A re-entrant caller already owns the monitor and can let the running Exit finish.
+        if (IsDisposed || Monitor.IsEntered(_locker))
         {
             return;
         }
 
-        lock (_disposeLock)
+        lock (_locker)
         {
             if (_isDisposed)
             {
