@@ -5,6 +5,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace TedToolkit.Raii;
@@ -18,13 +19,13 @@ namespace TedToolkit.Raii;
 /// </remarks>
 public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
 {
-    private static readonly Task<Task> _disposedTask = Task.FromResult(Task.CompletedTask);
+    private static readonly Task _disposedTask = Task.CompletedTask;
 
     /// <summary>
     /// Holds <see langword="null"/> when disposal can start, the shared completion task while cleanup runs,
     /// or <see cref="_disposedTask"/> after successful cleanup.
     /// </summary>
-    private Task<Task>? _exitTask;
+    private Task? _exitTask;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AsyncRaiiGuard"/> class.
@@ -72,40 +73,45 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
     /// <see cref="IsDisposed"/> remains <see langword="false"/> and a later call can retry.
     /// </remarks>
     /// <returns>A <see cref="ValueTask"/> that completes when the exit attempt finishes or immediately on re-entry.</returns>
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "Every cleanup exception is propagated through the shared task.")]
     public async ValueTask DisposeAsync()
     {
         var exitTask = Volatile.Read(ref _exitTask);
         if (exitTask is null)
         {
             var isExecuting = new AsyncLocal<bool>();
-            var completion = new TaskCompletionSource<Task>(isExecuting, TaskCreationOptions.RunContinuationsAsynchronously);
+            var completion = new TaskCompletionSource(isExecuting, TaskCreationOptions.RunContinuationsAsynchronously);
             exitTask = Interlocked.CompareExchange(ref _exitTask, completion.Task, null);
             if (exitTask is null)
             {
-                var exit = RunExitAsync(isExecuting);
                 try
                 {
-                    await exit.ConfigureAwait(false);
+                    await RunExitAsync(isExecuting).ConfigureAwait(false);
                     GC.SuppressFinalize(this);
+                    Volatile.Write(ref _exitTask, _disposedTask);
+                    completion.SetResult();
                 }
-                finally
+                catch (Exception exception)
                 {
-                    // Set the next state before waking callers so they can observe disposal or retry immediately.
-                    Volatile.Write(ref _exitTask, exit.IsCompletedSuccessfully ? _disposedTask : null);
-                    completion.SetResult(exit);
+                    // Clear the attempt before waking callers. Forward the original exception so each
+                    // caller's async ValueTask preserves cancellation.
+                    Volatile.Write(ref _exitTask, null);
+                    completion.SetException(exception);
                 }
 
-                return;
+                exitTask = completion.Task;
             }
         }
 
-        if (exitTask == _disposedTask || (!exitTask.IsCompleted && exitTask.AsyncState is AsyncLocal<bool> { Value: true, }))
+        if (!exitTask.IsCompleted && exitTask.AsyncState is AsyncLocal<bool> { Value: true, })
         {
             return;
         }
 
-        var completedExit = await exitTask.ConfigureAwait(false);
-        await completedExit.ConfigureAwait(false);
+        await exitTask.ConfigureAwait(false);
     }
 
     /// <summary>
@@ -123,7 +129,7 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
         ObjectDisposedException.ThrowIf(IsDisposed, this);
     }
 
-    private async Task RunExitAsync(AsyncLocal<bool> isExecuting)
+    private async ValueTask RunExitAsync(AsyncLocal<bool> isExecuting)
     {
         // Scope the re-entry marker to cleanup so it flows across awaits without marking the caller.
         isExecuting.Value = true;

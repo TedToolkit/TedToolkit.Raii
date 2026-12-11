@@ -75,24 +75,30 @@ public sealed class AsyncRaiiGuardTests
     }
 
     /// <summary>
-    /// Verifies that all waiting callers observe the original exit failure and disposal can be retried.
+    /// Verifies that all waiting callers observe the original failure or cancellation and disposal can be retried.
     /// </summary>
     [Test]
-    public async Task Concurrent_DisposeAsync_Shares_ExitAsync_Failure_And_Allows_Retry()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Concurrent_DisposeAsync_Shares_Failure_Or_Cancellation_And_Allows_Retry(bool canceled)
     {
         var control = new SlowExitControl();
         var guard = await SlowExitAsyncGuard.EnterAsync(control);
-        var expected = new InvalidOperationException("Exit failed.");
+        Exception expected = canceled
+            ? new OperationCanceledException(new CancellationToken(canceled: true))
+            : new InvalidOperationException("Exit failed.");
 
         var firstDispose = guard.DisposeAsync().AsTask();
         await control.ExitStarted.Task.WaitAsync(_timeout);
         var secondDispose = guard.DisposeAsync().AsTask();
         control.ReleaseExit.SetResult(expected);
 
-        var firstFailure = await Assert.That(async () => await firstDispose.WaitAsync(_timeout)).Throws<InvalidOperationException>();
-        var secondFailure = await Assert.That(async () => await secondDispose.WaitAsync(_timeout)).Throws<InvalidOperationException>();
+        var firstFailure = await Assert.That(async () => await firstDispose.WaitAsync(_timeout)).ThrowsException();
+        var secondFailure = await Assert.That(async () => await secondDispose.WaitAsync(_timeout)).ThrowsException();
         await Assert.That(firstFailure).IsSameReferenceAs(expected);
         await Assert.That(secondFailure).IsSameReferenceAs(expected);
+        await Assert.That(firstDispose.IsCanceled).IsEqualTo(canceled);
+        await Assert.That(secondDispose.IsCanceled).IsEqualTo(canceled);
         await Assert.That(guard.IsDisposed).IsFalse();
         await Assert.That(control.ExitCount).IsEqualTo(1);
 
