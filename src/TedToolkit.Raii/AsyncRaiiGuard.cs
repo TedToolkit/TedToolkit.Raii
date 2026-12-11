@@ -81,8 +81,9 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
         {
             var inExitContext = new AsyncLocal<bool>();
             var completion = new TaskCompletionSource(inExitContext, TaskCreationOptions.RunContinuationsAsynchronously);
-            exitTask = Interlocked.CompareExchange(ref _exitTask, completion.Task, null);
-            if (exitTask is null)
+            var existingTask = Interlocked.CompareExchange(ref _exitTask, completion.Task, null);
+            exitTask = existingTask ?? completion.Task;
+            if (existingTask is null)
             {
                 try
                 {
@@ -99,8 +100,6 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
                     Volatile.Write(ref _exitTask, null);
                     completion.SetException(exception);
                 }
-
-                exitTask = completion.Task;
             }
         }
 
