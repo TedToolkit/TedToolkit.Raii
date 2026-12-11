@@ -23,10 +23,16 @@ namespace TedToolkit.Raii;
     Justification = "RaiiGuard enforces at-most-once cleanup through the Exit() template method rather than Dispose(bool).")]
 public abstract class RaiiGuard : IRaiiGuard, IDisposable
 {
+    private const int ACTIVE = 0;
+
+    private const int EXITING = 1;
+
+    private const int DISPOSED = 2;
+
     /// <summary>
-    /// Must remain non-readonly to avoid defensive copies when calling <see cref="Interlocked"/> operations.
+    /// Tracks disposal. Its default value is <see cref="ACTIVE"/>.
     /// </summary>
-    private RaiiGuardState _state;
+    private int _state;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RaiiGuard"/> class.
@@ -52,7 +58,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            return _state.IsDisposed;
+            return Volatile.Read(ref _state) == DISPOSED;
         }
     }
 
@@ -67,7 +73,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// </remarks>
     public void Dispose()
     {
-        if (!_state.TryBeginExit())
+        if (Interlocked.CompareExchange(ref _state, EXITING, ACTIVE) != ACTIVE)
         {
             return;
         }
@@ -78,11 +84,11 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
         }
         catch
         {
-            _state.RollbackExit();
+            Interlocked.Exchange(ref _state, ACTIVE);
             throw;
         }
 
-        _state.CompleteExit();
+        Interlocked.Exchange(ref _state, DISPOSED);
         GC.SuppressFinalize(this);
     }
 
