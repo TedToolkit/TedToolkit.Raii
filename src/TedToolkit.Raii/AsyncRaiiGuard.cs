@@ -19,11 +19,8 @@ namespace TedToolkit.Raii;
 /// </remarks>
 public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
 {
-    private static readonly Task _disposedTask = Task.CompletedTask;
-
     /// <summary>
-    /// Holds <see langword="null"/> when disposal can start, the shared completion task while cleanup runs,
-    /// or <see cref="_disposedTask"/> after successful cleanup.
+    /// Holds the shared disposal task. A missing task allows a new attempt, and a successful task marks disposal complete.
     /// </summary>
     private Task? _exitTask;
 
@@ -59,7 +56,7 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            return Volatile.Read(ref _exitTask) == _disposedTask;
+            return Volatile.Read(ref _exitTask)?.IsCompletedSuccessfully == true;
         }
     }
 
@@ -82,16 +79,15 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
         var exitTask = Volatile.Read(ref _exitTask);
         if (exitTask is null)
         {
-            var isExecuting = new AsyncLocal<bool>();
-            var completion = new TaskCompletionSource(isExecuting, TaskCreationOptions.RunContinuationsAsynchronously);
+            var inExitContext = new AsyncLocal<bool>();
+            var completion = new TaskCompletionSource(inExitContext, TaskCreationOptions.RunContinuationsAsynchronously);
             exitTask = Interlocked.CompareExchange(ref _exitTask, completion.Task, null);
             if (exitTask is null)
             {
                 try
                 {
-                    await RunExitAsync(isExecuting).ConfigureAwait(false);
+                    await RunExitAsync(inExitContext).ConfigureAwait(false);
                     GC.SuppressFinalize(this);
-                    Volatile.Write(ref _exitTask, _disposedTask);
                     completion.SetResult();
                 }
                 catch (Exception exception)
@@ -129,10 +125,10 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
         ObjectDisposedException.ThrowIf(IsDisposed, this);
     }
 
-    private async ValueTask RunExitAsync(AsyncLocal<bool> isExecuting)
+    private async ValueTask RunExitAsync(AsyncLocal<bool> inExitContext)
     {
         // Scope the re-entry marker to cleanup so it flows across awaits without marking the caller.
-        isExecuting.Value = true;
+        inExitContext.Value = true;
         await ExitAsync().ConfigureAwait(false);
     }
 }
