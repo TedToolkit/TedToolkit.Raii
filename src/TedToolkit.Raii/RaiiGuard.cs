@@ -23,10 +23,13 @@ namespace TedToolkit.Raii;
     Justification = "RaiiGuard enforces at-most-once cleanup through the Exit() template method rather than Dispose(bool).")]
 public abstract class RaiiGuard : IRaiiGuard, IDisposable
 {
-    /// <summary>
-    /// Must remain non-readonly to avoid defensive copies when calling <see cref="Interlocked"/> operations.
-    /// </summary>
-    private RaiiGuardState _state;
+#if NET9_0_OR_GREATER
+    private readonly Lock _locker = new();
+#else
+    private readonly object _locker = new();
+#endif
+
+    private bool _isDisposed;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RaiiGuard"/> class.
@@ -52,7 +55,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            return _state.IsDisposed;
+            return Volatile.Read(ref _isDisposed);
         }
     }
 
@@ -60,35 +63,40 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// Releases the guarded resource at most once.
     /// </summary>
     /// <remarks>
-    /// Calling <see cref="Dispose()"/> multiple times, concurrently, or re-entrantly from inside <see cref="Exit"/>
-    /// is safe and never runs <see cref="Exit"/> concurrently or after a successful exit.
-    /// If <see cref="Exit"/> throws an exception, <see cref="IsDisposed"/> remains <see langword="false"/> so disposal
-    /// can be retried.
+    /// Concurrent callers wait for cleanup. Re-entrant calls on the cleanup thread return immediately so
+    /// <see cref="Exit"/> can finish. If <see cref="Exit"/> throws, a waiting or later caller can retry disposal.
     /// </remarks>
     public void Dispose()
     {
-        if (!_state.TryBeginExit())
+        // A re-entrant caller already owns the lock and can let the running Exit finish.
+#if NET9_0_OR_GREATER
+        if (IsDisposed || _locker.IsHeldByCurrentThread)
+#else
+        if (IsDisposed || Monitor.IsEntered(_locker))
+#endif
         {
             return;
         }
 
-        try
+        lock (_locker)
         {
-            Exit();
-        }
-        catch
-        {
-            _state.RollbackExit();
-            throw;
-        }
+            if (_isDisposed)
+            {
+                return;
+            }
 
-        _state.CompleteExit();
-        GC.SuppressFinalize(this);
+            Exit();
+            GC.SuppressFinalize(this);
+            Volatile.Write(ref _isDisposed, true);
+        }
     }
 
     /// <summary>
     /// Releases the guarded resource.
     /// </summary>
+    /// <remarks>
+    /// Any work this method waits for on another thread must finish independently of a concurrent <see cref="Dispose"/> call.
+    /// </remarks>
     protected abstract void Exit();
 
     /// <summary>

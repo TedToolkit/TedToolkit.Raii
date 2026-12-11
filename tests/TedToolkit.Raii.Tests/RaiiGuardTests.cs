@@ -72,14 +72,60 @@ public sealed class RaiiGuardTests
     }
 
     /// <summary>
-    /// Verifies that re-entrant Dispose inside Exit does not recurse or invoke Exit twice.
+    /// Verifies that a concurrent Dispose call returns only after the running exit completes.
     /// </summary>
     [Test]
-    public async Task Reentrant_Dispose_Inside_Exit_Does_Not_Recurse()
+    public async Task Concurrent_Dispose_Waits_For_The_Running_Exit()
+    {
+        var timeout = TimeSpan.FromSeconds(10);
+        var exitStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var releaseExit = new ManualResetEventSlim();
+        using var guard = CountingGuard.Enter(() =>
+        {
+            exitStarted.SetResult();
+            releaseExit.Wait();
+        });
+
+        var firstDispose = Task.Run(guard.Dispose);
+        Task<bool> secondDispose;
+        try
+        {
+            await exitStarted.Task.WaitAsync(timeout);
+            var secondStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            secondDispose = Task.Factory.StartNew(
+                () =>
+                {
+                    secondStarted.SetResult();
+                    guard.Dispose();
+                    return guard.IsDisposed;
+                },
+                CancellationToken.None,
+                TaskCreationOptions.LongRunning,
+                TaskScheduler.Default);
+            await secondStarted.Task.WaitAsync(timeout);
+            await Assert.That(() => secondDispose.WaitAsync(TimeSpan.FromMilliseconds(250))).Throws<TimeoutException>();
+        }
+        finally
+        {
+            releaseExit.Set();
+        }
+
+        await firstDispose.WaitAsync(timeout);
+        var disposedWhenSecondReturned = await secondDispose.WaitAsync(timeout);
+        await Assert.That(disposedWhenSecondReturned).IsTrue();
+        await Assert.That(guard.ExitCount).IsEqualTo(1);
+    }
+
+    /// <summary>
+    /// Verifies that same-thread re-entry returns while cleanup is still running and the outer call completes disposal.
+    /// </summary>
+    [Test]
+    public async Task Reentrant_Dispose_Returns_While_Exit_Is_Running()
     {
         var guard = ReentrantExitGuard.Enter();
         guard.Dispose();
 
+        await Assert.That(guard.IsDisposedAfterReentry).IsFalse();
         await Assert.That(guard.ExitCount).IsEqualTo(1);
         await Assert.That(guard.IsDisposed).IsTrue();
     }
@@ -204,10 +250,13 @@ public sealed class RaiiGuardTests
 
     private sealed class CountingGuard : RaiiGuard
     {
+        private readonly Action? _onExit;
+
         private int _exitCount;
 
-        private CountingGuard()
+        private CountingGuard(Action? onExit)
         {
+            _onExit = onExit;
         }
 
         public int ExitCount
@@ -218,9 +267,9 @@ public sealed class RaiiGuardTests
             }
         }
 
-        public static CountingGuard Enter()
+        public static CountingGuard Enter(Action? onExit = null)
         {
-            return new();
+            return new(onExit);
         }
 
         public void EnsureNotDisposed()
@@ -231,6 +280,7 @@ public sealed class RaiiGuardTests
         protected override void Exit()
         {
             Interlocked.Increment(ref _exitCount);
+            _onExit?.Invoke();
         }
     }
 
@@ -250,6 +300,8 @@ public sealed class RaiiGuardTests
             }
         }
 
+        public bool? IsDisposedAfterReentry { get; private set; }
+
         public static ReentrantExitGuard Enter()
         {
             return new();
@@ -259,6 +311,7 @@ public sealed class RaiiGuardTests
         {
             Interlocked.Increment(ref _exitCount);
             Dispose();
+            IsDisposedAfterReentry = IsDisposed;
         }
     }
 
