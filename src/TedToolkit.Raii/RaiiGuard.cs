@@ -29,7 +29,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     private readonly object _locker = new();
 #endif
 
-    private int _state;
+    private volatile RaiiGuardState _state;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RaiiGuard"/> class.
@@ -71,7 +71,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            return (RaiiGuardState)Volatile.Read(ref _state);
+            return _state;
         }
     }
 
@@ -96,24 +96,24 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
 
         lock (_locker)
         {
-            if (_state == (int)RaiiGuardState.Disposed)
+            if (_state == RaiiGuardState.Disposed)
             {
                 return;
             }
 
-            Volatile.Write(ref _state, (int)RaiiGuardState.Disposing);
+            _state = RaiiGuardState.Disposing;
             try
             {
                 Exit();
             }
             catch
             {
-                Volatile.Write(ref _state, (int)RaiiGuardState.Active);
+                _state = RaiiGuardState.Active;
                 throw;
             }
 
             GC.SuppressFinalize(this);
-            Volatile.Write(ref _state, (int)RaiiGuardState.Disposed);
+            _state = RaiiGuardState.Disposed;
         }
     }
 

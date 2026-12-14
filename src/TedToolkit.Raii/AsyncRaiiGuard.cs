@@ -39,15 +39,7 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
     /// </summary>
     ~AsyncRaiiGuard()
     {
-        var task = DisposeAsync();
-        if (task.IsCompleted)
-        {
-            task.GetAwaiter().GetResult();
-        }
-        else
-        {
-            task.AsTask().GetAwaiter().GetResult();
-        }
+        DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
 
     /// <inheritdoc />
@@ -72,15 +64,12 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            var exitTask = Volatile.Read(ref _exitTask);
-            if (exitTask is null)
+            return Volatile.Read(ref _exitTask) switch
             {
-                return RaiiGuardState.Active;
-            }
-
-            return exitTask.IsCompletedSuccessfully
-                ? RaiiGuardState.Disposed
-                : RaiiGuardState.Disposing;
+                null => RaiiGuardState.Active,
+                { IsCompletedSuccessfully: true, } => RaiiGuardState.Disposed,
+                _ => RaiiGuardState.Disposing,
+            };
         }
     }
 
