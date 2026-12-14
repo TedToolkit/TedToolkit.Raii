@@ -181,6 +181,114 @@ public sealed class RaiiGuardTests
         await Assert.That(tracker.ExitCount).IsEqualTo(1);
     }
 
+    /// <summary>
+    /// Verifies that State transitions from Active to Disposing during Exit and Disposed after Dispose,
+    /// and that ThrowIfDisposingOrDisposed throws during Exit while ThrowIfDisposed does not.
+    /// </summary>
+    [Test]
+    public async Task State_Transitions_And_ThrowIfDisposingOrDisposed_During_Lifecycle()
+    {
+        var guard = StateObservingGuard.Enter();
+
+        await Assert.That(guard.CurrentState).IsEqualTo(RaiiGuardState.Active);
+        guard.EnsureNotDisposed();
+        guard.EnsureActive();
+
+        guard.Dispose();
+
+        await Assert.That(guard.StateDuringExit).IsEqualTo(RaiiGuardState.Disposing);
+        await Assert.That(guard.ThrowIfDisposedThrewDuringExit).IsFalse();
+        await Assert.That(guard.ThrowIfDisposingOrDisposedThrewDuringExit).IsTrue();
+        await Assert.That(guard.CurrentState).IsEqualTo(RaiiGuardState.Disposed);
+        await Assert.That(() => guard.EnsureNotDisposed()).Throws<ObjectDisposedException>();
+        await Assert.That(() => guard.EnsureActive()).Throws<ObjectDisposedException>();
+    }
+
+    /// <summary>
+    /// Verifies that re-entrant Dispose inside Exit preserves Disposing state until the outer Dispose completes.
+    /// </summary>
+    [Test]
+    public async Task Reentrant_Dispose_Keeps_Disposing_State_Until_Outer_Completes()
+    {
+        var guard = ReentrantExitGuard.Enter();
+        guard.Dispose();
+
+        await Assert.That(guard.StateAfterReentry).IsEqualTo(RaiiGuardState.Disposing);
+        await Assert.That(guard.ThrowIfDisposingOrDisposedThrewAfterReentry).IsTrue();
+        await Assert.That(guard.CurrentState).IsEqualTo(RaiiGuardState.Disposed);
+    }
+
+    /// <summary>
+    /// Verifies that when Exit throws, State reverts to Active so ThrowIfDisposingOrDisposed passes before retry.
+    /// </summary>
+    [Test]
+    public async Task Exit_Failure_Reverts_State_To_Active_And_Allows_Retry()
+    {
+        var guard = RetryableExitGuard.Enter(failNext: true);
+
+        await Assert.That(() => guard.Dispose()).Throws<InvalidOperationException>();
+        await Assert.That(guard.CurrentState).IsEqualTo(RaiiGuardState.Active);
+        guard.EnsureActive();
+
+        guard.FailNext = false;
+        guard.Dispose();
+
+        await Assert.That(guard.CurrentState).IsEqualTo(RaiiGuardState.Disposed);
+        await Assert.That(() => guard.EnsureActive()).Throws<ObjectDisposedException>();
+    }
+
+    /// <summary>
+    /// Verifies that a concurrent observer sees Disposing and ThrowIfDisposingOrDisposed throws while Exit is blocked.
+    /// </summary>
+    [Test]
+    public async Task Concurrent_Observer_Sees_Disposing_State_While_Exit_Is_Blocked()
+    {
+        var timeout = TimeSpan.FromSeconds(10);
+        var exitStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var releaseExit = new ManualResetEventSlim();
+        using var guard = StateObservingGuard.Enter(() =>
+        {
+            exitStarted.SetResult();
+            releaseExit.Wait();
+        });
+
+        var disposeTask = Task.Run(guard.Dispose);
+        RaiiGuardState observedState;
+        bool throwIfDisposedThrew;
+        bool throwIfDisposingOrDisposedThrew;
+        try
+        {
+            await exitStarted.Task.WaitAsync(timeout);
+            observedState = guard.CurrentState;
+            throwIfDisposedThrew = DidThrowObjectDisposed(guard.EnsureNotDisposed);
+            throwIfDisposingOrDisposedThrew = DidThrowObjectDisposed(guard.EnsureActive);
+        }
+        finally
+        {
+            releaseExit.Set();
+        }
+
+        await disposeTask.WaitAsync(timeout);
+
+        await Assert.That(observedState).IsEqualTo(RaiiGuardState.Disposing);
+        await Assert.That(throwIfDisposedThrew).IsFalse();
+        await Assert.That(throwIfDisposingOrDisposedThrew).IsTrue();
+        await Assert.That(guard.CurrentState).IsEqualTo(RaiiGuardState.Disposed);
+    }
+
+    private static bool DidThrowObjectDisposed(Action action)
+    {
+        try
+        {
+            action();
+            return false;
+        }
+        catch (ObjectDisposedException)
+        {
+            return true;
+        }
+    }
+
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void CreateUnreferencedGuard(FinalizerTracker tracker)
     {
@@ -302,6 +410,18 @@ public sealed class RaiiGuardTests
 
         public bool? IsDisposedAfterReentry { get; private set; }
 
+        public RaiiGuardState? StateAfterReentry { get; private set; }
+
+        public bool? ThrowIfDisposingOrDisposedThrewAfterReentry { get; private set; }
+
+        public RaiiGuardState CurrentState
+        {
+            get
+            {
+                return State;
+            }
+        }
+
         public static ReentrantExitGuard Enter()
         {
             return new();
@@ -312,6 +432,55 @@ public sealed class RaiiGuardTests
             Interlocked.Increment(ref _exitCount);
             Dispose();
             IsDisposedAfterReentry = IsDisposed;
+            StateAfterReentry = State;
+            ThrowIfDisposingOrDisposedThrewAfterReentry = DidThrowObjectDisposed(ThrowIfDisposingOrDisposed);
+        }
+    }
+
+    private sealed class StateObservingGuard : RaiiGuard
+    {
+        private readonly Action? _onExit;
+
+        private StateObservingGuard(Action? onExit)
+        {
+            _onExit = onExit;
+        }
+
+        public RaiiGuardState CurrentState
+        {
+            get
+            {
+                return State;
+            }
+        }
+
+        public RaiiGuardState? StateDuringExit { get; private set; }
+
+        public bool? ThrowIfDisposedThrewDuringExit { get; private set; }
+
+        public bool? ThrowIfDisposingOrDisposedThrewDuringExit { get; private set; }
+
+        public static StateObservingGuard Enter(Action? onExit = null)
+        {
+            return new(onExit);
+        }
+
+        public void EnsureNotDisposed()
+        {
+            ThrowIfDisposed();
+        }
+
+        public void EnsureActive()
+        {
+            ThrowIfDisposingOrDisposed();
+        }
+
+        protected override void Exit()
+        {
+            StateDuringExit = State;
+            ThrowIfDisposedThrewDuringExit = DidThrowObjectDisposed(ThrowIfDisposed);
+            ThrowIfDisposingOrDisposedThrewDuringExit = DidThrowObjectDisposed(ThrowIfDisposingOrDisposed);
+            _onExit?.Invoke();
         }
     }
 
@@ -326,9 +495,22 @@ public sealed class RaiiGuardTests
 
         public int Attempts { get; private set; }
 
+        public RaiiGuardState CurrentState
+        {
+            get
+            {
+                return State;
+            }
+        }
+
         public static RetryableExitGuard Enter(bool failNext)
         {
             return new(failNext);
+        }
+
+        public void EnsureActive()
+        {
+            ThrowIfDisposingOrDisposed();
         }
 
         protected override void Exit()

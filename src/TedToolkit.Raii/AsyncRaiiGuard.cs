@@ -56,7 +56,31 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            return Volatile.Read(ref _exitTask)?.IsCompletedSuccessfully == true;
+            return State == RaiiGuardState.Disposed;
+        }
+    }
+
+    /// <summary>
+    /// Gets the current lifecycle state of this guard.
+    /// </summary>
+    /// <remarks>
+    /// The returned value is a point-in-time snapshot. If <see cref="ExitAsync"/> throws, the state reverts
+    /// from <see cref="RaiiGuardState.Disposing"/> back to <see cref="RaiiGuardState.Active"/> so disposal can be retried.
+    /// </remarks>
+    protected RaiiGuardState State
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get
+        {
+            var exitTask = Volatile.Read(ref _exitTask);
+            if (exitTask is null)
+            {
+                return RaiiGuardState.Active;
+            }
+
+            return exitTask.IsCompletedSuccessfully
+                ? RaiiGuardState.Disposed
+                : RaiiGuardState.Disposing;
         }
     }
 
@@ -124,5 +148,14 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
     protected void ThrowIfDisposed()
     {
         ObjectDisposedException.ThrowIf(IsDisposed, this);
+    }
+
+    /// <summary>
+    /// Throws an <see cref="ObjectDisposedException"/> if this guard is currently disposing or has already been disposed.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    protected void ThrowIfDisposingOrDisposed()
+    {
+        ObjectDisposedException.ThrowIf(State != RaiiGuardState.Active, this);
     }
 }

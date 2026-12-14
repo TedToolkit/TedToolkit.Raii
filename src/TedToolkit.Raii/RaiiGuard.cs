@@ -29,7 +29,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     private readonly object _locker = new();
 #endif
 
-    private bool _isDisposed;
+    private int _state;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RaiiGuard"/> class.
@@ -55,7 +55,23 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            return Volatile.Read(ref _isDisposed);
+            return State == RaiiGuardState.Disposed;
+        }
+    }
+
+    /// <summary>
+    /// Gets the current lifecycle state of this guard.
+    /// </summary>
+    /// <remarks>
+    /// The returned value is a point-in-time snapshot. If <see cref="Exit"/> throws, the state reverts
+    /// from <see cref="RaiiGuardState.Disposing"/> back to <see cref="RaiiGuardState.Active"/> so disposal can be retried.
+    /// </remarks>
+    protected RaiiGuardState State
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get
+        {
+            return (RaiiGuardState)Volatile.Read(ref _state);
         }
     }
 
@@ -80,14 +96,24 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
 
         lock (_locker)
         {
-            if (_isDisposed)
+            if (_state == (int)RaiiGuardState.Disposed)
             {
                 return;
             }
 
-            Exit();
+            Volatile.Write(ref _state, (int)RaiiGuardState.Disposing);
+            try
+            {
+                Exit();
+            }
+            catch
+            {
+                Volatile.Write(ref _state, (int)RaiiGuardState.Active);
+                throw;
+            }
+
             GC.SuppressFinalize(this);
-            Volatile.Write(ref _isDisposed, true);
+            Volatile.Write(ref _state, (int)RaiiGuardState.Disposed);
         }
     }
 
@@ -106,5 +132,14 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     protected void ThrowIfDisposed()
     {
         ObjectDisposedException.ThrowIf(IsDisposed, this);
+    }
+
+    /// <summary>
+    /// Throws an <see cref="ObjectDisposedException"/> if this guard is currently disposing or has already been disposed.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    protected void ThrowIfDisposingOrDisposed()
+    {
+        ObjectDisposedException.ThrowIf(State != RaiiGuardState.Active, this);
     }
 }
