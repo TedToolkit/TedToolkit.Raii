@@ -71,6 +71,7 @@ using var guard = LockGuard.Enter(semaphore);
 - **Retryable exit on failure**: If `Exit` / `ExitAsync` throws, `IsDisposed` remains `false` so disposal can be retried.
 - **Finalizer fallback**: Both `RaiiGuard` and `AsyncRaiiGuard` provide a finalizer as a last-resort safeguard if disposal is forgotten (suppressed automatically on normal disposal via `GC.SuppressFinalize`).
 - **Common contract**: Both guards implement `IRaiiGuard` (`bool IsDisposed { get; }`).
+- **Protected lifecycle state**: Derived guards can inspect `protected RaiiGuardState State` (`Active`, `Disposing`, `Disposed`) and call `ThrowIfDisposed()` or `ThrowIfDisposingOrDisposed()` to guard operations once cleanup begins.
 
 ## Build & Test
 
