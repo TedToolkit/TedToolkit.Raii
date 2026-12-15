@@ -5,8 +5,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Diagnostics.CodeAnalysis;
-
 using TedToolkit.Annotations.Ownership;
 
 namespace TedToolkit.Raii;
@@ -18,10 +16,6 @@ namespace TedToolkit.Raii;
 internal sealed class DisposableRaiiGuard<T> : RaiiGuard
     where T : IDisposable
 {
-    [SuppressMessage(
-        "Lifetime",
-        "TAO009:Owned field not released",
-        Justification = "RaiiGuard releases _disposable inside Exit() rather than Dispose().")]
     [Ownership(OwnershipKind.TRANSFERRED)]
     private T _disposable;
 

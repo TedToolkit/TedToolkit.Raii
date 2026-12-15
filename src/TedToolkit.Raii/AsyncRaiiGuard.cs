@@ -155,6 +155,7 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
     /// Releases the guarded resource asynchronously.
     /// </summary>
     /// <returns>A <see cref="ValueTask"/> representing the asynchronous release operation.</returns>
+    [ReleaseMethod]
     protected abstract ValueTask ExitAsync();
 
     /// <summary>

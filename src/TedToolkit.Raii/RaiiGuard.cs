@@ -150,6 +150,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// <remarks>
     /// Any work this method waits for on another thread must finish independently of a concurrent <see cref="Dispose"/> call.
     /// </remarks>
+    [ReleaseMethod]
     protected abstract void Exit();
 
     /// <summary>
