@@ -485,6 +485,54 @@ public sealed class RaiiTrackerTests
         GC.KeepAlive(asyncGuard);
     }
 
+    /// <summary>
+    /// Verifies that abandoning a RaiiTracker after a failed DisposeAsync does not re-run cleanup or crash on GC finalization.
+    /// </summary>
+    [Test]
+    public async Task Failed_DisposeAsync_Followed_By_GC_Does_Not_Rerun_Or_Crash()
+    {
+        var childExitCount = 0;
+        var (trackerRef, childRef, threw) = await InvokeAndAbandonFailingTrackerAsync(() => Interlocked.Increment(ref childExitCount));
+        await Task.Yield();
+
+        for (var i = 0; i < 10 && (trackerRef.IsAlive || childRef.IsAlive); i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        await Assert.That(threw).IsTrue();
+        await Assert.That(trackerRef.IsAlive).IsFalse();
+        await Assert.That(childRef.IsAlive).IsFalse();
+        await Assert.That(Volatile.Read(ref childExitCount)).IsEqualTo(1);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static async Task<(WeakReference TrackerRef, WeakReference ChildRef, bool Threw)> InvokeAndAbandonFailingTrackerAsync(
+        Action onChildExit)
+    {
+        var tracker = new RaiiTracker();
+        var child = RecordingAsyncGuard.Enter("failing-child", [], async () =>
+        {
+            await Task.Yield();
+            onChildExit();
+            throw new InvalidOperationException("tracker child exit failure");
+        });
+        tracker.Track(child);
+
+        var threw = false;
+        try
+        {
+            await tracker.DisposeAsync();
+        }
+        catch (InvalidOperationException)
+        {
+            threw = true;
+        }
+
+        return (new(tracker), new(child), threw);
+    }
+
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool HasActiveValue(RaiiGuard<SpyDisposable> guard)
     {

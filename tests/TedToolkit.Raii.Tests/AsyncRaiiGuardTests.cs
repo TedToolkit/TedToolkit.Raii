@@ -174,6 +174,51 @@ public sealed class AsyncRaiiGuardTests
     }
 
     /// <summary>
+    /// Verifies that the finalizer catches and suppresses exceptions thrown by ExitAsync when DisposeAsync is forgotten.
+    /// </summary>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task Finalizer_Suppresses_ExitAsync_Exception_When_DisposeAsync_Is_Forgotten(bool throwSynchronously)
+    {
+        var tracker = new FinalizerTracker();
+        CreateUnreferencedThrowingAsyncGuard(tracker, throwSynchronously);
+
+        for (var i = 0; i < 10 && tracker.ExitCount == 0; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        await Assert.That(tracker.ExitCount).IsEqualTo(1);
+    }
+
+    /// <summary>
+    /// Verifies that a failed explicit DisposeAsync suppresses finalization so ExitAsync is not re-run by the finalizer.
+    /// </summary>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task Finalizer_Does_Not_Rerun_ExitAsync_After_Failed_Explicit_DisposeAsync(bool throwSynchronously)
+    {
+        var tracker = new FinalizerTracker();
+        var (weakGuard, threw, isDisposedAfterFailure) = await Task.Run(
+            () => InvokeAndAbandonFailingDisposeAsync(tracker, throwSynchronously));
+        await Task.Yield();
+
+        for (var i = 0; i < 10 && weakGuard.IsAlive; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        await Assert.That(threw).IsTrue();
+        await Assert.That(isDisposedAfterFailure).IsFalse();
+        await Assert.That(weakGuard.IsAlive).IsFalse();
+        await Assert.That(tracker.ExitCount).IsEqualTo(1);
+    }
+
+    /// <summary>
     /// Verifies that State transitions from Active to Disposing during ExitAsync and Disposed after DisposeAsync,
     /// and that ThrowIfDisposingOrDisposed throws during ExitAsync while ThrowIfDisposed does not.
     /// </summary>
@@ -291,6 +336,33 @@ public sealed class AsyncRaiiGuardTests
 #pragma warning restore CA2000
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void CreateUnreferencedThrowingAsyncGuard(FinalizerTracker tracker, bool throwSynchronously)
+    {
+#pragma warning disable CA2000
+        _ = ThrowingFinalizerAsyncGuard.Enter(tracker, throwSynchronously);
+#pragma warning restore CA2000
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static async Task<(WeakReference WeakGuard, bool Threw, bool IsDisposedAfterFailure)> InvokeAndAbandonFailingDisposeAsync(
+        FinalizerTracker tracker,
+        bool throwSynchronously)
+    {
+        var guard = ThrowingFinalizerAsyncGuard.Enter(tracker, throwSynchronously);
+        var threw = false;
+        try
+        {
+            await guard.DisposeAsync();
+        }
+        catch (InvalidOperationException)
+        {
+            threw = true;
+        }
+
+        return (new(guard), threw, guard.IsDisposed);
+    }
+
     private sealed class FinalizerTracker
     {
         private int _exitCount;
@@ -327,6 +399,41 @@ public sealed class AsyncRaiiGuardTests
         {
             await Task.Yield();
             _tracker.Increment();
+        }
+    }
+
+    private sealed class ThrowingFinalizerAsyncGuard : AsyncRaiiGuard
+    {
+        private readonly FinalizerTracker _tracker;
+
+        private readonly bool _throwSynchronously;
+
+        private ThrowingFinalizerAsyncGuard(FinalizerTracker tracker, bool throwSynchronously)
+        {
+            _tracker = tracker;
+            _throwSynchronously = throwSynchronously;
+        }
+
+        public static ThrowingFinalizerAsyncGuard Enter(FinalizerTracker tracker, bool throwSynchronously)
+        {
+            return new(tracker, throwSynchronously);
+        }
+
+        protected override ValueTask ExitAsync()
+        {
+            _tracker.Increment();
+            if (_throwSynchronously)
+            {
+                throw new InvalidOperationException("Sync finalizer exit failure.");
+            }
+
+            return ThrowAsync();
+
+            static async ValueTask ThrowAsync()
+            {
+                await Task.Yield();
+                throw new InvalidOperationException("Async finalizer exit failure.");
+            }
         }
     }
 
