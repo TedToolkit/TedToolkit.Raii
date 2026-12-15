@@ -15,4 +15,11 @@
     <PackageReference Include="TedToolkit.Annotations.Ownership" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="../../.agents/skills/use-raii-guards/**/*"
+          Pack="true"
+          PackagePath="skills/use-raii-guards/"
+          Visible="false" />
+  </ItemGroup>
+
 </Project>
