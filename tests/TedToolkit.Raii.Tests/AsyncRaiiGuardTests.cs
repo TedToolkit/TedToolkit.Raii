@@ -613,18 +613,20 @@ public sealed class AsyncRaiiGuardTests
     }
 
     /// <summary>
-    /// Verifies that From disposes a reference-type async disposable once and clears its reference for GC.
+    /// Verifies that From disposes a reference-type async disposable once, clears its reference for GC, and throws ObjectDisposedException from Value after disposal.
     /// </summary>
     [Test]
     public async Task From_Reference_Type_Disposes_Once_And_Clears_Reference()
     {
         var (guard, targetRef, getCount) = CreateFromAsyncGuard();
+        await Assert.That(HasActiveValue(guard)).IsTrue();
 
         await guard.DisposeAsync();
         await guard.DisposeAsync();
 
         await Assert.That(guard.IsDisposed).IsTrue();
         await Assert.That(getCount()).IsEqualTo(1);
+        await Assert.That(() => guard.Value).Throws<ObjectDisposedException>();
 
         for (var i = 0; i < 10 && targetRef.IsAlive; i++)
         {
@@ -637,13 +639,83 @@ public sealed class AsyncRaiiGuardTests
     }
 
     /// <summary>
+    /// Verifies that From returns a generic AsyncRaiiGuard implementing IRaiiGuard&lt;T&gt; (covariant) for both reference and value types while active and throws after disposal.
+    /// </summary>
+    [Test]
+    public async Task From_Exposes_Value_While_Active_And_Throws_After_DisposeAsync()
+    {
+        var resource = new SpyAsyncDisposable(() => ValueTask.CompletedTask);
+        await using var refGuard = AsyncRaiiGuard.From(resource);
+        IRaiiGuard<SpyAsyncDisposable> typedInterface = refGuard;
+        IRaiiGuard<IAsyncDisposable> covariantInterface = refGuard;
+        await Assert.That(refGuard).IsTypeOf<AsyncRaiiGuard<SpyAsyncDisposable>>();
+        await Assert.That(refGuard.Value).IsSameReferenceAs(resource);
+        await Assert.That(typedInterface.Value).IsSameReferenceAs(resource);
+        await Assert.That(covariantInterface.Value).IsSameReferenceAs(resource);
+        await Assert.That(covariantInterface.IsDisposed).IsFalse();
+
+        await refGuard.DisposeAsync();
+        await Assert.That(covariantInterface.IsDisposed).IsTrue();
+        await Assert.That(() => refGuard.Value).Throws<ObjectDisposedException>();
+        await Assert.That(() => typedInterface.Value).Throws<ObjectDisposedException>();
+        await Assert.That(() => covariantInterface.Value).Throws<ObjectDisposedException>();
+
+        var count = 0;
+        await using var valueGuard = AsyncRaiiGuard.From(new ValueAsyncDisposable(42, () =>
+        {
+            Interlocked.Increment(ref count);
+            return ValueTask.CompletedTask;
+        }));
+        IRaiiGuard<ValueAsyncDisposable> valueInterface = valueGuard;
+        await Assert.That(valueGuard).IsTypeOf<AsyncRaiiGuard<ValueAsyncDisposable>>();
+        await Assert.That(valueGuard.Value.Id).IsEqualTo(42);
+        await Assert.That(valueInterface.Value.Id).IsEqualTo(42);
+
+        await valueGuard.DisposeAsync();
+        await Assert.That(count).IsEqualTo(1);
+        await Assert.That(valueInterface.IsDisposed).IsTrue();
+        await Assert.That(() => valueGuard.Value).Throws<ObjectDisposedException>();
+        await Assert.That(() => valueInterface.Value).Throws<ObjectDisposedException>();
+    }
+
+    /// <summary>
+    /// Verifies that Value throws ObjectDisposedException while DisposeAsync is in progress, both inside DisposeAsync and from an external observer.
+    /// </summary>
+    [Test]
+    public async Task From_Value_Throws_While_Disposing()
+    {
+        var exitStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseExit = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var threwInsideDispose = false;
+        AsyncRaiiGuard<SpyAsyncDisposable>? guard = null;
+        guard = AsyncRaiiGuard.From(new SpyAsyncDisposable(async () =>
+        {
+            threwInsideDispose = DidThrowObjectDisposed(() => _ = guard!.Value);
+            exitStarted.SetResult();
+            await releaseExit.Task;
+        }));
+
+        var disposeTask = guard.DisposeAsync().AsTask();
+        await exitStarted.Task.WaitAsync(_timeout);
+
+        var threwOnObserver = DidThrowObjectDisposed(() => _ = guard.Value);
+        releaseExit.SetResult();
+        await disposeTask.WaitAsync(_timeout);
+        await guard.DisposeAsync();
+
+        await Assert.That(threwInsideDispose).IsTrue();
+        await Assert.That(threwOnObserver).IsTrue();
+        await Assert.That(() => guard.Value).Throws<ObjectDisposedException>();
+    }
+
+    /// <summary>
     /// Verifies that From disposes a value-type async disposable struct at most once.
     /// </summary>
     [Test]
     public async Task From_Value_Type_Disposes_Once()
     {
         var count = 0;
-        await using var guard = AsyncRaiiGuard.From(new ValueAsyncDisposable(async () =>
+        await using var guard = AsyncRaiiGuard.From(new ValueAsyncDisposable(1, async () =>
         {
             await Task.Yield();
             Interlocked.Increment(ref count);
@@ -657,14 +729,14 @@ public sealed class AsyncRaiiGuardTests
     }
 
     /// <summary>
-    /// Verifies that From preserves the wrapped async disposable on failure so a subsequent DisposeAsync can retry.
+    /// Verifies that From preserves the wrapped async disposable and Value on failure so a subsequent DisposeAsync can retry.
     /// </summary>
     [Test]
     public async Task From_Failed_DisposeAsync_Allows_Retry()
     {
         var shouldFail = true;
         var count = 0;
-        await using var guard = AsyncRaiiGuard.From(new SpyAsyncDisposable(async () =>
+        var resource = new SpyAsyncDisposable(async () =>
         {
             await Task.Yield();
             count++;
@@ -674,20 +746,29 @@ public sealed class AsyncRaiiGuardTests
             }
 
             throw new InvalidOperationException("transient async failure");
-        }));
+        });
+        await using var guard = AsyncRaiiGuard.From(resource);
 
         await Assert.That(async () => await guard.DisposeAsync()).Throws<InvalidOperationException>();
         await Assert.That(guard.IsDisposed).IsFalse();
+        await Assert.That(guard.Value).IsSameReferenceAs(resource);
 
         shouldFail = false;
         await guard.DisposeAsync();
 
         await Assert.That(guard.IsDisposed).IsTrue();
         await Assert.That(count).IsEqualTo(2);
+        await Assert.That(() => guard.Value).Throws<ObjectDisposedException>();
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static (AsyncRaiiGuard Guard, WeakReference WeakTarget, Func<int> GetCount) CreateFromAsyncGuard()
+    private static bool HasActiveValue(AsyncRaiiGuard<SpyAsyncDisposable> guard)
+    {
+        return guard.Value is not null;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (AsyncRaiiGuard<SpyAsyncDisposable> Guard, WeakReference WeakTarget, Func<int> GetCount) CreateFromAsyncGuard()
     {
         var count = 0;
         var resource = new SpyAsyncDisposable(async () =>
@@ -706,8 +787,10 @@ public sealed class AsyncRaiiGuardTests
         }
     }
 
-    private readonly struct ValueAsyncDisposable(Func<ValueTask> onDisposeAsync) : IAsyncDisposable
+    private readonly struct ValueAsyncDisposable(int id, Func<ValueTask> onDisposeAsync) : IAsyncDisposable
     {
+        public int Id { get; } = id;
+
         public ValueTask DisposeAsync()
         {
             return onDisposeAsync();
