@@ -1,31 +1,51 @@
 // -----------------------------------------------------------------------
-// <copyright file="DisposableRaiiGuard.cs" company="TedToolkit">
+// <copyright file="RaiiGuard{T}.cs" company="TedToolkit">
 // Copyright (c) TedToolkit. All rights reserved.
 // Licensed under the LGPL-3.0 license. See COPYING, COPYING.LESSER file in the project root for full license information.
 // </copyright>
 // -----------------------------------------------------------------------
+
+using System.Runtime.CompilerServices;
 
 using TedToolkit.Annotations.Ownership;
 
 namespace TedToolkit.Raii;
 
 /// <summary>
-/// Wraps an <see cref="IDisposable"/> value in a <see cref="RaiiGuard"/> and clears its reference upon completion.
+/// Represents a <see cref="RaiiGuard"/> that owns an <see cref="IDisposable"/> value, exposes it via <see cref="Value"/> while active, and clears its reference upon completion.
 /// </summary>
 /// <typeparam name="T">The disposable type guarded by this instance.</typeparam>
-internal sealed class DisposableRaiiGuard<T> : RaiiGuard
+public sealed class RaiiGuard<T> : RaiiGuard, IRaiiGuard<T>
     where T : IDisposable
 {
     [Ownership(OwnershipKind.TRANSFERRED)]
     private T _disposable;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="DisposableRaiiGuard{T}"/> class.
+    /// Initializes a new instance of the <see cref="RaiiGuard{T}"/> class.
     /// </summary>
     /// <param name="disposable">The disposable value whose ownership is transferred to this guard.</param>
-    internal DisposableRaiiGuard([Ownership(OwnershipKind.TRANSFERRED)] T disposable)
+    internal RaiiGuard([Ownership(OwnershipKind.TRANSFERRED)] T disposable)
     {
         _disposable = disposable;
+    }
+
+    /// <inheritdoc />
+    [Ownership(OwnershipKind.UNCHANGED)]
+    public T Value
+    {
+        get
+        {
+            ThrowIfDisposingOrDisposed();
+            var value = _disposable;
+            if (!typeof(T).IsValueType)
+            {
+                ObjectDisposedException.ThrowIf(Unsafe.As<T, object?>(ref value) is null, this);
+            }
+
+            ThrowIfDisposingOrDisposed();
+            return value;
+        }
     }
 
     /// <summary>

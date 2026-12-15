@@ -453,6 +453,72 @@ public sealed class RaiiTrackerTests
         }
     }
 
+    /// <summary>
+    /// Verifies that dual-tracker consumers holding only generic guards can access Value while active and allow GC of inner resources once the provider tracker disposes.
+    /// </summary>
+    [Test]
+    public async Task Dual_Trackers_With_Generic_Guards_Sever_Inner_References_Upon_Provider_Disposal()
+    {
+        await using var providerTracker = new RaiiTracker();
+        await using var consumerTracker = new RaiiTracker();
+        var (syncGuard, asyncGuard, syncTargetRef, asyncTargetRef) = CreateDualTrackedGuards(providerTracker, consumerTracker);
+
+        await Assert.That(HasActiveValue(syncGuard)).IsTrue();
+        await Assert.That(HasActiveValue(asyncGuard)).IsTrue();
+
+        await providerTracker.DisposeAsync();
+
+        await Assert.That(syncGuard.IsDisposed).IsTrue();
+        await Assert.That(asyncGuard.IsDisposed).IsTrue();
+        await Assert.That(() => syncGuard.Value).Throws<ObjectDisposedException>();
+        await Assert.That(() => asyncGuard.Value).Throws<ObjectDisposedException>();
+
+        for (var i = 0; i < 10 && (syncTargetRef.IsAlive || asyncTargetRef.IsAlive); i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        await Assert.That(syncTargetRef.IsAlive).IsFalse();
+        await Assert.That(asyncTargetRef.IsAlive).IsFalse();
+        GC.KeepAlive(syncGuard);
+        GC.KeepAlive(asyncGuard);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool HasActiveValue(RaiiGuard<SpyDisposable> guard)
+    {
+        return guard.Value is not null;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool HasActiveValue(AsyncRaiiGuard<SpyAsyncDisposable> guard)
+    {
+        return guard.Value is not null;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (
+        RaiiGuard<SpyDisposable> SyncGuard,
+        AsyncRaiiGuard<SpyAsyncDisposable> AsyncGuard,
+        WeakReference SyncTargetRef,
+        WeakReference AsyncTargetRef) CreateDualTrackedGuards(
+        RaiiTracker providerTracker,
+        RaiiTracker consumerTracker)
+    {
+        var syncResource = new SpyDisposable(() => { });
+        var asyncResource = new SpyAsyncDisposable();
+        var syncGuard = RaiiGuard.From(syncResource);
+        var asyncGuard = AsyncRaiiGuard.From(asyncResource);
+
+        providerTracker.Track(syncGuard);
+        providerTracker.Track(asyncGuard);
+        consumerTracker.Track(syncGuard);
+        consumerTracker.Track(asyncGuard);
+
+        return (syncGuard, asyncGuard, new(syncResource), new(asyncResource));
+    }
+
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static WeakReference TrackTransientGuard(RaiiTracker tracker)
     {
@@ -521,14 +587,14 @@ public sealed class RaiiTrackerTests
             return new(log);
         }
 
-        public RaiiGuard OpenSyncChild(string name)
+        public RaiiGuard<SpyDisposable> OpenSyncChild(string name)
         {
             var guard = RaiiGuard.From(new SpyDisposable(() => _log.Add(name)));
             _tracker.Track(guard);
             return guard;
         }
 
-        public AsyncRaiiGuard OpenAsyncChild(string name)
+        public AsyncRaiiGuard<SpyAsyncDisposable> OpenAsyncChild(string name)
         {
             var guard = AsyncRaiiGuard.From(new SpyAsyncDisposable(() =>
             {

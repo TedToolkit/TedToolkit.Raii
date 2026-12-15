@@ -64,11 +64,13 @@ using var guard = LockGuard.Enter(semaphore);
 
 ### Wrapping Existing Disposables (`RaiiGuard.From<T>` / `AsyncRaiiGuard.From<T>`)
 
-When you already have an `IDisposable` or `IAsyncDisposable` value and want `RaiiGuard` / `AsyncRaiiGuard` thread-safe single-disposal semantics without writing a custom subclass, use `From<T>`:
+When you already have an `IDisposable` or `IAsyncDisposable` value and want `RaiiGuard` / `AsyncRaiiGuard` thread-safe single-disposal semantics without writing a custom subclass, use `From<T>`. It returns a `RaiiGuard<T>` or `AsyncRaiiGuard<T>` exposing the borrowed resource via `.Value` while active, clearing the stored reference upon successful disposal, and throwing `ObjectDisposedException` once disposing or disposed:
 
 ```csharp
 using var syncGuard = RaiiGuard.From(new MemoryStream());
 await using var asyncGuard = AsyncRaiiGuard.From(new MemoryStream());
+
+var length = syncGuard.Value.Length;
 ```
 
 ### Lifecycle Tracking (`RaiiTracker`)
@@ -97,7 +99,7 @@ public sealed class SessionGuard : AsyncRaiiGuard
 
     public static SessionGuard Enter() => new();
 
-    public RaiiGuard OpenBuffer()
+    public RaiiGuard<MemoryStream> OpenBuffer()
     {
         var guard = RaiiGuard.From(new MemoryStream());
         _tracker.Track(guard);
@@ -120,7 +122,7 @@ public sealed class SessionGuard : AsyncRaiiGuard
 - **Shared asynchronous disposal**: Concurrent `DisposeAsync()` callers await the same attempt and observe its result. Re-entrant calls in the execution context flowing from `ExitAsync()` complete immediately to avoid awaiting their own cleanup.
 - **Retryable exit on failure**: If `Exit` / `ExitAsync` throws, `IsDisposed` remains `false` so disposal can be retried.
 - **Finalizer fallback**: Both `RaiiGuard` and `AsyncRaiiGuard` provide a finalizer as a last-resort safeguard if disposal is forgotten (suppressed automatically on normal disposal via `GC.SuppressFinalize`).
-- **Common contract**: Both guards implement `IRaiiGuard` (`bool IsDisposed { get; }`).
+- **Common contract**: Both guards implement `IRaiiGuard` (`bool IsDisposed { get; }`), and `RaiiGuard<T>` / `AsyncRaiiGuard<T>` implement the covariant `IRaiiGuard<out T> : IRaiiGuard` (`T Value { get; }`).
 - **Protected lifecycle state**: Derived guards can inspect `protected RaiiGuardState State` (`Active`, `Disposing`, `Disposed`) and call `ThrowIfDisposed()` or `ThrowIfDisposingOrDisposed()` to guard operations once cleanup begins.
 - **Weak-reference LIFO tracking (`RaiiTracker`)**: `Track(...)` and `TryTrack(...)` borrow guards via `[Ownership(OwnershipKind.UNCHANGED)]` without pinning them in memory, compact dead/disposed entries automatically, dispose surviving active guards in LIFO order, aggregate multiple failures into `AggregateException` while allowing retries, and reject late tracking once disposal starts (`Track` throws `ObjectDisposedException`; `TryTrack` returns `false`).
 
