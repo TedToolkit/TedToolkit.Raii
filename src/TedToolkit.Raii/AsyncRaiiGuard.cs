@@ -8,6 +8,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
+using TedToolkit.Annotations.Ownership;
+
 namespace TedToolkit.Raii;
 
 /// <summary>
@@ -71,6 +73,31 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
                 _ => RaiiGuardState.Disposing,
             };
         }
+    }
+
+    /// <summary>
+    /// Creates an <see cref="AsyncRaiiGuard"/> taking ownership of <paramref name="disposable"/>.
+    /// </summary>
+    /// <remarks>
+    /// Both reference types and value types are supported. When <typeparamref name="T"/> is a value type,
+    /// the guard stores and asynchronously disposes its own copy at most once and resets it to <see langword="default"/> upon completion;
+    /// callers should not dispose the original value after transferring ownership.
+    /// </remarks>
+    /// <typeparam name="T">The asynchronously disposable type guarded by the returned <see cref="AsyncRaiiGuard"/>.</typeparam>
+    /// <param name="disposable">The asynchronously disposable value whose ownership is transferred to the returned guard.</param>
+    /// <returns>An <see cref="AsyncRaiiGuard"/> that asynchronously disposes <paramref name="disposable"/> at most once upon completion.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="disposable"/> is <see langword="null"/> for a reference type.</exception>
+    [return: Ownership(OwnershipKind.TRANSFERRED)]
+    public static AsyncRaiiGuard From<T>([Ownership(OwnershipKind.TRANSFERRED)] T disposable)
+        where T : IAsyncDisposable
+    {
+        // Skip the null check for value types so JIT eliminates it without boxing.
+        if (!typeof(T).IsValueType)
+        {
+            ArgumentNullException.ThrowIfNull(disposable);
+        }
+
+        return new AsyncDisposableRaiiGuard<T>(disposable);
     }
 
     /// <summary>

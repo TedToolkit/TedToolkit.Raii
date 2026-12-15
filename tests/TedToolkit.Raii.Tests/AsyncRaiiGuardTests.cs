@@ -602,4 +602,115 @@ public sealed class AsyncRaiiGuardTests
             }
         }
     }
+
+    /// <summary>
+    /// Verifies that From throws ArgumentNullException when given a null reference-type async disposable.
+    /// </summary>
+    [Test]
+    public async Task From_Null_Throws_ArgumentNullException()
+    {
+        await Assert.That(() => AsyncRaiiGuard.From<SpyAsyncDisposable>(null!)).Throws<ArgumentNullException>();
+    }
+
+    /// <summary>
+    /// Verifies that From disposes a reference-type async disposable once and clears its reference for GC.
+    /// </summary>
+    [Test]
+    public async Task From_Reference_Type_Disposes_Once_And_Clears_Reference()
+    {
+        var (guard, targetRef, getCount) = CreateFromAsyncGuard();
+
+        await guard.DisposeAsync();
+        await guard.DisposeAsync();
+
+        await Assert.That(guard.IsDisposed).IsTrue();
+        await Assert.That(getCount()).IsEqualTo(1);
+
+        for (var i = 0; i < 10 && targetRef.IsAlive; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        await Assert.That(targetRef.IsAlive).IsFalse();
+        GC.KeepAlive(guard);
+    }
+
+    /// <summary>
+    /// Verifies that From disposes a value-type async disposable struct at most once.
+    /// </summary>
+    [Test]
+    public async Task From_Value_Type_Disposes_Once()
+    {
+        var count = 0;
+        await using var guard = AsyncRaiiGuard.From(new ValueAsyncDisposable(async () =>
+        {
+            await Task.Yield();
+            Interlocked.Increment(ref count);
+        }));
+
+        await guard.DisposeAsync();
+        await guard.DisposeAsync();
+
+        await Assert.That(guard.IsDisposed).IsTrue();
+        await Assert.That(count).IsEqualTo(1);
+    }
+
+    /// <summary>
+    /// Verifies that From preserves the wrapped async disposable on failure so a subsequent DisposeAsync can retry.
+    /// </summary>
+    [Test]
+    public async Task From_Failed_DisposeAsync_Allows_Retry()
+    {
+        var shouldFail = true;
+        var count = 0;
+        await using var guard = AsyncRaiiGuard.From(new SpyAsyncDisposable(async () =>
+        {
+            await Task.Yield();
+            count++;
+            if (!shouldFail)
+            {
+                return;
+            }
+
+            throw new InvalidOperationException("transient async failure");
+        }));
+
+        await Assert.That(async () => await guard.DisposeAsync()).Throws<InvalidOperationException>();
+        await Assert.That(guard.IsDisposed).IsFalse();
+
+        shouldFail = false;
+        await guard.DisposeAsync();
+
+        await Assert.That(guard.IsDisposed).IsTrue();
+        await Assert.That(count).IsEqualTo(2);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (AsyncRaiiGuard Guard, WeakReference WeakTarget, Func<int> GetCount) CreateFromAsyncGuard()
+    {
+        var count = 0;
+        var resource = new SpyAsyncDisposable(async () =>
+        {
+            await Task.Yield();
+            Interlocked.Increment(ref count);
+        });
+        return (AsyncRaiiGuard.From(resource), new(resource), () => Volatile.Read(ref count));
+    }
+
+    private sealed class SpyAsyncDisposable(Func<ValueTask> onDisposeAsync) : IAsyncDisposable
+    {
+        public ValueTask DisposeAsync()
+        {
+            return onDisposeAsync();
+        }
+    }
+
+    private readonly struct ValueAsyncDisposable(Func<ValueTask> onDisposeAsync) : IAsyncDisposable
+    {
+        public ValueTask DisposeAsync()
+        {
+            return onDisposeAsync();
+        }
+    }
 }

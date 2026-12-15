@@ -11,4 +11,8 @@
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="TedToolkit.Annotations.Ownership" />
+  </ItemGroup>
+
 </Project>

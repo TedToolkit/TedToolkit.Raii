@@ -524,4 +524,106 @@ public sealed class RaiiGuardTests
             throw new InvalidOperationException("Transient exit failure.");
         }
     }
+
+    /// <summary>
+    /// Verifies that From throws ArgumentNullException when given a null reference-type disposable.
+    /// </summary>
+    [Test]
+    public async Task From_Null_Throws_ArgumentNullException()
+    {
+        await Assert.That(() => RaiiGuard.From<SpyDisposable>(null!)).Throws<ArgumentNullException>();
+    }
+
+    /// <summary>
+    /// Verifies that From disposes a reference-type disposable once and clears its reference for GC.
+    /// </summary>
+    [Test]
+    public async Task From_Reference_Type_Disposes_Once_And_Clears_Reference()
+    {
+        var (guard, targetRef, getCount) = CreateFromGuard();
+
+        guard.Dispose();
+        guard.Dispose();
+
+        await Assert.That(guard.IsDisposed).IsTrue();
+        await Assert.That(getCount()).IsEqualTo(1);
+
+        for (var i = 0; i < 10 && targetRef.IsAlive; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        await Assert.That(targetRef.IsAlive).IsFalse();
+        GC.KeepAlive(guard);
+    }
+
+    /// <summary>
+    /// Verifies that From disposes a value-type disposable struct at most once.
+    /// </summary>
+    [Test]
+    public async Task From_Value_Type_Disposes_Once()
+    {
+        var count = 0;
+        using var guard = RaiiGuard.From(new ValueDisposable(() => Interlocked.Increment(ref count)));
+
+        guard.Dispose();
+        guard.Dispose();
+
+        await Assert.That(guard.IsDisposed).IsTrue();
+        await Assert.That(count).IsEqualTo(1);
+    }
+
+    /// <summary>
+    /// Verifies that From preserves the wrapped disposable on failure so a subsequent Dispose can retry.
+    /// </summary>
+    [Test]
+    public async Task From_Failed_Dispose_Allows_Retry()
+    {
+        var shouldFail = true;
+        var count = 0;
+        using var guard = RaiiGuard.From(new SpyDisposable(() =>
+        {
+            count++;
+            if (!shouldFail)
+            {
+                return;
+            }
+
+            throw new InvalidOperationException("transient failure");
+        }));
+
+        await Assert.That(guard.Dispose).Throws<InvalidOperationException>();
+        await Assert.That(guard.IsDisposed).IsFalse();
+
+        shouldFail = false;
+        guard.Dispose();
+
+        await Assert.That(guard.IsDisposed).IsTrue();
+        await Assert.That(count).IsEqualTo(2);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (RaiiGuard Guard, WeakReference WeakTarget, Func<int> GetCount) CreateFromGuard()
+    {
+        var count = 0;
+        var resource = new SpyDisposable(() => Interlocked.Increment(ref count));
+        return (RaiiGuard.From(resource), new(resource), () => Volatile.Read(ref count));
+    }
+
+    private sealed class SpyDisposable(Action onDispose) : IDisposable
+    {
+        public void Dispose()
+        {
+            onDispose();
+        }
+    }
+
+    private readonly struct ValueDisposable(Action onDispose) : IDisposable
+    {
+        public void Dispose()
+        {
+            onDispose();
+        }
+    }
 }
