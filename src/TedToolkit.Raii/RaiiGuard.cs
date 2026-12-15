@@ -46,9 +46,28 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// <summary>
     /// Finalizes an instance of the <see cref="RaiiGuard"/> class.
     /// </summary>
+    /// <remarks>
+    /// Runs as a last-resort fallback when <see cref="Dispose"/> was never attempted and suppresses any cleanup exception
+    /// so finalization never terminates the process.
+    /// </remarks>
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "Exceptions must not escape the finalizer thread and terminate the process.")]
+    [SuppressMessage(
+        "Roslynator",
+        "RCS1075:Avoid empty catch clause that catches System.Exception",
+        Justification = "Exceptions must be suppressed on the finalizer thread so they never terminate the process.")]
     ~RaiiGuard()
     {
-        Dispose();
+        try
+        {
+            Dispose();
+        }
+        catch
+        {
+            // Suppress cleanup exceptions on the finalizer thread so they never terminate the process.
+        }
     }
 
     /// <inheritdoc />
@@ -107,7 +126,8 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// </summary>
     /// <remarks>
     /// Concurrent callers wait for cleanup. Re-entrant calls on the cleanup thread return immediately so
-    /// <see cref="Exit"/> can finish. If <see cref="Exit"/> throws, a waiting or later caller can retry disposal.
+    /// <see cref="Exit"/> can finish. Attempting disposal suppresses finalization even if <see cref="Exit"/> throws,
+    /// while still allowing a waiting or later caller to retry disposal.
     /// </remarks>
     public void Dispose()
     {
@@ -128,6 +148,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
                 return;
             }
 
+            GC.SuppressFinalize(this);
             _state = RaiiGuardState.Disposing;
             try
             {
@@ -139,7 +160,6 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
                 throw;
             }
 
-            GC.SuppressFinalize(this);
             _state = RaiiGuardState.Disposed;
         }
     }
