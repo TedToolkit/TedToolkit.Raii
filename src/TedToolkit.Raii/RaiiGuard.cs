@@ -78,19 +78,19 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     }
 
     /// <summary>
-    /// Creates a <see cref="RaiiGuard"/> taking ownership of <paramref name="disposable"/>.
+    /// Creates a <see cref="RaiiGuard{T}"/> taking ownership of <paramref name="disposable"/>.
     /// </summary>
     /// <remarks>
-    /// Both reference types and value types are supported. When <typeparamref name="T"/> is a value type,
-    /// the guard stores and disposes its own copy at most once and resets it to <see langword="default"/> upon completion;
-    /// callers should not dispose the original value after transferring ownership.
+    /// Both reference types and value types are supported. The wrapped resource is accessible via <see cref="RaiiGuard{T}.Value"/> while active
+    /// and reset to <see langword="default"/> upon successful disposal. When <typeparamref name="T"/> is a value type,
+    /// the guard stores and disposes its own copy at most once; callers should not dispose the original value after transferring ownership.
     /// </remarks>
-    /// <typeparam name="T">The disposable type guarded by the returned <see cref="RaiiGuard"/>.</typeparam>
+    /// <typeparam name="T">The disposable type guarded by the returned <see cref="RaiiGuard{T}"/>.</typeparam>
     /// <param name="disposable">The disposable value whose ownership is transferred to the returned guard.</param>
-    /// <returns>A <see cref="RaiiGuard"/> that disposes <paramref name="disposable"/> at most once upon completion.</returns>
+    /// <returns>A <see cref="RaiiGuard{T}"/> that disposes <paramref name="disposable"/> at most once upon completion.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="disposable"/> is <see langword="null"/> for a reference type.</exception>
     [return: Ownership(OwnershipKind.TRANSFERRED)]
-    public static RaiiGuard From<T>([Ownership(OwnershipKind.TRANSFERRED)] T disposable)
+    public static RaiiGuard<T> From<T>([Ownership(OwnershipKind.TRANSFERRED)] T disposable)
         where T : IDisposable
     {
         // Skip the null check for value types so JIT eliminates it without boxing.
@@ -99,7 +99,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
             ArgumentNullException.ThrowIfNull(disposable);
         }
 
-        return new DisposableRaiiGuard<T>(disposable);
+        return new(disposable);
     }
 
     /// <summary>
