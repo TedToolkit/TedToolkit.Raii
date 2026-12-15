@@ -1,10 +1,10 @@
 # TedToolkit.Raii
 
-Minimal, thread-safe, Native AOT-compatible synchronous (`RaiiGuard : IDisposable`) and asynchronous (`AsyncRaiiGuard : IAsyncDisposable`) RAII base classes for modern .NET (`net8.0+`).
+Minimal, thread-safe, Native AOT-compatible synchronous (`RaiiGuard : IDisposable`), asynchronous (`AsyncRaiiGuard : IAsyncDisposable`), and weak-reference lifecycle tracking (`RaiiTracker : AsyncRaiiGuard`) primitives for modern .NET (`net8.0+`).
 
 ## Supported Frameworks
 
-`net8.0`, `net9.0`, `net10.0` (Native AOT and trimming compatible, zero runtime dependencies).
+`net8.0`, `net9.0`, `net10.0`, `net11.0` (Native AOT and trimming compatible; depends on `TedToolkit.Annotations.Ownership`).
 
 ## Quick Start
 
@@ -62,6 +62,56 @@ public sealed class LockGuard : RaiiGuard
 using var guard = LockGuard.Enter(semaphore);
 ```
 
+### Wrapping Existing Disposables (`RaiiGuard.From<T>` / `AsyncRaiiGuard.From<T>`)
+
+When you already have an `IDisposable` or `IAsyncDisposable` value and want `RaiiGuard` / `AsyncRaiiGuard` thread-safe single-disposal semantics without writing a custom subclass, use `From<T>`:
+
+```csharp
+using var syncGuard = RaiiGuard.From(new MemoryStream());
+await using var asyncGuard = AsyncRaiiGuard.From(new MemoryStream());
+```
+
+### Lifecycle Tracking (`RaiiTracker`)
+
+Use `RaiiTracker` (`AsyncRaiiGuard`) to borrow-track multiple `RaiiGuard` and `AsyncRaiiGuard` instances with weak references and dispose any surviving active guards in LIFO order:
+
+```csharp
+using TedToolkit.Raii;
+
+await using var tracker = new RaiiTracker();
+using var syncGuard = RaiiGuard.From(new MemoryStream());
+await using var asyncGuard = AsyncRaiiGuard.From(new MemoryStream());
+
+tracker.Track(syncGuard);
+tracker.Track(asyncGuard);
+```
+
+When an `AsyncRaiiGuard` subclass owns dependent tracked guards, compose `RaiiTracker` as a field and dispose it inside `ExitAsync()`:
+
+```csharp
+public sealed class SessionGuard : AsyncRaiiGuard
+{
+    private readonly RaiiTracker _tracker = new();
+
+    private SessionGuard() { }
+
+    public static SessionGuard Enter() => new();
+
+    public RaiiGuard OpenBuffer()
+    {
+        var guard = RaiiGuard.From(new MemoryStream());
+        _tracker.Track(guard);
+        return guard;
+    }
+
+    protected override async ValueTask ExitAsync()
+    {
+        await _tracker.DisposeAsync().ConfigureAwait(false);
+        // Release the session's own resources afterward.
+    }
+}
+```
+
 ## Safety Guarantees
 
 - **No object constructed on enter failure**: Because `Enter` / `EnterAsync` is `static`, failing or canceling acquisition never even constructs a guard instance.
@@ -72,6 +122,7 @@ using var guard = LockGuard.Enter(semaphore);
 - **Finalizer fallback**: Both `RaiiGuard` and `AsyncRaiiGuard` provide a finalizer as a last-resort safeguard if disposal is forgotten (suppressed automatically on normal disposal via `GC.SuppressFinalize`).
 - **Common contract**: Both guards implement `IRaiiGuard` (`bool IsDisposed { get; }`).
 - **Protected lifecycle state**: Derived guards can inspect `protected RaiiGuardState State` (`Active`, `Disposing`, `Disposed`) and call `ThrowIfDisposed()` or `ThrowIfDisposingOrDisposed()` to guard operations once cleanup begins.
+- **Weak-reference LIFO tracking (`RaiiTracker`)**: `Track(...)` and `TryTrack(...)` borrow guards via `[Ownership(OwnershipKind.UNCHANGED)]` without pinning them in memory, compact dead/disposed entries automatically, dispose surviving active guards in LIFO order, aggregate multiple failures into `AggregateException` while allowing retries, and reject late tracking once disposal starts (`Track` throws `ObjectDisposedException`; `TryTrack` returns `false`).
 
 ## Build & Test
 
