@@ -182,6 +182,45 @@ public sealed class RaiiGuardTests
     }
 
     /// <summary>
+    /// Verifies that the finalizer catches and suppresses exceptions thrown by Exit when Dispose is forgotten.
+    /// </summary>
+    [Test]
+    public async Task Finalizer_Suppresses_Exit_Exception_When_Dispose_Is_Forgotten()
+    {
+        var tracker = new FinalizerTracker();
+        CreateUnreferencedThrowingGuard(tracker);
+
+        for (var i = 0; i < 10 && tracker.ExitCount == 0; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        await Assert.That(tracker.ExitCount).IsEqualTo(1);
+    }
+
+    /// <summary>
+    /// Verifies that a failed explicit Dispose suppresses finalization so Exit is not re-run by the finalizer.
+    /// </summary>
+    [Test]
+    public async Task Finalizer_Does_Not_Rerun_Exit_After_Failed_Explicit_Dispose()
+    {
+        var tracker = new FinalizerTracker();
+        var (weakGuard, threw, isDisposedAfterFailure) = InvokeAndAbandonFailingDispose(tracker);
+
+        for (var i = 0; i < 10 && weakGuard.IsAlive; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        await Assert.That(threw).IsTrue();
+        await Assert.That(isDisposedAfterFailure).IsFalse();
+        await Assert.That(weakGuard.IsAlive).IsFalse();
+        await Assert.That(tracker.ExitCount).IsEqualTo(1);
+    }
+
+    /// <summary>
     /// Verifies that State transitions from Active to Disposing during Exit and Disposed after Dispose,
     /// and that ThrowIfDisposingOrDisposed throws during Exit while ThrowIfDisposed does not.
     /// </summary>
@@ -297,6 +336,32 @@ public sealed class RaiiGuardTests
 #pragma warning restore CA2000
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void CreateUnreferencedThrowingGuard(FinalizerTracker tracker)
+    {
+#pragma warning disable CA2000
+        _ = ThrowingFinalizerGuard.Enter(tracker);
+#pragma warning restore CA2000
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (WeakReference WeakGuard, bool Threw, bool IsDisposedAfterFailure) InvokeAndAbandonFailingDispose(
+        FinalizerTracker tracker)
+    {
+        var guard = ThrowingFinalizerGuard.Enter(tracker);
+        var threw = false;
+        try
+        {
+            guard.Dispose();
+        }
+        catch (InvalidOperationException)
+        {
+            threw = true;
+        }
+
+        return (new(guard), threw, guard.IsDisposed);
+    }
+
     private sealed class FinalizerTracker
     {
         private int _exitCount;
@@ -332,6 +397,27 @@ public sealed class RaiiGuardTests
         protected override void Exit()
         {
             _tracker.Increment();
+        }
+    }
+
+    private sealed class ThrowingFinalizerGuard : RaiiGuard
+    {
+        private readonly FinalizerTracker _tracker;
+
+        private ThrowingFinalizerGuard(FinalizerTracker tracker)
+        {
+            _tracker = tracker;
+        }
+
+        public static ThrowingFinalizerGuard Enter(FinalizerTracker tracker)
+        {
+            return new(tracker);
+        }
+
+        protected override void Exit()
+        {
+            _tracker.Increment();
+            throw new InvalidOperationException("Finalizer exit failure.");
         }
     }
 
