@@ -3,6 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="TUnit" Version="1.35.2" />
+    <PackageVersion Include="TedToolkit.Annotations.Ownership" Version="2026.12.15" />
+    <PackageVersion Include="TUnit" Version="1.94.0" />
   </ItemGroup>
 </Project>

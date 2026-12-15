@@ -7,7 +7,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CA1515;CA1707;CA1812;CA2007;RCS1046;SA1600;SA1602</NoWarn>
+    <NoWarn>$(NoWarn);CA1515;CA1707;CA1812;CA2000;CA2007;RCS1046;SA1600;SA1602</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
