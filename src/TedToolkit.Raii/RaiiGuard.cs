@@ -8,6 +8,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
+using TedToolkit.Annotations.Ownership;
+
 namespace TedToolkit.Raii;
 
 /// <summary>
@@ -29,7 +31,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     private readonly object _locker = new();
 #endif
 
-    private bool _isDisposed;
+    private volatile RaiiGuardState _state;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RaiiGuard"/> class.
@@ -55,8 +57,49 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
-            return Volatile.Read(ref _isDisposed);
+            return State == RaiiGuardState.Disposed;
         }
+    }
+
+    /// <summary>
+    /// Gets the current lifecycle state of this guard.
+    /// </summary>
+    /// <remarks>
+    /// The returned value is a point-in-time snapshot. If <see cref="Exit"/> throws, the state reverts
+    /// from <see cref="RaiiGuardState.Disposing"/> back to <see cref="RaiiGuardState.Active"/> so disposal can be retried.
+    /// </remarks>
+    protected RaiiGuardState State
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get
+        {
+            return _state;
+        }
+    }
+
+    /// <summary>
+    /// Creates a <see cref="RaiiGuard"/> taking ownership of <paramref name="disposable"/>.
+    /// </summary>
+    /// <remarks>
+    /// Both reference types and value types are supported. When <typeparamref name="T"/> is a value type,
+    /// the guard stores and disposes its own copy at most once and resets it to <see langword="default"/> upon completion;
+    /// callers should not dispose the original value after transferring ownership.
+    /// </remarks>
+    /// <typeparam name="T">The disposable type guarded by the returned <see cref="RaiiGuard"/>.</typeparam>
+    /// <param name="disposable">The disposable value whose ownership is transferred to the returned guard.</param>
+    /// <returns>A <see cref="RaiiGuard"/> that disposes <paramref name="disposable"/> at most once upon completion.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="disposable"/> is <see langword="null"/> for a reference type.</exception>
+    [return: Ownership(OwnershipKind.TRANSFERRED)]
+    public static RaiiGuard From<T>([Ownership(OwnershipKind.TRANSFERRED)] T disposable)
+        where T : IDisposable
+    {
+        // Skip the null check for value types so JIT eliminates it without boxing.
+        if (!typeof(T).IsValueType)
+        {
+            ArgumentNullException.ThrowIfNull(disposable);
+        }
+
+        return new DisposableRaiiGuard<T>(disposable);
     }
 
     /// <summary>
@@ -80,14 +123,24 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
 
         lock (_locker)
         {
-            if (_isDisposed)
+            if (_state == RaiiGuardState.Disposed)
             {
                 return;
             }
 
-            Exit();
+            _state = RaiiGuardState.Disposing;
+            try
+            {
+                Exit();
+            }
+            catch
+            {
+                _state = RaiiGuardState.Active;
+                throw;
+            }
+
             GC.SuppressFinalize(this);
-            Volatile.Write(ref _isDisposed, true);
+            _state = RaiiGuardState.Disposed;
         }
     }
 
@@ -97,6 +150,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// <remarks>
     /// Any work this method waits for on another thread must finish independently of a concurrent <see cref="Dispose"/> call.
     /// </remarks>
+    [ReleaseMethod]
     protected abstract void Exit();
 
     /// <summary>
@@ -106,5 +160,14 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     protected void ThrowIfDisposed()
     {
         ObjectDisposedException.ThrowIf(IsDisposed, this);
+    }
+
+    /// <summary>
+    /// Throws an <see cref="ObjectDisposedException"/> if this guard is currently disposing or has already been disposed.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    protected void ThrowIfDisposingOrDisposed()
+    {
+        ObjectDisposedException.ThrowIf(State != RaiiGuardState.Active, this);
     }
 }
