@@ -8,7 +8,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
-using TedToolkit.Annotations.Ownership;
+using TedToolkit.Annotations.Lifetime;
 
 namespace TedToolkit.Raii;
 
@@ -46,9 +46,28 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// <summary>
     /// Finalizes an instance of the <see cref="RaiiGuard"/> class.
     /// </summary>
+    /// <remarks>
+    /// Runs as a last-resort fallback when <see cref="Dispose"/> was never attempted and suppresses any cleanup exception
+    /// so finalization never terminates the process.
+    /// </remarks>
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "Exceptions must not escape the finalizer thread and terminate the process.")]
+    [SuppressMessage(
+        "Roslynator",
+        "RCS1075:Avoid empty catch clause that catches System.Exception",
+        Justification = "Exceptions must be suppressed on the finalizer thread so they never terminate the process.")]
     ~RaiiGuard()
     {
-        Dispose();
+        try
+        {
+            Dispose();
+        }
+        catch
+        {
+            // Suppress cleanup exceptions on the finalizer thread so they never terminate the process.
+        }
     }
 
     /// <inheritdoc />
@@ -89,8 +108,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// <param name="disposable">The disposable value whose ownership is transferred to the returned guard.</param>
     /// <returns>A <see cref="RaiiGuard{T}"/> that disposes <paramref name="disposable"/> at most once upon completion.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="disposable"/> is <see langword="null"/> for a reference type.</exception>
-    [return: Ownership(OwnershipKind.TRANSFERRED)]
-    public static RaiiGuard<T> From<T>([Ownership(OwnershipKind.TRANSFERRED)] T disposable)
+    public static RaiiGuard<T> From<T>([Owned] T disposable)
         where T : IDisposable
     {
         // Skip the null check for value types so JIT eliminates it without boxing.
@@ -107,7 +125,8 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// </summary>
     /// <remarks>
     /// Concurrent callers wait for cleanup. Re-entrant calls on the cleanup thread return immediately so
-    /// <see cref="Exit"/> can finish. If <see cref="Exit"/> throws, a waiting or later caller can retry disposal.
+    /// <see cref="Exit"/> can finish. Attempting disposal suppresses finalization even if <see cref="Exit"/> throws,
+    /// while still allowing a waiting or later caller to retry disposal.
     /// </remarks>
     public void Dispose()
     {
@@ -128,6 +147,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
                 return;
             }
 
+            GC.SuppressFinalize(this);
             _state = RaiiGuardState.Disposing;
             try
             {
@@ -139,7 +159,6 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
                 throw;
             }
 
-            GC.SuppressFinalize(this);
             _state = RaiiGuardState.Disposed;
         }
     }
@@ -150,7 +169,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// <remarks>
     /// Any work this method waits for on another thread must finish independently of a concurrent <see cref="Dispose"/> call.
     /// </remarks>
-    [ReleaseMethod]
+    [Release]
     protected abstract void Exit();
 
     /// <summary>

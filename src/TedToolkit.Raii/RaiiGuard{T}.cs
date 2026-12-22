@@ -7,7 +7,7 @@
 
 using System.Runtime.CompilerServices;
 
-using TedToolkit.Annotations.Ownership;
+using TedToolkit.Annotations.Lifetime;
 
 namespace TedToolkit.Raii;
 
@@ -18,20 +18,18 @@ namespace TedToolkit.Raii;
 public sealed class RaiiGuard<T> : RaiiGuard, IRaiiGuard<T>
     where T : IDisposable
 {
-    [Ownership(OwnershipKind.TRANSFERRED)]
     private T _disposable;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RaiiGuard{T}"/> class.
     /// </summary>
     /// <param name="disposable">The disposable value whose ownership is transferred to this guard.</param>
-    internal RaiiGuard([Ownership(OwnershipKind.TRANSFERRED)] T disposable)
+    internal RaiiGuard([Owned] T disposable)
     {
         _disposable = disposable;
     }
 
     /// <inheritdoc />
-    [Ownership(OwnershipKind.UNCHANGED)]
     public T Value
     {
         get

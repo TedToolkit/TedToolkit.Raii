@@ -8,8 +8,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.ExceptionServices;
 
-using TedToolkit.Annotations.Ownership;
-
 namespace TedToolkit.Raii;
 
 /// <summary>
@@ -40,10 +38,10 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     /// <summary>
     /// Tracks an existing <see cref="RaiiGuard"/> using a weak reference so it is disposed with this tracker if still alive and active.
     /// </summary>
-    /// <param name="guard">The synchronous RAII guard to borrow-track; the caller retains primary ownership.</param>
+    /// <param name="guard">The synchronous RAII guard to weakly track; the caller retains primary ownership.</param>
     /// <exception cref="ArgumentNullException"><paramref name="guard"/> is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException">This tracker is currently disposing or has already been disposed.</exception>
-    public void Track([Ownership(OwnershipKind.UNCHANGED)] RaiiGuard guard)
+    public void Track(RaiiGuard guard)
     {
         ObjectDisposedException.ThrowIf(!TryTrackCore(guard), this);
     }
@@ -51,10 +49,10 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     /// <summary>
     /// Tracks an existing <see cref="AsyncRaiiGuard"/> using a weak reference so it is asynchronously disposed with this tracker if still alive and active.
     /// </summary>
-    /// <param name="guard">The asynchronous RAII guard to borrow-track; the caller retains primary ownership.</param>
+    /// <param name="guard">The asynchronous RAII guard to weakly track; the caller retains primary ownership.</param>
     /// <exception cref="ArgumentNullException"><paramref name="guard"/> is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException">This tracker is currently disposing or has already been disposed.</exception>
-    public void Track([Ownership(OwnershipKind.UNCHANGED)] AsyncRaiiGuard guard)
+    public void Track(AsyncRaiiGuard guard)
     {
         ObjectDisposedException.ThrowIf(!TryTrackCore(guard), this);
     }
@@ -62,10 +60,10 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     /// <summary>
     /// Attempts to track an existing <see cref="RaiiGuard"/> using a weak reference if this tracker is still active.
     /// </summary>
-    /// <param name="guard">The synchronous RAII guard to borrow-track; the caller retains primary ownership.</param>
+    /// <param name="guard">The synchronous RAII guard to weakly track; the caller retains primary ownership.</param>
     /// <returns><see langword="true"/> if the tracker is active and accepted the guard (or the guard is already disposed); <see langword="false"/> if the tracker is disposing or has already been disposed.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="guard"/> is <see langword="null"/>.</exception>
-    public bool TryTrack([Ownership(OwnershipKind.UNCHANGED)] RaiiGuard guard)
+    public bool TryTrack(RaiiGuard guard)
     {
         return TryTrackCore(guard);
     }
@@ -73,10 +71,10 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     /// <summary>
     /// Attempts to track an existing <see cref="AsyncRaiiGuard"/> using a weak reference if this tracker is still active.
     /// </summary>
-    /// <param name="guard">The asynchronous RAII guard to borrow-track; the caller retains primary ownership.</param>
+    /// <param name="guard">The asynchronous RAII guard to weakly track; the caller retains primary ownership.</param>
     /// <returns><see langword="true"/> if the tracker is active and accepted the guard (or the guard is already disposed); <see langword="false"/> if the tracker is disposing or has already been disposed.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="guard"/> is <see langword="null"/>.</exception>
-    public bool TryTrack([Ownership(OwnershipKind.UNCHANGED)] AsyncRaiiGuard guard)
+    public bool TryTrack(AsyncRaiiGuard guard)
     {
         return TryTrackCore(guard);
     }

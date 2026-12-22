@@ -8,7 +8,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
-using TedToolkit.Annotations.Ownership;
+using TedToolkit.Annotations.Lifetime;
 
 namespace TedToolkit.Raii;
 
@@ -39,9 +39,28 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
     /// <summary>
     /// Finalizes an instance of the <see cref="AsyncRaiiGuard"/> class.
     /// </summary>
+    /// <remarks>
+    /// Runs as a last-resort fallback when <see cref="DisposeAsync"/> was never attempted and suppresses any cleanup exception
+    /// so finalization never terminates the process.
+    /// </remarks>
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "Exceptions must not escape the finalizer thread and terminate the process.")]
+    [SuppressMessage(
+        "Roslynator",
+        "RCS1075:Avoid empty catch clause that catches System.Exception",
+        Justification = "Exceptions must be suppressed on the finalizer thread so they never terminate the process.")]
     ~AsyncRaiiGuard()
     {
-        DisposeAsync().AsTask().GetAwaiter().GetResult();
+        try
+        {
+            DisposeAsync().AsTask().GetAwaiter().GetResult();
+        }
+        catch
+        {
+            // Suppress cleanup exceptions on the finalizer thread so they never terminate the process.
+        }
     }
 
     /// <inheritdoc />
@@ -87,8 +106,7 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
     /// <param name="disposable">The asynchronously disposable value whose ownership is transferred to the returned guard.</param>
     /// <returns>An <see cref="AsyncRaiiGuard{T}"/> that asynchronously disposes <paramref name="disposable"/> at most once upon completion.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="disposable"/> is <see langword="null"/> for a reference type.</exception>
-    [return: Ownership(OwnershipKind.TRANSFERRED)]
-    public static AsyncRaiiGuard<T> From<T>([Ownership(OwnershipKind.TRANSFERRED)] T disposable)
+    public static AsyncRaiiGuard<T> From<T>([Owned] T disposable)
         where T : IAsyncDisposable
     {
         // Skip the null check for value types so JIT eliminates it without boxing.
@@ -106,8 +124,8 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
     /// <remarks>
     /// Concurrent callers await the same <see cref="ExitAsync"/> attempt and observe its result.
     /// Re-entrant calls in the execution context flowing from <see cref="ExitAsync"/> complete immediately
-    /// to avoid awaiting their own cleanup. A successful exit completes disposal. If the exit throws,
-    /// <see cref="IsDisposed"/> remains <see langword="false"/> and a later call can retry.
+    /// to avoid awaiting their own cleanup. Attempting disposal suppresses finalization even if <see cref="ExitAsync"/> throws,
+    /// while <see cref="IsDisposed"/> remains <see langword="false"/> so a later call can retry.
     /// </remarks>
     /// <returns>A <see cref="ValueTask"/> that completes when the exit attempt finishes or immediately on re-entry.</returns>
     [SuppressMessage(
@@ -125,12 +143,12 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
             exitTask = existingTask ?? completion.Task;
             if (existingTask is null)
             {
+                GC.SuppressFinalize(this);
                 try
                 {
                     // Flow the marker through cleanup so a re-entrant call can skip its own task.
                     inExitContext.Value = true;
                     await ExitAsync().ConfigureAwait(false);
-                    GC.SuppressFinalize(this);
                     completion.SetResult();
                 }
                 catch (Exception exception)
@@ -155,7 +173,7 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
     /// Releases the guarded resource asynchronously.
     /// </summary>
     /// <returns>A <see cref="ValueTask"/> representing the asynchronous release operation.</returns>
-    [ReleaseMethod]
+    [Release]
     protected abstract ValueTask ExitAsync();
 
     /// <summary>
