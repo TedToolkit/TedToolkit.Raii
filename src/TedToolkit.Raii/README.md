@@ -4,7 +4,7 @@ Minimal, thread-safe, Native AOT-compatible synchronous (`RaiiGuard : IDisposabl
 
 ## Supported Frameworks
 
-`net8.0`, `net9.0`, `net10.0`, `net11.0` (Native AOT and trimming compatible; depends on `TedToolkit.Annotations.Ownership`).
+`net8.0`, `net9.0`, `net10.0`, `net11.0` (Native AOT and trimming compatible; depends on `TedToolkit.Annotations.Lifetime`).
 
 ## Quick Start
 
@@ -75,7 +75,7 @@ var length = syncGuard.Value.Length;
 
 ### Lifecycle Tracking (`RaiiTracker`)
 
-Use `RaiiTracker` (`AsyncRaiiGuard`) to borrow-track multiple `RaiiGuard` and `AsyncRaiiGuard` instances with weak references and dispose any surviving active guards in LIFO order:
+Use `RaiiTracker` (`AsyncRaiiGuard`) to weakly track multiple `RaiiGuard` and `AsyncRaiiGuard` instances without taking ownership and dispose any surviving active guards in LIFO order:
 
 ```csharp
 using TedToolkit.Raii;
@@ -124,7 +124,8 @@ public sealed class SessionGuard : AsyncRaiiGuard
 - **Finalizer fallback**: Both `RaiiGuard` and `AsyncRaiiGuard` provide a finalizer as a last-resort safeguard if disposal is never attempted. Explicit disposal attempts suppress finalization via `GC.SuppressFinalize` even when `Exit` / `ExitAsync` throws (while still allowing explicit retries), and finalizers catch and suppress cleanup exceptions so they never terminate the process.
 - **Common contract**: Both guards implement `IRaiiGuard` (`bool IsDisposed { get; }`), and `RaiiGuard<T>` / `AsyncRaiiGuard<T>` implement the covariant `IRaiiGuard<out T> : IRaiiGuard` (`T Value { get; }`).
 - **Protected lifecycle state**: Derived guards can inspect `protected RaiiGuardState State` (`Active`, `Disposing`, `Disposed`) and call `ThrowIfDisposed()` or `ThrowIfDisposingOrDisposed()` to guard operations once cleanup begins.
-- **Weak-reference LIFO tracking (`RaiiTracker`)**: `Track(...)` and `TryTrack(...)` borrow guards via `[Ownership(OwnershipKind.UNCHANGED)]` without pinning them in memory, compact dead/disposed entries automatically, dispose surviving active guards in LIFO order, aggregate multiple failures into `AggregateException` while allowing retries, and reject late tracking once disposal starts (`Track` throws `ObjectDisposedException`; `TryTrack` returns `false`).
+- **Weak-reference LIFO tracking (`RaiiTracker`)**: `Track(...)` and `TryTrack(...)` track guards without taking ownership or pinning them in memory, compact dead/disposed entries automatically, dispose surviving active guards in LIFO order, aggregate multiple failures into `AggregateException` while allowing retries, and reject late tracking once disposal starts (`Track` throws `ObjectDisposedException`; `TryTrack` returns `false`).
+- **Compile-time lifetime contracts (`TedToolkit.Annotations.Lifetime`)**: `From<T>` transfers ownership via `[Owned]`, `IRaiiGuard<T>.Value` exposes a non-lexical borrow via `[Borrow]`, and `Exit()` / `ExitAsync()` are marked `[Release]` so derived guards' `[Owned]` members are verified at compile time.
 
 ## Build & Test
 

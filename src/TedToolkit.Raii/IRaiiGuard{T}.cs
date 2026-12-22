@@ -5,7 +5,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using TedToolkit.Annotations.Ownership;
+using TedToolkit.Annotations.Lifetime;
 
 namespace TedToolkit.Raii;
 
@@ -22,6 +22,6 @@ public interface IRaiiGuard<out T> : IRaiiGuard
     /// The borrowed value guarded by this instance; callers must not release or dispose it directly.
     /// </value>
     /// <exception cref="ObjectDisposedException">This guard is currently disposing or has already been disposed.</exception>
-    [Ownership(OwnershipKind.UNCHANGED)]
+    [Borrow]
     T Value { get; }
 }

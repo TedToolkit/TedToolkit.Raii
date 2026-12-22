@@ -7,7 +7,7 @@
 
 using System.Runtime.CompilerServices;
 
-using TedToolkit.Annotations.Ownership;
+using TedToolkit.Annotations.Lifetime;
 
 namespace TedToolkit.Raii;
 
@@ -18,20 +18,18 @@ namespace TedToolkit.Raii;
 public sealed class AsyncRaiiGuard<T> : AsyncRaiiGuard, IRaiiGuard<T>
     where T : IAsyncDisposable
 {
-    [Ownership(OwnershipKind.TRANSFERRED)]
     private T _disposable;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AsyncRaiiGuard{T}"/> class.
     /// </summary>
     /// <param name="disposable">The asynchronously disposable value whose ownership is transferred to this guard.</param>
-    internal AsyncRaiiGuard([Ownership(OwnershipKind.TRANSFERRED)] T disposable)
+    internal AsyncRaiiGuard([Owned] T disposable)
     {
         _disposable = disposable;
     }
 
     /// <inheritdoc />
-    [Ownership(OwnershipKind.UNCHANGED)]
     public T Value
     {
         get

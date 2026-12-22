@@ -8,7 +8,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
-using TedToolkit.Annotations.Ownership;
+using TedToolkit.Annotations.Lifetime;
 
 namespace TedToolkit.Raii;
 
@@ -106,8 +106,7 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
     /// <param name="disposable">The asynchronously disposable value whose ownership is transferred to the returned guard.</param>
     /// <returns>An <see cref="AsyncRaiiGuard{T}"/> that asynchronously disposes <paramref name="disposable"/> at most once upon completion.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="disposable"/> is <see langword="null"/> for a reference type.</exception>
-    [return: Ownership(OwnershipKind.TRANSFERRED)]
-    public static AsyncRaiiGuard<T> From<T>([Ownership(OwnershipKind.TRANSFERRED)] T disposable)
+    public static AsyncRaiiGuard<T> From<T>([Owned] T disposable)
         where T : IAsyncDisposable
     {
         // Skip the null check for value types so JIT eliminates it without boxing.
@@ -174,7 +173,7 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
     /// Releases the guarded resource asynchronously.
     /// </summary>
     /// <returns>A <see cref="ValueTask"/> representing the asynchronous release operation.</returns>
-    [ReleaseMethod]
+    [Release]
     protected abstract ValueTask ExitAsync();
 
     /// <summary>

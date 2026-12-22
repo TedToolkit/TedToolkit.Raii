@@ -12,7 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="TedToolkit.Annotations.Ownership" />
+    <PackageReference Include="TedToolkit.Annotations.Lifetime" />
   </ItemGroup>
 
   <ItemGroup>

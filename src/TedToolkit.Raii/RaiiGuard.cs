@@ -8,7 +8,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
-using TedToolkit.Annotations.Ownership;
+using TedToolkit.Annotations.Lifetime;
 
 namespace TedToolkit.Raii;
 
@@ -108,8 +108,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// <param name="disposable">The disposable value whose ownership is transferred to the returned guard.</param>
     /// <returns>A <see cref="RaiiGuard{T}"/> that disposes <paramref name="disposable"/> at most once upon completion.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="disposable"/> is <see langword="null"/> for a reference type.</exception>
-    [return: Ownership(OwnershipKind.TRANSFERRED)]
-    public static RaiiGuard<T> From<T>([Ownership(OwnershipKind.TRANSFERRED)] T disposable)
+    public static RaiiGuard<T> From<T>([Owned] T disposable)
         where T : IDisposable
     {
         // Skip the null check for value types so JIT eliminates it without boxing.
@@ -170,7 +169,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
     /// <remarks>
     /// Any work this method waits for on another thread must finish independently of a concurrent <see cref="Dispose"/> call.
     /// </remarks>
-    [ReleaseMethod]
+    [Release]
     protected abstract void Exit();
 
     /// <summary>
