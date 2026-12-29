@@ -6,7 +6,8 @@
   <PropertyGroup>
     <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <Title>TedToolkit.Raii</Title>
-    <Description>Minimal, thread-safe, Native AOT-compatible synchronous and asynchronous RAII guard base classes for modern .NET.</Description>
+    <Description>Minimal, thread-safe, Native AOT-compatible synchronous and asynchronous RAII guard base classes and weak-reference lifecycle tracking for modern .NET.</Description>
+    <PackageTags>raii;disposable;async-disposable;resource-management;aot;thread-safe</PackageTags>
     <IsAotCompatible>true</IsAotCompatible>
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
   </PropertyGroup>
