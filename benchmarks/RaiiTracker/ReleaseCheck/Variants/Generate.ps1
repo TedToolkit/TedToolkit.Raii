@@ -7,8 +7,8 @@ $directory=(New-Item -Type Directory -Force "$Destination/ReleaseCheck").FullNam
 foreach($id in $policies){
     if($id -in 'B','C'){continue}
     if($id -eq 'Package'){
-        # Compare the actual shipping source with the original B32 in one host.
-        $source=Get-Content "$PSScriptRoot/../../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw
+        # Compare the 7b42dc2 shipping source with the original B32 in one host.
+        $source=Get-Content "$PSScriptRoot/Duo.cs.txt" -Raw
         [IO.File]::WriteAllText("$directory/Package.g.cs","#nullable enable`n"+$source.Replace('RaiiTracker','PackageTracker'))
     }else{
         Copy-Item "$Destination/AdmissionCost/$id.g.cs" $directory -Force

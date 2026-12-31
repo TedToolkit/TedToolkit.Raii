@@ -1,0 +1,3 @@
+<Project>
+  <Import Project="../../AdmissionCost/Native/Native.csproj" />
+</Project>

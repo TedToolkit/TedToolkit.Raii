@@ -27,7 +27,7 @@ if($native){
 }
 
 # Restrict breakpoints to optimized registration code and helpers.
-$wanted='^(TrackRange|TryTrackRange|TryTrackRangeCore|OptimizedRange|GenericRange|Supported|CustomLocked|RemainingLocked|RangeGeneric|Update|Miss|ReadDisposed|TryTrackLocked|AppendLiveLocked|Add)(<.*>)?$'
+$wanted='^(TrackRange|TryTrackRange|TryTrackRangeCore|OptimizedRange|GenericRange|Supported|CustomLocked|RemainingLocked|RangeGeneric|Update|Miss|ReadDisposed|TryTrackLocked|AppendLiveLocked|AppendCold|TryReuse|Add|AddCold|CompactCold|AllocateCold)(<.*>)?$'
 $engine=[SoloDebugger]::new()
 try{
     $engine.Launch($line)

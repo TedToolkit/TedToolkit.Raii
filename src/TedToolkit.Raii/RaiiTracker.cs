@@ -288,6 +288,18 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                         var key = guard.GetType();
                         if (!ReferenceEquals(key, first) && !ReferenceEquals(key, second))
                         {
+                            // After the one replacement, the suffix owns validation
+                            // of this miss. It never adds a type to either slot.
+                            if (replaced)
+                            {
+                                if (!RemainingLocked(guard, chunk[index..], ref processedCount))
+                                {
+                                    return false;
+                                }
+
+                                break;
+                            }
+
                             if (guard is not RaiiGuard and not AsyncRaiiGuard)
                             {
                                 ThrowUnsupportedGuard(nameof(guards));
@@ -302,16 +314,6 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                                 else if (second is null)
                                 {
                                     second = key;
-                                }
-                                else if (replaced)
-                                {
-                                    // Stop probing on a second change of pair.
-                                    if (!RemainingLocked(guard, chunk[index..], ref processedCount))
-                                    {
-                                        return false;
-                                    }
-
-                                    break;
                                 }
                                 else
                                 {
@@ -349,25 +351,29 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     [MethodImpl(MethodImplOptions.NoInlining)]
     private bool RemainingLocked(IRaiiGuard current, ReadOnlySpan<IRaiiGuard> guards, ref int processedCount)
     {
-        // The handoff item has been validated but its getter has not run yet.
+        // Validate the current item and the rest in one loop.
         var index = 0;
-        while (TryTrackLocked(current))
+        while (true)
         {
+            if (current is not RaiiGuard and not AsyncRaiiGuard)
+            {
+                ThrowUnsupportedGuard(nameof(guards));
+            }
+
+            if (!TryTrackLocked(current))
+            {
+                return false;
+            }
+
             processedCount++;
-            if (index == guards.Length)
+            if ((uint)index >= (uint)guards.Length)
             {
                 return true;
             }
 
             current = guards[index++];
             ArgumentNullException.ThrowIfNull(current, nameof(guards));
-            if (current is not RaiiGuard and not AsyncRaiiGuard)
-            {
-                ThrowUnsupportedGuard(nameof(guards));
-            }
         }
-
-        return false;
     }
 
 #pragma warning restore RCS1231
@@ -407,6 +413,19 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void AppendLiveLocked(IRaiiGuard guard)
+    {
+        // Keep the primary-slot shortcut out of Native AOT.
+        if (RuntimeFeature.IsDynamicCodeSupported && _count < _compactionThreshold && _entries.TryReuse(_count, guard))
+        {
+            _count++;
+            return;
+        }
+
+        AppendCold(guard);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void AppendCold(IRaiiGuard guard)
     {
         if (_count >= _compactionThreshold)
         {
@@ -449,9 +468,27 @@ public sealed class RaiiTracker : AsyncRaiiGuard
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool TryReuse(int index, IRaiiGuard guard)
+        {
+            var handles = _handles;
+            if ((uint)index >= (uint)handles.Length || !handles[index].IsAllocated)
+            {
+                return false;
+            }
+
+#if NET10_0_OR_GREATER
+            handles[index].SetTarget(guard);
+#else
+            handles[index].Target = guard;
+#endif
+
+            return true;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public void Add(int index, IRaiiGuard guard)
         {
-            // The array bounds check also distinguishes overflow from a warm primary slot.
+            // GrowPrimary may acquire a recycled array. Recheck the slot before allocating.
             var handles = _handles;
             if ((uint)index >= (uint)handles.Length)
             {

@@ -24,7 +24,11 @@ internal static partial class Cases
     internal static readonly string[] Profiles=["Plain","DeepPair","P16x32","P16x1","Period3",
         "ABThenPair","Recover16","Async3","Mix3","Defer3"];
     internal static readonly string[] Actual=[..Profiles,"Period16","Rotate31","Recover4","Cross12","Burst8","AsyncRestart"];
+#if TAIL_COST
+    internal static readonly string[] BenchInputs=["Plain","P16x1","P1x4","P16x4","P16x32","ABCCCC","Period3"];
+#else
     internal static readonly string[] BenchInputs=["Plain","ABThenPair","Period3","Async3","Mix3","Defer3","Recover16"];
+#endif
 
     private static IRaiiGuard Ordinary(int i)=>i%2==0
         ? RaiiGuard.Defer(static()=>{}) : AsyncRaiiGuard.Defer(static()=>default);

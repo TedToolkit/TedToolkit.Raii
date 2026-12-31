@@ -1,0 +1,4 @@
+<Project>
+  <PropertyGroup><DefineConstants>$(DefineConstants);TAIL_COST</DefineConstants></PropertyGroup>
+  <Import Project="../../AdmissionCost/Bench/Bench.csproj" />
+</Project>

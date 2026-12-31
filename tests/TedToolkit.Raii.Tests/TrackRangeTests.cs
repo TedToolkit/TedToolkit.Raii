@@ -148,6 +148,81 @@ public sealed class TrackRangeTests
     }
 
     [Test]
+    [Arguments(0)]
+    [Arguments(28)]
+    [Arguments(32)]
+    public async Task Fourth_Type_Validates_Before_Reading_Or_Counting(int offset)
+    {
+        await using var tracker = new RaiiTracker();
+        using var a = new PluginGuard<int>();
+        using var b = new PluginGuard<string>();
+        using var c = new PluginGuard<long>();
+        using var padding = RaiiGuard.Defer(static () => { });
+        padding.Dispose();
+        var items = new IRaiiGuard[offset + 4];
+        Array.Fill<IRaiiGuard>(items, padding, 0, offset);
+        items[offset] = a;
+        items[offset + 1] = b;
+        items[offset + 2] = c;
+        items[offset + 3] = new Unsupported();
+
+        var count = -1;
+        await Assert.That(() => tracker.TryTrackRange(items, out count)).Throws<ArgumentException>();
+        await Assert.That(count).IsEqualTo(offset + 3);
+        items[offset + 3] = null!;
+        count = -1;
+        await Assert.That(() => tracker.TryTrackRange(items, out count)).Throws<ArgumentNullException>();
+        await Assert.That(count).IsEqualTo(offset + 3);
+
+        var reads = 0;
+        using var throwing = new Callback(() =>
+        {
+            reads++;
+            throw new InvalidOperationException();
+        });
+        items[offset + 3] = throwing;
+        count = -1;
+        await Assert.That(() => tracker.TryTrackRange(items, out count)).Throws<InvalidOperationException>();
+        await Assert.That(count).IsEqualTo(offset + 3);
+        await Assert.That(reads).IsEqualTo(1);
+
+        using var last = new PluginGuard<byte>();
+        items[offset + 3] = last;
+        var complete = tracker.TryTrackRange(items, out count);
+        await Assert.That(complete).IsTrue();
+        await Assert.That(count).IsEqualTo(items.Length);
+        await tracker.DisposeAsync();
+        await Assert.That(a.IsDisposed && b.IsDisposed && c.IsDisposed && last.IsDisposed).IsTrue();
+        await Assert.That(throwing.IsDisposed).IsFalse();
+    }
+
+    [Test]
+    public async Task Fourth_Type_Can_Replace_The_Next_Element_During_Its_Getter()
+    {
+        await using var tracker = new RaiiTracker();
+        using var a = new PluginGuard<int>();
+        using var b = new PluginGuard<string>();
+        using var c = new PluginGuard<long>();
+        using var original = new PluginGuard<byte>();
+        using var replacement = new PluginGuard<short>();
+        IRaiiGuard[] items = [a, b, c, null!, original, tracker,];
+        var reads = 0;
+        using var fourth = new Callback(() =>
+        {
+            reads++;
+            items[4] = replacement;
+        });
+        items[3] = fourth;
+        var complete = tracker.TryTrackRange(items, out var count);
+        await Assert.That(complete).IsTrue();
+        await Assert.That(count).IsEqualTo(items.Length);
+        await Assert.That(reads).IsEqualTo(1);
+        await tracker.DisposeAsync();
+        await Assert.That(a.IsDisposed && b.IsDisposed && c.IsDisposed && replacement.IsDisposed).IsTrue();
+        await Assert.That(original.IsDisposed || fourth.IsDisposed).IsFalse();
+    }
+
+    [Test]
     [Arguments(false, 2)]
     [Arguments(true, 2)]
     [Arguments(false, 4)]

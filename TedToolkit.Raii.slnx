@@ -143,6 +143,17 @@
     <Project Path="benchmarks/RaiiTracker/AdmissionCost/Native/Native.csproj" />
     <Project Path="benchmarks/RaiiTracker/AdmissionCost/Variants/Variants.csproj" />
   </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/TailCheck/">
+    <Project Path="benchmarks/RaiiTracker/TailCheck/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/TailCheck/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/TailCheck/Variants/Variants.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/TailCost/">
+    <Project Path="benchmarks/RaiiTracker/TailCost/Analysis/Analysis.csproj" />
+    <Project Path="benchmarks/RaiiTracker/TailCost/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/TailCost/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/TailCost/Variants/Variants.csproj" />
+  </Folder>
   <Folder Name="/benchmarks/RaiiTracker/ReleaseCheck/">
     <Project Path="benchmarks/RaiiTracker/ReleaseCheck/Bench/Bench.csproj" />
     <Project Path="benchmarks/RaiiTracker/ReleaseCheck/Native/Native.csproj" />
