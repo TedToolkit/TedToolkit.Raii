@@ -1,6 +1,8 @@
 # RaiiTracker performance and lifetime checks
 
-The [production comparison](ReleaseCheck/README.md) covers the batch loop used by the library. See [results by runtime](ReleaseCheck/Results/Report.html), [cost by type count](ReleaseCheck/Results/Diversity.csv) and the [candidate screen](AdmissionCost/README.md). Earlier studies use the original B32 as their control.
+The [current batch implementation](TailCheck/README.md) shares weak handle reuse across JIT and Native AOT. See the [paired comparisons](TailCheck/Results/Direct.csv), [offline report](TailCheck/Results/Report.html) and [candidate screen](TailCost/README.md).
+
+The [original Duo comparison](ReleaseCheck/README.md) covers the 7b42dc2 batch loop. See [results by runtime](ReleaseCheck/Results/Report.html), [cost by type count](ReleaseCheck/Results/Diversity.csv) and the [candidate screen](AdmissionCost/README.md). Earlier studies use the original B32 as their control.
 
 The [T4 and V1 follow-up](ExitPolicy/README.md) tests a fixed AOT fallback, earlier exit and a separate suffix. See the [offline results](ExitPolicy/Results/Report.html) and [rankings](ExitPolicy/Results/Ranking.md).
 

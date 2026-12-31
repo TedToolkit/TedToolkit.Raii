@@ -220,7 +220,9 @@ dotnet build TedToolkit.Raii.slnx -c Release
 dotnet run --project tests/TedToolkit.Raii.Tests/TedToolkit.Raii.Tests.csproj -c Release
 ```
 
-The [production comparison](benchmarks/RaiiTracker/ReleaseCheck/README.md) covers the batch loop used by the library. See [results by runtime](benchmarks/RaiiTracker/ReleaseCheck/Results/Report.html), [cost by type count](benchmarks/RaiiTracker/ReleaseCheck/Results/Diversity.csv) and the [candidate screen](benchmarks/RaiiTracker/AdmissionCost/README.md). Earlier studies use the original B32 as their control.
+The [current batch implementation](benchmarks/RaiiTracker/TailCheck/README.md) shares weak handle reuse across JIT and Native AOT. See the [paired comparisons](benchmarks/RaiiTracker/TailCheck/Results/Direct.csv), [offline report](benchmarks/RaiiTracker/TailCheck/Results/Report.html) and [candidate screen](benchmarks/RaiiTracker/TailCost/README.md).
+
+The [original Duo comparison](benchmarks/RaiiTracker/ReleaseCheck/README.md) covers the 7b42dc2 batch loop. See [results by runtime](benchmarks/RaiiTracker/ReleaseCheck/Results/Report.html), [cost by type count](benchmarks/RaiiTracker/ReleaseCheck/Results/Diversity.csv) and the [candidate screen](benchmarks/RaiiTracker/AdmissionCost/README.md). Earlier studies use the original B32 as their control.
 
 The [T4 and V1 follow-up](benchmarks/RaiiTracker/ExitPolicy/README.md) tests a fixed AOT fallback, earlier exit and a separate suffix. See the [offline results](benchmarks/RaiiTracker/ExitPolicy/Results/Report.html) and [rankings](benchmarks/RaiiTracker/ExitPolicy/Results/Ranking.md).
 

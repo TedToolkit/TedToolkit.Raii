@@ -414,8 +414,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void AppendLiveLocked(IRaiiGuard guard)
     {
-        // Keep the primary-slot shortcut out of Native AOT.
-        if (RuntimeFeature.IsDynamicCodeSupported && _count < _compactionThreshold && _entries.TryReuse(_count, guard))
+        if (_count < _compactionThreshold && _entries.TryReuse(_count, guard))
         {
             _count++;
             return;
@@ -488,44 +487,13 @@ public sealed class RaiiTracker : AsyncRaiiGuard
         [MethodImpl(MethodImplOptions.NoInlining)]
         public void Add(int index, IRaiiGuard guard)
         {
-            // GrowPrimary may acquire a recycled array. Recheck the slot before allocating.
-            var handles = _handles;
-            if ((uint)index >= (uint)handles.Length)
+            if (index >= PRIMARY_CAPACITY)
             {
-                if (index >= PRIMARY_CAPACITY)
-                {
-                    AddOverflow(index - PRIMARY_CAPACITY, guard);
-                    return;
-                }
-
-                handles = GrowPrimary(index);
+                AddOverflow(index - PRIMARY_CAPACITY, guard);
+                return;
             }
 
-            if (handles[index].IsAllocated)
-            {
-#if NET10_0_OR_GREATER
-                handles[index].SetTarget(guard);
-#else
-                handles[index].Target = guard;
-#endif
-            }
-            else
-            {
-#if NET10_0_OR_GREATER
-                handles[index] = new(guard, trackResurrection: false);
-#else
-                handles[index] = GCHandle.Alloc(guard, GCHandleType.Weak);
-#endif
-            }
-        }
-
-#if NET10_0_OR_GREATER
-        private WeakGCHandle<IRaiiGuard>[] GrowPrimary(int index)
-#else
-        private GCHandle[] GrowPrimary(int index)
-#endif
-        {
-            if (index == 0)
+            if (index == 0 && _handles.Length == 0)
             {
                 _cache ??= new();
                 (_handles, _cache._handles) = (_cache._handles, _handles);
@@ -536,7 +504,17 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                 Array.Resize(ref _handles, Math.Max(4, index * 2));
             }
 
-            return _handles;
+            // Recycled arrays and compaction can both leave a reusable slot.
+            if (TryReuse(index, guard))
+            {
+                return;
+            }
+
+#if NET10_0_OR_GREATER
+            _handles[index] = new(guard, trackResurrection: false);
+#else
+            _handles[index] = GCHandle.Alloc(guard, GCHandleType.Weak);
+#endif
         }
 
         public IRaiiGuard? GetTarget(int index)

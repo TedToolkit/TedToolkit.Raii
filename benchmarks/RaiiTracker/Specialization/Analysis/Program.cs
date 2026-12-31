@@ -346,7 +346,7 @@ using(var evidence=Csv("Evidence","gc,mode,policy,warm,trackerB,allTiersB,exact,
 if(args.Contains("diagnostics"))return;
 var names=new[]{"Summary","Overlap","Timings","Api","Grid","Sensitivity","Code","Instructions","Memory","Evidence"};
 var bundle=names.ToDictionary(n=>n,n=>File.ReadAllText(Out(n)).TrimEnd());
-var template=File.ReadAllText(Path.Combine(results,"../../Specialization/Report.html"))
+var template=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Report.html"))
     .Replace("__COUNT__",ids.Length.ToString());
 File.WriteAllText(Path.Combine(results,"Report.html"),template.Replace("__DATA__",JsonSerializer.Serialize(bundle)));
 Console.WriteLine($"Verified {ids.Length} policies, {scores.Count} timings, {apiRows.Count} API profiles and {ids.Length*64} dynamic traces.");

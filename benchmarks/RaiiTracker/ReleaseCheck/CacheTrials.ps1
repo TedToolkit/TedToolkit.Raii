@@ -1,12 +1,13 @@
 #requires -Version 7.2
-param([Parameter(Mandatory)][string]$Root,[int]$Launches=8)
+param([Parameter(Mandatory)][string]$Root,[int]$Launches=8,
+      [string]$Lab=$PSScriptRoot,[string]$Control='B')
 $ErrorActionPreference='Stop'
 $out=(Resolve-Path $Root).Path
 $probe="$PSScriptRoot/../Routing/Solo/Trace.ps1"
-# Keep the first trace from the five-policy campaign. Alternate launch order thereafter.
+# Keep the first trace from the original campaign. Alternate launch order thereafter.
 $rows=foreach($gc in 'workstation','server'){
     for($run=0;$run -le $Launches;$run++){
-        $ids=if($run%2 -eq 0){'B','Package'}else{'Package','B'}
+        $ids=if($run%2 -eq 0){$Control,'Package'}else{'Package',$Control}
         foreach($id in $ids){
             $dir="$out/solo/$id/cache/$gc"
             if($run -gt 0){
@@ -25,5 +26,5 @@ $rows=foreach($gc in 'workstation','server'){
         }
     }
 }
-$rows|Export-Csv "$PSScriptRoot/Results/CacheTrials.csv" -UseQuotes AsNeeded
+$rows|Export-Csv "$Lab/Results/CacheTrials.csv" -UseQuotes AsNeeded
 $rows|Group-Object gc,policy,capacity|Select-Object Name,Count
