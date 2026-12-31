@@ -11,7 +11,7 @@
     <PackageReference Include="TedToolkit.Annotations.Lifetime" />
   </ItemGroup>
   <Target Name="PrepareOverloads" BeforeTargets="CoreCompile"
-          Inputs="$(Sources)/RaiiTracker.cs;../../Batch/Entry.cs;Prepare.ps1"
+          Inputs="$(Sources)/RaiiTracker.cs;../../Batch/Entry.cs;../../Batch/Read-Baseline.ps1;../../Batch/RangeBaseline.cs.txt;Prepare.ps1"
           Outputs="$(Generated)/B.g.cs;$(Generated)/D3.g.cs;$(Generated)/D4.g.cs;$(Generated)/Entry.g.cs">
     <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/Prepare.ps1&quot; -Destination &quot;$(Generated)&quot;" />
   </Target>

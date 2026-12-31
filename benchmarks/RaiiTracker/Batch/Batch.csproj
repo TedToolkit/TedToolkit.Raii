@@ -13,7 +13,7 @@
     <PackageReference Include="TedToolkit.Annotations.Lifetime" />
   </ItemGroup>
   <Target Name="PrepareTrackers" BeforeTargets="CoreCompile"
-          Inputs="Before.cs;Prepare.ps1;../../../src/TedToolkit.Raii/RaiiTracker.cs"
+          Inputs="Before.cs;Prepare.ps1;Read-Baseline.ps1;RangeBaseline.cs.txt;../../../src/TedToolkit.Raii/RaiiTracker.cs"
           Outputs="$(IntermediateOutputPath)generated/Tracker.g.cs;$(IntermediateOutputPath)generated/Before.g.cs">
     <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/Prepare.ps1&quot; -Destination &quot;$(IntermediateOutputPath)generated&quot;" />
   </Target>

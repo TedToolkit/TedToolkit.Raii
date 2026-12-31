@@ -253,12 +253,22 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
         ObjectDisposedException.ThrowIf(State != RaiiGuardState.Active, this);
     }
 
-    private sealed class DeferredGuard<TState> : RaiiGuard
+    /// <summary>
+    /// Sealed callback guard with a non-overridable disposal check.
+    /// </summary>
+    /// <typeparam name="TState">The callback state.</typeparam>
+    internal sealed class DeferredGuard<TState> : RaiiGuard
     {
         private TState _callbackState;
 
         private Action<TState> _action;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="DeferredGuard{TState}"/> class.
+        /// </summary>
+        /// <param name="state">State passed to the callback.</param>
+        /// <param name="action">Callback invoked on exit.</param>
+        /// <param name="enableFinalizer">Whether to run the callback during finalization.</param>
         internal DeferredGuard(TState state, Action<TState> action, bool enableFinalizer)
             : base(enableFinalizer)
         {
@@ -266,6 +276,7 @@ public abstract class RaiiGuard : IRaiiGuard, IDisposable
             _action = action;
         }
 
+        /// <inheritdoc/>
         protected override void Exit()
         {
             _action(_callbackState);

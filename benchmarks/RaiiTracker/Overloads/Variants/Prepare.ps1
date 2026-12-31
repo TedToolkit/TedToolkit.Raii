@@ -2,7 +2,7 @@
 param([Parameter(Mandatory)][string]$Destination)
 $ErrorActionPreference='Stop'
 New-Item -Type Directory -Force $Destination | Out-Null
-$tracker=Get-Content "$PSScriptRoot/../../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw
+$tracker=& "$PSScriptRoot/../../Batch/Read-Baseline.ps1"
 $entry=Get-Content "$PSScriptRoot/../../Batch/Entry.cs" -Raw
 $tracker=$tracker.Replace('public sealed class RaiiTracker','public sealed partial class RaiiTracker')
 $index=$entry.IndexOf('    internal bool TryTrackEntriesCore(')

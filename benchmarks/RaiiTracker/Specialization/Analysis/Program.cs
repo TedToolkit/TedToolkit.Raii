@@ -30,11 +30,14 @@ var expected=args.FirstOrDefault(x=>x.StartsWith("--policies="))?.Substring(11).
 Require(expected==null ? ids.Length==46 : ids.SequenceEqual(expected),"Candidates");
 if(args.Contains("recheck"))
 {
-    using var file=Csv("Recheck","trial,order,input,policy,ns,pct");
+    bool server=args.Contains("--server");
+    string collector=server?"server":"workstation";
+    string folder=server?"recheck-server":"recheck";
+    using var file=Csv(server?"ServerRecheck":"Recheck","trial,order,input,policy,ns,pct");
     for(int trial=0;trial<3;trial++)
     for(int pass=0;pass<2;pass++)
     {
-        var dir=trial==0?Dir("workstation","on"):$"{root}/recheck/{trial}";
+        var dir=trial==0?Dir(collector,"on"):$"{root}/{folder}/{trial}";
         Require(File.Exists(dir+"/pairs.ok"),dir);
         var groups=Read($"{dir}/pairs{pass}.csv").GroupBy(x=>x[0]).ToArray();
         Require(groups.Length==171,"Recheck inputs");

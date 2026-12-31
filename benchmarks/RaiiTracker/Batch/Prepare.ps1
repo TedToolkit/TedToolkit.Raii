@@ -2,7 +2,7 @@
 param([Parameter(Mandatory)][string]$Destination)
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Destination | Out-Null
-$src = (Get-Content "$PSScriptRoot/../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw).Replace("`r`n","`n")
+$src = & "$PSScriptRoot/Read-Baseline.ps1"
 # Keep the public API intact. Open the private chunk parameter only in this executable.
 $src = $src.Replace('public sealed class RaiiTracker','public sealed partial class RaiiTracker')
 $src = $src.Replace('private bool TryTrackRangeCore','internal bool TryTrackRangeCore')

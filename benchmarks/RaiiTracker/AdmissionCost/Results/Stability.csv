@@ -1,0 +1,11 @@
+policy,wins,orderFlips,worstGC,worstMode,worstInput,worstPct,worstTrainGC,worstApi,warm,input,worstMismatchPct,matchedPct,ratioShift
+B,0,0,workstation,off,Plain,0.000,workstation,Track,Plain,DeepPair,0.000,0.000,0.000
+Exit2Split,5,219,workstation,on,Cross4,41.839,workstation,Track,P16x1,AsyncRestart,137.553,,
+Outline,5,215,workstation,on,Cross3,41.783,workstation,Discard,P16x1,AsyncRestart,152.586,,
+Slim,5,248,workstation,on,Cross8,44.332,workstation,Discard,P16x1,AsyncRestart,153.982,,
+Two,5,213,server,on,Cross2,44.415,workstation,Discard,P16x1,AsyncRestart,152.020,,
+Duo,6,157,workstation,on,Cross8,50.239,workstation,Discard,P16x1,AsyncRestart,186.817,,
+Early,5,191,workstation,on,Cross8,42.401,workstation,Count,DeepPair,AsyncRestart,221.794,,
+EarlyGate,5,186,workstation,on,Cross3,42.713,server,Track,DeepPair,AsyncRestart,125.675,,
+EarlyInline,6,199,workstation,on,Cross3,37.037,server,Count,Plain,AsyncRestart,122.618,,
+KeysFirst,5,167,workstation,on,Cross4,37.720,workstation,Discard,Async3,Cross12,104.230,,

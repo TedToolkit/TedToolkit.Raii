@@ -117,6 +117,8 @@ For existing groups, `TrackRange(syncGuard, asyncGuard)` registers synchronous a
 
 `TryTrackRange(guards, out var processedCount)` returns false when the tracker stops accepting guards. The processed prefix includes self and already disposed elements. An empty range succeeds, even after disposal. Null elements and objects outside the two guard hierarchies throw when encountered. The accepted prefix survives exceptions. Other threads can register between chunks. Keep inputs stable while registering and retain strong references through cleanup. Creating multiple guards as arguments evaluates them all before registration starts.
 
+On dynamic runtimes the tracker remembers up to two validated types within each 32-item chunk. It checks disposal separately for every guard. No type references survive the chunk in tracker storage. Native AOT uses the generic loop. Both paths have the same call syntax and partial-progress rules.
+
 ### Register a batch and verify cleanup order
 
 The same public methods work with JIT and Native AOT. In C# 13 or later you can pass individual guards directly. This example records `2,1` when the tracker leaves the inner scope. Both guards stay strongly referenced by their outer `using` declarations. Their later disposal is idempotent.
@@ -218,21 +220,23 @@ dotnet build TedToolkit.Raii.slnx -c Release
 dotnet run --project tests/TedToolkit.Raii.Tests/TedToolkit.Raii.Tests.csproj -c Release
 ```
 
-The [T4 and V1 follow-up](benchmarks/RaiiTracker/ExitPolicy/README.md) tests a fixed AOT fallback, earlier exit and a separate suffix. See the [offline results](benchmarks/RaiiTracker/ExitPolicy/Results/Report.html) and [rankings](benchmarks/RaiiTracker/ExitPolicy/Results/Ranking.md). Production retains B32.
+The [production comparison](benchmarks/RaiiTracker/ReleaseCheck/README.md) covers the batch loop used by the library. See [results by runtime](benchmarks/RaiiTracker/ReleaseCheck/Results/Report.html), [cost by type count](benchmarks/RaiiTracker/ReleaseCheck/Results/Diversity.csv) and the [candidate screen](benchmarks/RaiiTracker/AdmissionCost/README.md). Earlier studies use the original B32 as their control.
+
+The [T4 and V1 follow-up](benchmarks/RaiiTracker/ExitPolicy/README.md) tests a fixed AOT fallback, earlier exit and a separate suffix. See the [offline results](benchmarks/RaiiTracker/ExitPolicy/Results/Report.html) and [rankings](benchmarks/RaiiTracker/ExitPolicy/Results/Ranking.md).
 
 The [type specialization study](benchmarks/RaiiTracker/Specialization/README.md) compares 46 strategies on 171 inputs, including periodic sequences and mismatched PGO training. See the [offline explorer](benchmarks/RaiiTracker/Specialization/Results/Report.html), [rankings](benchmarks/RaiiTracker/Specialization/Results/Ranking.md) and [per-element repeat evidence](benchmarks/RaiiTracker/Specialization/Results/Repeated.csv).
 
-The [loop layout study](benchmarks/RaiiTracker/LoopLayout/README.md) compares TrackRange and three TryTrackRange scenarios under matched and mismatched PGO training. Explore the [offline results](benchmarks/RaiiTracker/LoopLayout/Results/Report.html) and [rankings](benchmarks/RaiiTracker/LoopLayout/Results/Ranking.md). Production retains B32.
+The [loop layout study](benchmarks/RaiiTracker/LoopLayout/README.md) compares TrackRange and three TryTrackRange scenarios under matched and mismatched PGO training. Explore the [offline results](benchmarks/RaiiTracker/LoopLayout/Results/Report.html) and [rankings](benchmarks/RaiiTracker/LoopLayout/Results/Ranking.md).
 
 The [managed type cache study](benchmarks/RaiiTracker/Transitions/README.md) compares holding the first type, reseeding, independent family budgets and a cache-free Native AOT branch. See the [interactive results](benchmarks/RaiiTracker/Transitions/Results/Report.html) and [isolated GetType costs](benchmarks/RaiiTracker/Transitions/Results/TypeCostSummary.csv).
 
-The [cache admission study](benchmarks/RaiiTracker/Admission/README.md) tests collectible loaders, type diversity and changes after a cache conflict. The [offline comparison](benchmarks/RaiiTracker/Admission/Results/Report.html) covers both GC modes, JIT with and without PGO, and Native AOT. Production keeps the B32 loop.
+The [cache admission study](benchmarks/RaiiTracker/Admission/README.md) tests collectible loaders, type diversity and changes after a cache conflict. The [offline comparison](benchmarks/RaiiTracker/Admission/Results/Report.html) covers both GC modes, JIT with and without PGO, and Native AOT.
 
 The [U–Y dispatch study](benchmarks/RaiiTracker/Routing/README.md) compares 26 validation strategies with six controls. See [results by GC, PGO and input](benchmarks/RaiiTracker/Routing/Results/Report.html), [executed comparisons](benchmarks/RaiiTracker/Routing/Results/Instructions.csv) and [the runtime version control](benchmarks/RaiiTracker/Routing/Results/PreflightSummary.csv). All experimental code stays outside the package.
 
-The [adaptive validation study](benchmarks/RaiiTracker/Adaptive/README.md) compares 47 Q, R, S and T variants against B32, L2, N4.2 and P3. Explore [periodic inputs and distribution changes](benchmarks/RaiiTracker/Adaptive/Results/Report.html), [worst-case search](benchmarks/RaiiTracker/Adaptive/Results/Search.csv) and the [GetType memory control](benchmarks/RaiiTracker/Adaptive/Results/Prime.csv). The package retains B32.
+The [adaptive validation study](benchmarks/RaiiTracker/Adaptive/README.md) compares 47 Q, R, S and T variants against B32, L2, N4.2 and P3. Explore [periodic inputs and distribution changes](benchmarks/RaiiTracker/Adaptive/Results/Report.html), [worst-case search](benchmarks/RaiiTracker/Adaptive/Results/Search.csv) and the [GetType memory control](benchmarks/RaiiTracker/Adaptive/Results/Prime.csv).
 
-The [N1–N5 study](benchmarks/RaiiTracker/Reuse/README.md) compares [inheritance depth and type diversity](benchmarks/RaiiTracker/Reuse/Results/Report.html), [repeated type comparisons](benchmarks/RaiiTracker/Reuse/Results/Duplicates.csv) and [independent AOT working sets](benchmarks/RaiiTracker/Reuse/Results/SoloMemory.csv). The library keeps B32.
+The [N1–N5 study](benchmarks/RaiiTracker/Reuse/README.md) compares [inheritance depth and type diversity](benchmarks/RaiiTracker/Reuse/Results/Report.html), [repeated type comparisons](benchmarks/RaiiTracker/Reuse/Results/Duplicates.csv) and [independent AOT working sets](benchmarks/RaiiTracker/Reuse/Results/SoloMemory.csv).
 
 The [M1–M5 study](benchmarks/RaiiTracker/Shared/README.md) measures shared interface calls, [executed type comparisons](benchmarks/RaiiTracker/Shared/Results/TypeCounts.csv) and [isolated Native AOT memory](benchmarks/RaiiTracker/Shared/Results/SoloMemory.csv).
 

@@ -148,6 +148,57 @@ public sealed class TrackRangeTests
     }
 
     [Test]
+    [Arguments(false, 2)]
+    [Arguments(true, 2)]
+    [Arguments(false, 4)]
+    [Arguments(true, 4)]
+    public async Task Repeated_Types_Read_Each_Instance_Once_In_Order(bool reportCount, int width)
+    {
+        var reads = new List<int>();
+        var exits = new List<int>();
+        await using var tracker = new RaiiTracker();
+
+        // Cross a chunk boundary but keep fewer than 32 live entries. Compaction can reread getters.
+        var items = new RaiiGuard[47];
+        for (var i = 0; i < items.Length; i++)
+        {
+            items[i] = (i % width) switch
+            {
+                0 => new Observed<int>(i, reads, exits),
+                1 => new Observed<string>(i, reads, exits),
+                2 => new Observed<long>(i, reads, exits),
+                _ => new Observed<byte>(i, reads, exits),
+            };
+        }
+
+        try
+        {
+            if (reportCount)
+            {
+                var ok = tracker.TryTrackRange(items, out var count);
+                await Assert.That(ok).IsTrue();
+                await Assert.That(count).IsEqualTo(items.Length);
+            }
+            else
+            {
+                tracker.TrackRange(items);
+            }
+
+            var expected = Enumerable.Range(0, items.Length).ToArray();
+            await Assert.That(reads.SequenceEqual(expected)).IsTrue();
+            await tracker.DisposeAsync();
+            await Assert.That(exits.SequenceEqual(expected.Where(i => i % 3 != 0).Reverse())).IsTrue();
+        }
+        finally
+        {
+            foreach (var item in items)
+            {
+                item.Dispose();
+            }
+        }
+    }
+
+    [Test]
     public async Task Range_Does_Not_Root_Children()
     {
         await using var tracker = new RaiiTracker();
@@ -227,6 +278,23 @@ public sealed class TrackRangeTests
     {
         protected override void Exit()
         {
+        }
+    }
+
+    private sealed class Observed<T>(int id, List<int> reads, List<int> exits) : RaiiGuard(false), IRaiiGuard
+    {
+        bool IRaiiGuard.IsDisposed
+        {
+            get
+            {
+                reads.Add(id);
+                return id % 3 == 0;
+            }
+        }
+
+        protected override void Exit()
+        {
+            exits.Add(id);
         }
     }
 

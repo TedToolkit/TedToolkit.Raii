@@ -206,15 +206,18 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     /// <exception cref="ArgumentException">An element is not a supported guard.</exception>
     public bool TryTrackRange(ReadOnlySpan<IRaiiGuard> guards, out int processedCount)
     {
-        return TryTrackRangeCore(guards, out processedCount, 32);
+        return RuntimeFeature.IsDynamicCodeSupported
+            ? OptimizedRange(guards, out processedCount)
+            : GenericRange(guards, out processedCount);
     }
 
-    private bool TryTrackRangeCore(ReadOnlySpan<IRaiiGuard> guards, out int processedCount, int chunkSize)
+    private bool GenericRange(ReadOnlySpan<IRaiiGuard> guards, out int processedCount)
     {
+        // Native AOT can discard the specialized loop and avoids creating RuntimeType objects.
         processedCount = 0;
         while (!guards.IsEmpty)
         {
-            var chunk = guards[..Math.Min(guards.Length, chunkSize)];
+            var chunk = guards[..Math.Min(guards.Length, 32)];
             lock (_entries)
             {
                 foreach (var guard in chunk)
@@ -222,10 +225,9 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                     ArgumentNullException.ThrowIfNull(guard, nameof(guards));
                     if (guard is not RaiiGuard and not AsyncRaiiGuard)
                     {
-                        throw new ArgumentException("Each element must derive from RaiiGuard or AsyncRaiiGuard.", nameof(guards));
+                        ThrowUnsupportedGuard(nameof(guards));
                     }
 
-                    // Disposal publishes its state before it waits for this monitor.
                     if (!TryTrackLocked(guard))
                     {
                         return false;
@@ -241,7 +243,140 @@ public sealed class RaiiTracker : AsyncRaiiGuard
         return true;
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private bool OptimizedRange(ReadOnlySpan<IRaiiGuard> guards, out int processedCount)
+    {
+        // Keep TrackRange and TryTrackRange on one copy of the profiled loop.
+        processedCount = 0;
+        while (!guards.IsEmpty)
+        {
+            var chunk = guards[..Math.Min(guards.Length, 32)];
+            lock (_entries)
+            {
+                // Only exact, validated, non-collectible types survive a callback.
+                // Never cache a guard, a getter result or a future element of the span.
+                Type? first = null;
+                Type? second = null;
+                var replaced = false;
+                var index = 0;
+                while (index < chunk.Length)
+                {
+                    var guard = chunk[index++];
+                    ArgumentNullException.ThrowIfNull(guard, nameof(guards));
+
+                    bool skip;
+                    if (guard is RaiiGuard.DeferredGuard<Action> sync)
+                    {
+                        if (State != RaiiGuardState.Active || _count < 0)
+                        {
+                            return false;
+                        }
+
+                        skip = sync.IsDisposed;
+                    }
+                    else if (guard is AsyncRaiiGuard.DeferredGuard<Func<ValueTask>> asyncGuard)
+                    {
+                        if (State != RaiiGuardState.Active || _count < 0)
+                        {
+                            return false;
+                        }
+
+                        skip = asyncGuard.IsDisposed;
+                    }
+                    else
+                    {
+                        var key = guard.GetType();
+                        if (!ReferenceEquals(key, first) && !ReferenceEquals(key, second))
+                        {
+                            if (guard is not RaiiGuard and not AsyncRaiiGuard)
+                            {
+                                ThrowUnsupportedGuard(nameof(guards));
+                            }
+
+                            if (!key.IsCollectible)
+                            {
+                                if (first is null)
+                                {
+                                    first = key;
+                                }
+                                else if (second is null)
+                                {
+                                    second = key;
+                                }
+                                else if (replaced)
+                                {
+                                    // Stop probing on a second change of pair.
+                                    if (!RemainingLocked(guard, chunk[index..], ref processedCount))
+                                    {
+                                        return false;
+                                    }
+
+                                    break;
+                                }
+                                else
+                                {
+                                    // Keep A when A, B, A settles into an A, C pair.
+                                    second = key;
+                                    replaced = true;
+                                }
+                            }
+                        }
+
+                        // Disposal publishes its state before it waits for this monitor.
+                        if (State != RaiiGuardState.Active || _count < 0)
+                        {
+                            return false;
+                        }
+
+                        skip = ReferenceEquals(guard, this) || guard.IsDisposed;
+                    }
+
+                    if (!skip)
+                    {
+                        AppendLiveLocked(guard);
+                    }
+
+                    processedCount++;
+                }
+            }
+
+            guards = guards[chunk.Length..];
+        }
+
+        return true;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private bool RemainingLocked(IRaiiGuard current, ReadOnlySpan<IRaiiGuard> guards, ref int processedCount)
+    {
+        // The handoff item has been validated but its getter has not run yet.
+        var index = 0;
+        while (TryTrackLocked(current))
+        {
+            processedCount++;
+            if (index == guards.Length)
+            {
+                return true;
+            }
+
+            current = guards[index++];
+            ArgumentNullException.ThrowIfNull(current, nameof(guards));
+            if (current is not RaiiGuard and not AsyncRaiiGuard)
+            {
+                ThrowUnsupportedGuard(nameof(guards));
+            }
+        }
+
+        return false;
+    }
+
 #pragma warning restore RCS1231
+
+    [DoesNotReturn]
+    private static void ThrowUnsupportedGuard(string paramName)
+    {
+        throw new ArgumentException("Each element must derive from RaiiGuard or AsyncRaiiGuard.", paramName);
+    }
 
     private bool TryTrackCore(IRaiiGuard guard)
     {
@@ -266,6 +401,13 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             return true;
         }
 
+        AppendLiveLocked(guard);
+        return true;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void AppendLiveLocked(IRaiiGuard guard)
+    {
         if (_count >= _compactionThreshold)
         {
             _entries.Compact(ref _count);
@@ -275,7 +417,6 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 
         _entries.Add(_count, guard);
         _count++;
-        return true;
     }
 
     /// <summary>

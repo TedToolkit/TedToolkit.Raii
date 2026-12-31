@@ -19,7 +19,7 @@ foreach($pair in 'RaiiGuard|Action|Plain','AsyncRaiiGuard|Func<ValueTask>|PlainA
     $helper="    [MethodImpl(MethodImplOptions.AggressiveInlining)]`n    internal static ${type}? $method(IRaiiGuard guard) => guard as DeferredGuard<$arg>;`n"
     Write-Generated $type ($source.Insert($pos,$helper))
 }
-$base=(Get-Content "$src/RaiiTracker.cs" -Raw).Replace("`r`n","`n")
+$base=& "$PSScriptRoot/../../Batch/Read-Baseline.ps1"
 $base=Replace-Once $base 'public sealed class RaiiTracker' 'public sealed partial class RaiiTracker'
 $entry=Get-Content "$PSScriptRoot/../../Batch/Entry.cs" -Raw
 Write-Generated 'Entry' $entry

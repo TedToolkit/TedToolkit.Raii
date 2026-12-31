@@ -19,6 +19,7 @@ New-Item -Type Directory -Force $Destination | Out-Null
 foreach($file in Get-ChildItem "$src/*.cs"){
     $text=(Get-Content -LiteralPath $file.FullName -Raw -Encoding utf8).Replace("`r`n","`n")
     if($file.Name -eq 'RaiiTracker.cs'){
+        $text=& "$PSScriptRoot/../Batch/Read-Baseline.ps1"
         $text=Replace-UniqueText $text 'public sealed class RaiiTracker' 'public sealed partial class RaiiTracker'
         $text=Replace-Section $text "        int count;`n        lock (_entries)" '        List<Exception>? exceptions' "        var count = SnapshotCount();`n`n"
         $text=Replace-Section $text '    private bool TryTrackCore(' "    /// <summary>`n    /// Owns one weak handle" ''
@@ -29,7 +30,7 @@ foreach($file in Get-ChildItem "$src/*.cs"){
     }
     foreach($name in 'RaiiGuard','AsyncRaiiGuard'){
         if($file.Name -eq "$name.cs"){
-            $head="private sealed class DeferredGuard<TState> : $name"
+            $head="internal sealed class DeferredGuard<TState> : $name"
             $text=Replace-UniqueText $text $head "$head, ITrackerLeaf"
         }elseif($file.Name -eq "$name{T}.cs"){
             $head="public sealed class $name<T> : $name, IRaiiGuard<T>"

@@ -13,7 +13,7 @@ function Format-Delta($x){
 $report=@(
     '# Batch registration results'
     ''
-    'Times are relative to production B32. Negative values mean less time. Columns through All 171 summarize six runtime configurations. Four deep and Four all use the four-writer suite. BDN covers four JIT environments.'
+    'Times are relative to the original B32. Negative values mean less time. Columns through All 171 summarize six runtime configurations. Four deep and Four all use the four-writer suite. BDN covers four JIT environments.'
     ''
     '| ID | Plain | Deep | Poly | ABThenPair | Periodic | Changes | All 171 | Four deep | Four all | BDN |'
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|'
