@@ -13,6 +13,9 @@ function Get-Block([string]$source,[string]$from,[string]$to){
     $source.Substring($i,$j-$i)
 }
 function Edit-Once([string]$source,[string]$from,[string]$to){
+    # Here-strings inherit the script checkout line endings. The source uses LF.
+    $from=$from.ReplaceLineEndings("`n")
+    $to=$to.ReplaceLineEndings("`n")
     if(!$source.Contains($from) -or $source.IndexOf($from) -ne $source.LastIndexOf($from)){throw "$id expected one anchor $from"}
     $source.Replace($from,$to)
 }
