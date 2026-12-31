@@ -36,9 +36,16 @@ bench:['ns pct medianBytes','纳秒/批 耗时变化 分配(B/批)','每轮预�
 Instructions:['inline helperCalls insideHelper nativeParent','内联比较 类检查调用 调用内部比较 AOT父类比较','每个输入追踪 32 项。JIT 父类比较已包含在内联列，缓存键比较另见 Probes.csv。'],
 Code:['core tracker methods allTiers textVirtual imageBytes','核心(B) Tracker合计(B) 方法数 JIT各层累计(B) .text(B) 映像(B)','JIT 按已观测方法的最后版本求和，Native AOT 按单候选映像的链接映射求和。'],
 Memory:['idleManaged idleWorking idlePrivate lowManaged highManaged','托管堆(B) 工作集(B) 私有内存(B) 托管最小(B) 托管最大(B)','每个实现和配置启动 5 个独立进程，显示中位数及托管堆范围。工作集受运行时和操作系统影响。']};
+if('abThenPair' in data.Summary[0]){
+ document.querySelector('h1').textContent='类型缓存与输入分布变化';
+ views.Summary=['plain depth16 abThenPair periodic polyAll changes fourDeep fourAll all103 bdn','Defer 深度16 ABThenPair 周期 多态 分布变化 四路深继承 四路综合 103项综合 BDN','综合值按输入和环境等权计算。BDN 使用单独的 16 种输入，仅覆盖 JIT。'];
+ views.Shifts=['abThenPair fourAB bdnAB recover burst cross periodic','ABThenPair 四路ABThenPair BDN单批ABThenPair 多态转稳定 稳定转多态 同步转异步 周期','三组切换各测 10 个切换位置。周期输入包含 10 种周期的两个相位。'];
+ data.Shifts=data.Summary;
+ $('suite').add(new Option('分布切换','Shifts'),1);
+}
 let sort='',ascending=true;
 function show(reset){
- const s=$('suite').value,summary=s==='Summary',bdn=s==='bench';
+ const s=$('suite').value,summary=s==='Summary'||s==='Shifts',bdn=s==='bench';
  for(const key of ['gc','mode']){
    const opts=$(key).options;
    opts[0].disabled=!summary;

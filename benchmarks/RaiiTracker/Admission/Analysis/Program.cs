@@ -5,6 +5,8 @@ using System.Reflection.PortableExecutable;
 CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
 var root=Path.GetFullPath(args[0]);
 var results=Directory.CreateDirectory(args[1]).FullName;
+bool transitions=args.Contains("--transitions");
+int policies=transitions?26:20, patterns=transitions?103:53, subset=transitions?16:8;
 StreamWriter Csv(string name,string columns)
 {
     var f=File.CreateText(Path.Combine(results,name+".csv"));
@@ -20,7 +22,7 @@ static double Median(IEnumerable<double> series)
 static double Percent(double r)=>100*(r-1);
 static double Score(IEnumerable<double> r)=>Percent(Math.Exp(r.Average(x=>Math.Log(x))));
 var ids=Rows($"{results}/Probes.csv").Select(x=>x[0]).Distinct().ToArray();
-if(ids.Length!=20)throw new Exception("Missing policies");
+if(ids.Length!=policies)throw new Exception("Missing policies");
 using var timing=Csv("Timings","gc,mode,suite,policy,input,ns,pct,firstPct,secondPct,medianBytes,overlapRuns");
 using var status=Csv("Checks","gc,mode,policy,tracker,entries,cached,overflow,races,boundaries,patterns");
 using var unload=Csv("Loader","gc,mode,policy,shape,during,after");
@@ -31,19 +33,19 @@ foreach(var mode in new[]{"off","on","native"})
 {
     string dir=$"{root}/net11.0/{gc}/{mode}/blend";
     var logs=File.ReadAllLines($"{dir}/check.log");
-    if(!logs[^1].StartsWith("PASS 20 policies, 53 patterns"))throw new Exception(dir);
+    if(!logs[^1].StartsWith($"PASS {policies} policies, {patterns} patterns"))throw new Exception(dir);
     foreach(var id in ids)
     {
         bool jit=mode!="native";
         if(jit && !logs.Contains($"Layout {id} tracker=40 owner=32 cache=32 overflow=0"))throw new Exception("Layout");
         if(logs.Count(s=>s.StartsWith($"PASS {id} finalizer=") && s.EndsWith("races=12"))!=2 ||
             !logs.Contains($"Boundaries {id} passed=152"))throw new Exception("Coverage");
-        status.WriteLine($"{gc},{mode},{id},{(jit?"40,32,32,0":",,,")},24,152,53");
+        status.WriteLine($"{gc},{mode},{id},{(jit?"40,32,32,0":",,,")},24,152,{patterns}");
     }
     if(mode!="native")
     {
         var cases=Rows($"{dir}/loader.csv");
-        if(cases.Length!=60 || cases.Any(r=>r[3]!="True"))throw new Exception("Retained loader");
+        if(cases.Length!=3*policies || cases.Any(r=>r[3]!="True"))throw new Exception("Retained loader");
         foreach(var row in cases)unload.WriteLine($"{gc},{mode},{string.Join(',',row)}");
     }
     foreach(var suite in new[]{"pairs","writers","bench"})
@@ -52,7 +54,7 @@ foreach(var mode in new[]{"off","on","native"})
         var data=suite=="pairs"?Rows($"{dir}/pairs0.csv").Concat(Rows($"{dir}/pairs1.csv")).ToArray():Rows($"{dir}/{suite}.csv");
         if(suite=="bench")foreach(var row in data)raw.WriteLine($"{gc},{mode},{string.Join(',',row)}");
         var inputs=data.GroupBy(x=>x[0]).ToArray();
-        if(inputs.Length!=(suite=="pairs"?53:8))throw new Exception(suite);
+        if(inputs.Length!=(suite=="pairs"?patterns:subset))throw new Exception(suite);
         foreach(var input in inputs)
         {
             var byId=input.ToLookup(x=>x[1]);
@@ -72,7 +74,8 @@ foreach(var mode in new[]{"off","on","native"})
         }
     }
 }
-using var summary=Csv("Summary","gc,mode,policy,plain,depth16,poly1,polyAll,mono,changes,all53,fourDeep,fourPoly,fourAll,bdn,worst,worstPct");
+string extras=transitions?",abThenPair,periodic,recover,burst,cross,fourAB,bdnAB":"";
+using var summary=Csv("Summary",$"gc,mode,policy,plain,depth16,poly1,polyAll,mono,changes,all{patterns},fourDeep,fourPoly,fourAll,bdn,worst,worstPct{extras}");
 foreach(var gc in new[]{"all","workstation","server"})
 foreach(var mode in new[]{"all","on","off","native"})
 foreach(var id in ids)
@@ -81,14 +84,23 @@ foreach(var id in ids)
     var pairs=rows.Where(x=>x.suite=="pairs").ToArray();
     double Group(Func<string,bool> match,string suite="pairs")=>Score(rows.Where(x=>x.suite==suite && match(x.input)).Select(x=>x.ratio));
     bool Grid(string s)=>s[0]=='P' && char.IsDigit(s[1]);
+    bool Periodic(string s)=>s.StartsWith("Period") || s.StartsWith("Rotate");
     var worst=pairs.GroupBy(x=>x.input).Select(x=>(x.Key,Value:Score(x.Select(z=>z.ratio)))).MaxBy(x=>x.Value);
     var columns=new[]{
         Group(s=>s=="Plain"),Group(s=>s is "P16x1" or "DeepPair" or "DeepAsync"),
         Group(s=>s.StartsWith("P1x") && s!="P1x1"), Group(s=>Grid(s) && !s.EndsWith("x1")),
-        Group(s=>Grid(s) && s.EndsWith("x1")),Group(s=>!Grid(s) && s is not ("Plain" or "State" or "From" or "DeepPair" or "DeepAsync")),
+        Group(s=>Grid(s) && s.EndsWith("x1")),Group(s=>!Grid(s) && !Periodic(s) && s is not ("Plain" or "State" or "From" or "DeepPair" or "DeepAsync")),
         Group(_=>true),Group(s=>s=="DeepPair","writers"),Group(s=>s is "P1x32" or "P16x32","writers"),Group(_=>true,"writers")};
     string bdn=mode=="native"?"":Group(_=>true,"bench").ToString("F3");
-    summary.WriteLine($"{gc},{mode},{id},{string.Join(',',columns.Select(x=>x.ToString("F3")))},{bdn},{worst.Key},{worst.Value:F3}");
+    string extra="";
+    if(transitions)
+    {
+        double AB(string suite)=>Group(s=>s=="ABThenPair",suite);
+        extra=$",{AB("pairs"):F3},{Group(Periodic):F3},{Group(s=>s.StartsWith("Recover")):F3},"+
+            $"{Group(s=>s.StartsWith("Burst")):F3},{Group(s=>s.StartsWith("Cross")):F3},{AB("writers"):F3},"+
+            (mode=="native"?"":AB("bench").ToString("F3"));
+    }
+    summary.WriteLine($"{gc},{mode},{id},{string.Join(',',columns.Select(x=>x.ToString("F3")))},{bdn},{worst.Key},{worst.Value:F3}{extra}");
 }
 
 using var memory=Csv("Memory","gc,mode,policy,idleManaged,idleWorking,idlePrivate,warmPlain,stablePoly,stable512,stable512Alloc,lowManaged,highManaged");
@@ -124,9 +136,9 @@ foreach(var id in ids)
         int core=methods.Single(x=>x.name.EndsWith("__TryTrackRangeCore")).bytes;
         code.WriteLine($"{prefix},{core},{methods.Sum(x=>x.bytes)},{methods.Length},,{text.VirtualSize},{stream.Length}");
     }
-    if(!File.Exists($"{detail}/counts.csv") && args.Length>2)continue;
+    if(!File.Exists($"{detail}/counts.csv") && args.Contains("partial"))continue;
     var sections=Rows($"{detail}/counts.csv").GroupBy(x=>x[3]).ToArray();
-    if(sections.Length!=21)throw new Exception("Trace "+prefix);
+    if(sections.Length!=(transitions?25:21))throw new Exception("Trace "+prefix);
     foreach(var input in sections)
     {
         int Count(string kind)=>input.Where(x=>x[4]==kind).Sum(x=>int.Parse(x[6]));

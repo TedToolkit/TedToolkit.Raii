@@ -1,5 +1,5 @@
 #requires -Version 7.2
-param([Parameter(Mandatory)][string]$OutputDirectory,[string[]]$Ids,[switch]$Offline,[switch]$Resume)
+param([Parameter(Mandatory)][string]$OutputDirectory,[string[]]$Ids,[switch]$Offline,[switch]$Resume,[switch]$AllowFoldedCore)
 $ErrorActionPreference='Stop'
 $out=(Resolve-Path $OutputDirectory).Path
 . "$PSScriptRoot/../Policies.ps1"
@@ -27,7 +27,9 @@ try {
             if($Resume -and (Test-Path "$dir/Native.map.xml")){continue}
             & "$PSScriptRoot/../../Validation/Publish.ps1" $root -Framework net11.0 -ProjectRoot $PSScriptRoot -Lab -BuildOnly -Offline:$Offline -Server:($gc -eq 'server')
             Copy-Item "$root/obj/Release/net11.0/win-x64/native/Native.map.xml" "$dir/Native.map.xml"
-            $types=@(Select-String -Path "$dir/Native.map.xml" -Pattern '<MethodCode Name="Variants_TedToolkit_Raii_(\w+Tracker)__TryTrackRangeCore"' | ForEach-Object {$_.Matches[0].Groups[1].Value})
+            # A fully inlined range core has no symbol. Check every tracker root in that case.
+            $pattern=if($AllowFoldedCore){'<MethodCode Name="Variants_TedToolkit_Raii_(\w+Tracker)__'}else{'<MethodCode Name="Variants_TedToolkit_Raii_(\w+Tracker)__TryTrackRangeCore"'}
+            $types=@(Select-String -Path "$dir/Native.map.xml" -Pattern $pattern | ForEach-Object {$_.Matches[0].Groups[1].Value}|Sort-Object -Unique)
             if($types.Count -ne 1 -or $types[0] -ne $env:TrackerType){throw "AOT $id $gc $types"}
             Write-Host "$(Get-Date -Format T) $id $gc"
         }

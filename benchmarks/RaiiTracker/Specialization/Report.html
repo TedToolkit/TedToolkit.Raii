@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RaiiTracker · 类型特化与预热实验</title>
+<style>
+:root{color-scheme:light;--fg:#16313b;--dim:#536c71;--line:#d9e4e4;--acc:#006d65}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:var(--fg);font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif}
+main{max-width:1680px;margin:auto;padding:28px 3vw}small{font-size:12px;letter-spacing:.12em;color:var(--acc);font-weight:750}
+h1{font-size:clamp(23px,3vw,36px);margin:6px 0}p{color:var(--dim);margin:6px 0 18px}nav,section{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
+button,select{font:inherit;font-size:14px;color:inherit;border:1px solid var(--line);border-radius:6px;background:white;padding:7px 12px;cursor:pointer}
+button.active{background:var(--fg);color:white}label{font-size:12px;color:var(--dim)}select{display:block;min-width:115px;color:var(--fg)}
+section{margin:19px 0 12px}article{overflow:auto;max-height:64vh;background:white;border:1px solid var(--line);border-radius:8px}
+table{border-spacing:0;min-width:100%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+td,th{padding:7px 12px;border-bottom:1px solid #edf1f0}th{position:sticky;top:0;z-index:2;background:#e4eeec;cursor:pointer}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#f4f8f7;font-weight:700;z-index:1}th:first-child{z-index:3;background:#dce9e6}
+tr:hover td{box-shadow:inset 0 0 0 50px #008d9310}tr.ref td{border-block:1px solid #51998a}footer{font-size:12px;color:var(--dim);margin:15px 0}
+</style>
+<main><small>TEDTOOLKIT.RAII &nbsp; / &nbsp; WINDOWS X64 &nbsp; / &nbsp; .NET 11.0.1</small>
+<h1>批量注册的类型特化与预热实验</h1>
+<p>46 组实现 · 171 种输入 · 4 种调用 · 2 种 GC。耗时以 B32 为基准，绿色表示耗时减少，橙色表示耗时增加。点击列名可排序。</p>
+<nav id="tabs"></nav><section id="filters"></section><p id="note"></p><article><table><thead id="head"></thead><tbody id="body"></tbody></table></article>
+<footer>完整实验定义与限制见上级目录 README.md。数据均内嵌，可离线查看。空白项表示该配置未采集。</footer></main>
+<script>
+const data=__DATA__;
+const views={
+Summary:['综合表现','gc mode','171 项为配对测试几何平均。四路与 BenchmarkDotNet 各自汇总，独立于 171 项。'],
+Api:['API 对比','gc mode warm','Mixed 覆盖全部环境。选择 PGO on 可查看不同预热分布。Matched 与 Mismatch10 使用相同的 10 种输入，Mismatch 覆盖全部 16 种输入。'],
+Sensitivity:['同输入错配','gc mode api input','同一 API、同一实际输入。匹配列使用对应预热，错配列汇总其余九种单一预热。比值变化是错配相对匹配的耗时比变化，均以对应的 B32 为基准。'],
+Grid:['预热与实测','gc mode warm api input','每行是两个新进程共 20 轮的结果。正序和逆序分别显示。Partial 包含第 16 项主动释放的成本。'],
+Overlap:['四路重叠','gc mode input','候选和 B32 在同一轮均有四路重叠的轮次数及中位耗时比，最多 32 轮。小样本仅供诊断，筛选重叠本身会偏向持续更久的工作。'],
+Timings:['逐项计时','gc mode suite api input','pairs 是 171 项配对测试，writers 是四路并发，bench 是 BenchmarkDotNet。时间单位为 ns/批，分配单位为 B/批。'],
+Instructions:['实际重复比较','gc mode warm input','每批 32 项。按注册成功边界统计同一元素重复比较相同常量类型地址的次数。仅含可识别指令，类检查与接口调用单列。辅助函数内部及动态缓存键比较不计。'],
+Evidence:['跨输入统计','gc mode warm','每个预热下合计 8 批，共 256 个元素。内存差是独立采样的中位数减去同配置 B32，单位为 B。缓存容量来自另一轮 AOT 跟踪。'],
+Code:['机器码','gc mode','单位为 B。AOT 同时列出测量调用者，避免将内联移出的代码误认为节约。JIT 统计每个已观测方法最后的版本。'],
+Memory:['进程内存','gc mode','五次独立启动的中位数，单位为 B。托管堆、工作集和私有字节分别列出。']
+};
+const titles={peakInput:'重复最多的输入',peakRepeats:'单批最大重复',idleManagedDelta:'托管堆差',idleWorkingDelta:'工作集差',idlePrivateDelta:'私有字节差',cacheSlots:'分派缓存容量',pairedRounds:'双方重叠轮数',pairedPct:'双方重叠耗时变化',allPct:'全部轮次耗时变化',policy:'方案',gc:'GC',mode:'执行方式',warm:'预热',suite:'测试',api:'API',input:'输入',all171:'171 项',all:'平均',plain:'普通 Defer',deep:'深继承',poly:'多态',periodic:'周期',changes:'变化',fourDeep:'四路深继承',fourAll:'四路全部',bdn:'BDN',worst:'最慢输入',worstApi:'最慢 API',worstInput:'最慢输入',worstPct:'最大增幅',matchedPct:'匹配',otherPct:'错配',ratioShift:'比值变化',slowestWarm:'最慢预热',slowestPct:'最大增幅',ns:'ns/批',pct:'耗时变化',forward:'正序',reverse:'逆序',overlap:'重叠轮数',bytes:'分配',syncPeriod:'同步周期',asyncPeriod:'异步周期',mixPeriod:'混合周期',deferPeriod:'Defer 周期',traps:'极端排列',exact:'精确比较',duplicates:'重复比较',objects:'有重复的元素',accepted:'已注册',customB:'自定义路径',increments:'间接 inc',classes:'类检查调用',interface:'接口调用',typeTests:'类型比较',branches:'跳转',calls:'调用',host:'宿主',tail:'独立尾循环',trackerB:'Tracker',coreB:'核心',trackB:'Track',tryB:'Try',tailB:'尾循环',allTiersB:'全部层级',measureB:'调用者',textB:'.text',imageB:'文件',trackerPlusMeasureB:'含调用者',idleManaged:'托管堆',idleWorking:'工作集',idlePrivate:'私有字节',steadyAlloc:'稳态分配'};
+const $=x=>document.getElementById(x);let view,rows,keys,selected,order,desc;
+function openView(v){
+ view=v;const lines=data[v].split(/\r?\n/);keys=lines.shift().split(',');rows=lines.map(x=>x.split(','));
+ selected={};order=null;desc=false;
+ $('tabs').innerHTML=Object.keys(views).map(k=>'<button class="'+(k===v?'active':'')+'" onclick="openView(\''+k+'\')">'+views[k][0]+'</button>').join('');
+ $('note').textContent=views[v][2];show();
+}
+function choose(k,v){selected[k]=v;show()}
+function sortBy(k){desc=order===k?!desc:false;order=k;show()}
+function show(){
+ let subset=rows,html='';
+ const filter=views[view][1].split(' ');
+ for(const k of filter){
+  const i=keys.indexOf(k),values=[...new Set(subset.map(x=>x[i]))];
+  const def={mode:'on',gc:'workstation',input:'Period3',api:'Track',warm:'Mixed'};
+  if(!values.includes(selected[k]))selected[k]=values.includes('all')?'all':values.includes(def[k])?def[k]:values[0];
+  html+='<label>'+titles[k]+'<select onchange="choose(\''+k+'\',this.value)">'+values.map(v=>'<option value="'+v+'" '+(v===selected[k]?'selected':'')+'>'+({all:'全部',on:'PGO on',off:'PGO off',native:'Native AOT'}[v]||v)+'</option>').join('')+'</select></label>';
+  subset=subset.filter(x=>x[i]===selected[k]);
+ }
+ $('filters').innerHTML=html;
+ const cols=keys.map((k,i)=>i).filter(i=>!filter.includes(keys[i]));
+ if(order!==null)subset.sort((a,b)=>(desc?-1:1)*(isNaN(+a[order])?a[order].localeCompare(b[order]):a[order]-b[order]));
+ $('head').innerHTML='<tr>'+cols.map(i=>'<th onclick="sortBy('+i+')">'+(titles[keys[i]]||keys[i])+(order===i?(desc?' ▼':' ▲'):'')+'</th>').join('')+'</tr>';
+ $('body').innerHTML=subset.map(r=>'<tr class="'+(r[2]==='B'?'ref':'')+'">'+cols.map(i=>{
+  let v=r[i],bg='';const k=keys[i],pct=['Summary','Api'].includes(view)||['pct','pairedPct','allPct','forward','reverse','matchedPct','otherPct','ratioShift','slowestPct'].includes(k);
+  if(v!==''&&!isNaN(+v)){let n=+v;if(pct){bg='background:rgba('+(n<0?'0,148,111':'222,107,38')+','+Math.min(.31,Math.abs(n)/110)+')';v=(n>0?'+':'')+n.toFixed(2)+'%'}else v=n.toLocaleString('en-US',{maximumFractionDigits:2})}
+  return '<td style="'+bg+'">'+(v==='B'?'B32':v)+'</td>'
+ }).join('')+'</tr>').join('');
+}
+openView('Summary');
+</script></html>

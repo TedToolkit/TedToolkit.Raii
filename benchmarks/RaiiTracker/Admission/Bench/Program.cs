@@ -60,7 +60,11 @@ foreach(var report in summary.Reports)
 public class Registration
 {
     private const int N=256;
+#if TRANSITIONS
+    public static readonly string[] Shapes=Cases.Hot;
+#else
     public static readonly string[] Shapes=["Plain","P1x32","P16x1","P16x32","P32x2","DeepPair","ABCCCC","BackToPlain"];
+#endif
     public IEnumerable<Policy> Strategies=>Cases.Ids;
     public IEnumerable<string> Inputs=>Shapes;
     [ParamsSource(nameof(Strategies))] public Policy Strategy {get;set;}

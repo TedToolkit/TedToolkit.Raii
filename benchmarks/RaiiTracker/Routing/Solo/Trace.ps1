@@ -3,7 +3,7 @@ param([Parameter(Mandatory)][string]$OutputDirectory,[string]$Id,
     [ValidateSet('workstation','server')][string]$GCMode='workstation',
     [ValidateSet('on','off','native')][string]$Mode='native',
     [ValidateSet('count','cache')][string]$Command='count',[string]$Image,[string]$Directory,
-    [switch]$IncludeAncestry)
+    [switch]$IncludeAncestry,[string[]]$ExtraShapes=@())
 $ErrorActionPreference='Stop'
 $out=(Resolve-Path $OutputDirectory).Path
 $root="$out/solo/$Id"
@@ -58,6 +58,7 @@ function Get-Sites {
     }
 }
 
+$shapes=@('Plain','Sync','Async','State','From','Poly','Blend','AB','ABCC','HTrap','FamilyLast','StableLast','BudgetEdge','Noise','LateSame','DeepS16','DeepA16','PairsDeep','PairsTrap','AltDeep','Revert')+$ExtraShapes
 $engine=[SoloDebugger]::new()
 try{
     $engine.Launch($line)
@@ -144,7 +145,7 @@ try{
     foreach($pc in $comparisons){$engine.Command('bp '+$pc+' ".printf \"CHECK_'+$pc+' %p\\n\",poi(@rsp);gc"')}
     foreach($site in $sites){$engine.Command('bp '+$site.address+' ".echo HIT_'+$site.address+';gc"')}
     $first=$true
-    foreach($shape in 'Plain','Sync','Async','State','From','Poly','Blend','AB','ABCC','HTrap','FamilyLast','StableLast','BudgetEdge','Noise','LateSame','DeepS16','DeepA16','PairsDeep','PairsTrap','AltDeep','Revert'){
+    foreach($shape in $shapes){
         if(!$first -and !$engine.Next()){throw "Missing begin $shape"}
         $first=$false
         $engine.Command(".echo BEGIN_$shape")
@@ -155,7 +156,7 @@ try{
     if($engine.Next()){throw 'Unexpected marker'}
     $engine.Close()
     $raw=Get-Content "$dir/hits.log" -Raw
-    $counts=foreach($shape in 'Plain','Sync','Async','State','From','Poly','Blend','AB','ABCC','HTrap','FamilyLast','StableLast','BudgetEdge','Noise','LateSame','DeepS16','DeepA16','PairsDeep','PairsTrap','AltDeep','Revert'){
+    $counts=foreach($shape in $shapes){
         $section=[regex]::Match($raw,"(?ms)^BEGIN_$shape.*?^END_$shape")
         if(!$section.Success){throw $shape}
         foreach($pc in $comparisons){

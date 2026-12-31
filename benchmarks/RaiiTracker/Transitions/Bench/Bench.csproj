@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><DefineConstants>$(DefineConstants);TRANSITIONS</DefineConstants><TargetFrameworks>net11.0</TargetFrameworks><RunAnalyzers>false</RunAnalyzers></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Variants/Variants.csproj" Condition="'$(MeasuredVariants)'==''" />
+    <Reference Include="Variants" HintPath="$(MeasuredVariants)" Condition="'$(MeasuredVariants)'!=''"/>
+    <PackageReference Include="BenchmarkDotNet"/>
+    <Compile Include="../Extra.cs;../../Admission/Bench/*.cs;../../Admission/Cases.cs;../../Validation/Data.cs"/>
+  </ItemGroup>
+  <Import Project="../Calls.targets"/>
+</Project>

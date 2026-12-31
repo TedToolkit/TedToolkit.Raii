@@ -218,6 +218,12 @@ dotnet build TedToolkit.Raii.slnx -c Release
 dotnet run --project tests/TedToolkit.Raii.Tests/TedToolkit.Raii.Tests.csproj -c Release
 ```
 
+The [type specialization study](benchmarks/RaiiTracker/Specialization/README.md) compares 46 strategies on 171 inputs, including periodic sequences and mismatched PGO training. See the [offline explorer](benchmarks/RaiiTracker/Specialization/Results/Report.html), [rankings](benchmarks/RaiiTracker/Specialization/Results/Ranking.md) and [per-element repeat evidence](benchmarks/RaiiTracker/Specialization/Results/Repeated.csv).
+
+The [loop layout study](benchmarks/RaiiTracker/LoopLayout/README.md) compares TrackRange and three TryTrackRange scenarios under matched and mismatched PGO training. Explore the [offline results](benchmarks/RaiiTracker/LoopLayout/Results/Report.html) and [rankings](benchmarks/RaiiTracker/LoopLayout/Results/Ranking.md). Production retains B32.
+
+The [managed type cache study](benchmarks/RaiiTracker/Transitions/README.md) compares holding the first type, reseeding, independent family budgets and a cache-free Native AOT branch. See the [interactive results](benchmarks/RaiiTracker/Transitions/Results/Report.html) and [isolated GetType costs](benchmarks/RaiiTracker/Transitions/Results/TypeCostSummary.csv).
+
 The [cache admission study](benchmarks/RaiiTracker/Admission/README.md) tests collectible loaders, type diversity and changes after a cache conflict. The [offline comparison](benchmarks/RaiiTracker/Admission/Results/Report.html) covers both GC modes, JIT with and without PGO, and Native AOT. Production keeps the B32 loop.
 
 The [U–Y dispatch study](benchmarks/RaiiTracker/Routing/README.md) compares 26 validation strategies with six controls. See [results by GC, PGO and input](benchmarks/RaiiTracker/Routing/Results/Report.html), [executed comparisons](benchmarks/RaiiTracker/Routing/Results/Instructions.csv) and [the runtime version control](benchmarks/RaiiTracker/Routing/Results/PreflightSummary.csv). All experimental code stays outside the package.

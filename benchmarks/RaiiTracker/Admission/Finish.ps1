@@ -1,13 +1,15 @@
 #requires -Version 7.2
-param([Parameter(Mandatory)][string]$Root)
+param([Parameter(Mandatory)][string]$Root,[string]$Lab=$PSScriptRoot,[switch]$Transitions)
 $ErrorActionPreference='Stop'
 $out=(Resolve-Path $Root).Path
-$dest=(New-Item -Type Directory -Force "$PSScriptRoot/Results").FullName
+$dest=(New-Item -Type Directory -Force "$Lab/Results").FullName
 foreach($name in 'Audit','Analysis'){
-    dotnet build "$PSScriptRoot/$name" -c Release -m:1 --source $out -p:NuGetAudit=false
+    $project=if($name -eq 'Audit'){"$Lab/$name"}else{"$PSScriptRoot/$name"}
+    dotnet build $project -c Release -m:1 --source $out -p:NuGetAudit=false
     if($LASTEXITCODE){throw $name}
     [string[]]$parameters=if($name -eq 'Audit'){@($dest)}else{@($out,$dest)}
-    dotnet "$PSScriptRoot/$name/bin/Release/net11.0/$name.dll" @parameters
+    if($Transitions -and $name -eq 'Analysis'){$parameters+='--transitions'}
+    dotnet "$project/bin/Release/net11.0/$name.dll" @parameters
     if($LASTEXITCODE){throw $name}
 }
 # All embedded fields are generated benchmark names and numeric results.

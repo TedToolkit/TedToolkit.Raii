@@ -138,6 +138,27 @@
   <Folder Name="/benchmarks/RaiiTracker/Reuse/Control/">
     <Project Path="benchmarks/RaiiTracker/Reuse/Control/Native/Native.csproj" />
   </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Specialization/">
+    <Project Path="benchmarks/RaiiTracker/Specialization/Analysis/Analysis.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Specialization/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Specialization/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Specialization/Variants/Variants.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/LoopLayout/">
+    <Project Path="benchmarks/RaiiTracker/LoopLayout/Analysis/Analysis.csproj" />
+    <Project Path="benchmarks/RaiiTracker/LoopLayout/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/LoopLayout/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/LoopLayout/Variants/Variants.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Transitions/">
+    <Project Path="benchmarks/RaiiTracker/Transitions/Audit/Audit.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Transitions/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Transitions/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Transitions/Variants/Variants.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Transitions/Cost/">
+    <Project Path="benchmarks/RaiiTracker/Transitions/Cost/Native/Native.csproj" />
+  </Folder>
   <Folder Name="/benchmarks/RaiiTracker/Admission/">
     <Project Path="benchmarks/RaiiTracker/Admission/Analysis/Analysis.csproj" />
     <Project Path="benchmarks/RaiiTracker/Admission/Audit/Audit.csproj" />

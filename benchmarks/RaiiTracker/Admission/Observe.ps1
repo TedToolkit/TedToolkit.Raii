@@ -1,14 +1,16 @@
 #requires -Version 7.2
-param([string]$Root,[ValidateSet('config','trace','memory')][string]$Stage,[int]$Worker=-1,[switch]$NativeOnly)
+param([string]$Root,[ValidateSet('config','trace','memory')][string]$Stage,[int]$Worker=-1,[switch]$NativeOnly,[string]$Lab=$PSScriptRoot,[int]$Jobs=4)
 $ErrorActionPreference='Stop'
 $out=(Resolve-Path $Root).Path
-. "$PSScriptRoot/Policies.ps1"
+. "$Lab/Policies.ps1"
+$extra=@()
+if(Test-Path "$Lab/TraceShapes.ps1"){ $extra=& "$Lab/TraceShapes.ps1" }
 if($Stage -eq 'trace' -and $Worker -lt 0){
-    $tasks=foreach($i in 0..3){
-        Start-Process pwsh -WindowStyle Hidden -PassThru -ArgumentList "-NoProfile -File `"$PSCommandPath`" -Root `"$out`" -Stage trace -Worker $i" -RedirectStandardOutput "$out/trace$i.log" -RedirectStandardError "$out/trace$i.err"
+    $tasks=foreach($i in 0..($Jobs-1)){
+        Start-Process pwsh -WindowStyle Hidden -PassThru -ArgumentList "-NoProfile -File `"$PSCommandPath`" -Root `"$out`" -Stage trace -Worker $i -Lab `"$Lab`" -Jobs $Jobs" -RedirectStandardOutput "$out/trace$i.log" -RedirectStandardError "$out/trace$i.err"
     }
     foreach($task in $tasks){$task.WaitForExit();if($task.ExitCode){throw 'Trace worker'}}
-    if(@(Get-ChildItem "$out/solo/*/detail/*/*/counts.csv").Count -ne 120){throw 'Missing traces'}
+    if(@(Get-ChildItem "$out/solo/*/detail/*/*/counts.csv").Count -ne (6*($policies.Count-1))){throw 'Missing traces'}
     return
 }
 if($Worker -ge 0){[Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity=[intptr]0xAA00FF}
@@ -26,12 +28,12 @@ foreach($gc in 'workstation','server'){
         foreach($id in $policies|Where-Object {$_ -ne 'C'}){
             $dir="$out/solo/$id/checks/$gc/$mode"
             if($Stage -eq 'trace'){
-                if([array]::IndexOf($policies,$id)%4 -ne $Worker){continue}
+                if([array]::IndexOf($policies,$id)%$Jobs -ne $Worker){continue}
                 $dir="$out/solo/$id/detail/$gc/$mode"
                 if(Test-Path "$dir/counts.csv"){continue}
                 for($attempt=1;$attempt -le 3;$attempt++){
                     try{
-                        & "$PSScriptRoot/../Routing/Solo/Trace.ps1" $out -Id $id -GCMode $gc -Mode $mode -Directory $dir -IncludeAncestry
+                        & "$PSScriptRoot/../Routing/Solo/Trace.ps1" $out -Id $id -GCMode $gc -Mode $mode -Directory $dir -IncludeAncestry -ExtraShapes $extra
                         break
                     }catch{
                         if($attempt -eq 3 -or $_ -notmatch 'Missing Tier1'){throw}

@@ -1,5 +1,11 @@
 # RaiiTracker performance and lifetime checks
 
+The [type specialization study](Specialization/README.md) compares 46 strategies on 171 inputs, including periodic sequences and mismatched PGO training. See the [offline explorer](Specialization/Results/Report.html), [rankings](Specialization/Results/Ranking.md) and [per-element repeat evidence](Specialization/Results/Repeated.csv).
+
+The [loop layout study](LoopLayout/README.md) compares TrackRange and three TryTrackRange scenarios under matched and mismatched PGO training. Explore the [offline results](LoopLayout/Results/Report.html) and [rankings](LoopLayout/Results/Ranking.md). Production retains B32.
+
+The [managed type cache study](Transitions/README.md) compares holding the first type, reseeding, independent family budgets and a cache-free Native AOT branch. See the [interactive results](Transitions/Results/Report.html) and [isolated GetType costs](Transitions/Results/TypeCostSummary.csv).
+
 The [cache admission study](Admission/README.md) tests collectible loaders, type diversity and changes after a cache conflict. The [offline comparison](Admission/Results/Report.html) covers both GC modes, JIT with and without PGO, and Native AOT. Production keeps the B32 loop.
 
 The [U–Y dispatch study](Routing/README.md) compares 26 validation strategies with six controls. See [results by GC, PGO and input](Routing/Results/Report.html), [executed comparisons](Routing/Results/Instructions.csv) and [the runtime version control](Routing/Results/PreflightSummary.csv). All experimental code stays outside the package.

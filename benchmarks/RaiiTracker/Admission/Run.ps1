@@ -1,5 +1,5 @@
 #requires -Version 7.2
-param([string]$Root,[string[]]$Stages=@('build','check','pairs','writers','bench'),[switch]$Resume)
+param([string]$Root,[string[]]$Stages=@('build','check','pairs','writers','bench'),[switch]$Resume,[string]$Lab=$PSScriptRoot)
 $ErrorActionPreference='Stop'
 $out=(New-Item -ItemType Directory -Force $Root).FullName
 $env:DOTNET_TC_CallCountingDelayMs='0'
@@ -8,19 +8,19 @@ $env:MeasuredVariants="$out/bin/net11.0/Variants.dll"
 $hostDir="$out/host"
 if($Stages -contains 'build'){
     & "$PSScriptRoot/Observe.ps1" $out config
-    dotnet build "$PSScriptRoot/Variants" -c Release --source $out -p:NuGetAudit=false -o "$out/bin/net11.0" *> "$out/build.log"
+    dotnet build "$Lab/Variants" -c Release --source $out -p:NuGetAudit=false -o "$out/bin/net11.0" *> "$out/build.log"
     if($LASTEXITCODE){throw 'Variants'}
     $hash=(Get-FileHash $env:MeasuredVariants).Hash
     if((Test-Path "$out/net11.0.hash") -and (Get-Content "$out/net11.0.hash")[1] -ne $hash){throw "Use a fresh root for changed candidates"}
     @('Variants',$hash)|Set-Content "$out/net11.0.hash"
-    dotnet build "$PSScriptRoot/Native" -c Release --source $out -p:NuGetAudit=false -o $hostDir *> "$out/host.log"
+    dotnet build "$Lab/Native" -c Release --source $out -p:NuGetAudit=false -o $hostDir *> "$out/host.log"
     if($LASTEXITCODE){throw 'Host'}
     foreach($gc in 'workstation','server'){
-        & "$PSScriptRoot/../Validation/Publish.ps1" $out -Framework net11.0 -ProjectRoot $PSScriptRoot -Lab -BuildOnly -Offline -Server:($gc -eq 'server')
+        & "$PSScriptRoot/../Validation/Publish.ps1" $out -Framework net11.0 -ProjectRoot $Lab -Lab -BuildOnly -Offline -Server:($gc -eq 'server')
     }
 }
 if($Stages -contains 'bench'){
-    dotnet build "$PSScriptRoot/Bench" -c Release --source $out -p:NuGetAudit=false -o "$out/bench" *> "$out/bench.log"
+    dotnet build "$Lab/Bench" -c Release --source $out -p:NuGetAudit=false -o "$out/bench" *> "$out/bench.log"
     if($LASTEXITCODE){throw 'Bench'}
 }
 foreach($stage in $Stages|Where-Object {$_ -ne 'build'}){

@@ -1,6 +1,6 @@
 using TedToolkit.Raii;
 
-internal static class Cases
+internal static partial class Cases
 {
     public static readonly Policy[] Ids = Enum.GetValues<Policy>().Where(p => p != Policy.C).ToArray();
     public static readonly string[] Special =
@@ -12,6 +12,9 @@ internal static class Cases
     public static IEnumerable<string> Names()
     {
         foreach (var n in Special) yield return n;
+#if TRANSITIONS
+        foreach (var n in ExtraNames()) yield return n;
+#endif
         foreach (var depth in new[]{1,2,4,8,16,32})
             foreach (var width in new[]{1,2,4,8,16,32})
                 yield return $"P{depth}x{width}";
@@ -74,6 +77,9 @@ internal static class Cases
     {
         private readonly int depth = name[0]=='P' && char.IsDigit(name[1]) ? int.Parse(name[1..name.IndexOf('x')]) : 0;
         private readonly int width = name[0]=='P' && char.IsDigit(name[1]) ? int.Parse(name[(name.IndexOf('x')+1)..]) : 0;
+        #if TRANSITIONS
+        private readonly int argument = char.IsDigit(name[^1]) && !(name[0]=='P' && char.IsDigit(name[1])) ? int.Parse(name.AsSpan(name.TakeWhile(char.IsLetter).Count())) : 0;
+#endif
         public Data Create()=>new(name, name is "Boundary" or "Reset" ? 64 : 32);
 
         public void Fill(Data x)
@@ -96,7 +102,11 @@ internal static class Cases
                     "ABAC" => Make(16,i%4==3?2:i%2),
                     "Interleaved" => i%2==0 ? Plain(i/2) : Make(1,i/2),
                     "ABThenPair" => i<2 ? Make(16,i) : Pair(i),
+                    #if TRANSITIONS
+                    _=>Extra(name,i,argument)
+#else
                     _=>throw new ArgumentException(name)
+#endif
                 };
         }
         private static IRaiiGuard Pair(int i)=>i%2==0 ? new S16<int>() : new A16();

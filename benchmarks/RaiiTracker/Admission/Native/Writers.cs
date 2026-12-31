@@ -19,7 +19,11 @@ internal static class Writers
         try
         {
             var ids=Cases.Ids;
+            #if TRANSITIONS
+            foreach(string name in Cases.Hot)
+#else
             foreach(string name in new[]{"Plain","DeepPair","P1x32","P16x32","ABCCCC","BackToPlain","DeepAsync","Interleaved"})
+#endif
             {
                 var input=new Cases.Input(name);
                 for(int round=-6;round<32;round++)

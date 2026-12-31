@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);TRANSITIONS</DefineConstants><TargetFrameworks>net11.0</TargetFrameworks>
+    <IsAotCompatible Condition="'$(PublishAot)'=='true'">true</IsAotCompatible>
+    <IlcGenerateMapFile>true</IlcGenerateMapFile>
+    <DefineConstants Condition="'$(PublishAot)'=='true'">$(DefineConstants);NATIVE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Variants/Variants.csproj" Condition="'$(MeasuredVariants)'==''" />
+    <Reference Include="Variants" HintPath="$(MeasuredVariants)" Condition="'$(MeasuredVariants)'!=''"/>
+    <Compile Include="../Extra.cs;../../Admission/Native/*.cs;../../Admission/Cases.cs;../../Validation/Data.cs;../../Validation/Checks.cs;../../Fallback/Boundaries.cs;../../Joined/Writers/Native/GetterChecks.cs;../../Reuse/Control/Native/ReflectionChecks.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ServerGarbageCollection)'=='true'">
+    <RuntimeHostConfigurationOption Include="System.GC.HeapCount" Value="4" />
+    <RuntimeHostConfigurationOption Include="System.GC.DynamicAdaptationMode" Value="0" />
+  </ItemGroup>
+  <Import Project="../Calls.targets"/>
+  <Target Name="ExcludeLifetimeAnalyzerForNegativeProbes" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Analyzer.Filename)' == 'TedToolkit.Annotations.Lifetime.Analyzer'" />
+    </ItemGroup>
+  </Target>
+</Project>
