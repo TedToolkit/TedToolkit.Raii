@@ -9,5 +9,6 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageProjectUrl>https://github.com/TedToolkit/TedToolkit.Raii</PackageProjectUrl>
     <RepositoryUrl>https://github.com/TedToolkit/TedToolkit.Raii</RepositoryUrl>
+    <PackageLicenseExpression Condition="'$(PackageLicenseExpression)' == ''">MIT</PackageLicenseExpression>
   </PropertyGroup>
 </Project>
