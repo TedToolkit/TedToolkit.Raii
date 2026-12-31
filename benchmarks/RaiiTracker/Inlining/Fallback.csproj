@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- The weak reference probes deliberately abandon guards. -->
+    <RunAnalyzers>false</RunAnalyzers>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Variants/Variants.csproj"/>
+
+    <Compile Include="*.cs;../HotPath/Diagnostics.cs;../Fallback/Boundaries.cs;../Validation/Checks.cs;../Validation/ReflectionChecks.cs;../Validation/Data.cs" />
+  </ItemGroup>
+  <Import Project="Calls.targets" />
+</Project>

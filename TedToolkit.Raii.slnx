@@ -9,10 +9,165 @@
     <File Path="NuGet.Config" />
     <File Path="README.md" />
   </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/TedToolkit.Raii.Benchmarks/TedToolkit.Raii.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/">
+    <Project Path="benchmarks/RaiiTracker/Batch/Batch.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Baselines/Baselines.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Cross/Cross.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Layout/Layout.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Overloads/Overloads.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Overloads/Variants/Variants.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Overloads/Regression/Regression.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Probe/Probe.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Reports/Reports.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Runner/Runner.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Stress/Stress.csproj" />
+    <Project Path="benchmarks/RaiiTracker/SyncChecks/SyncChecks.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Fallback/">
+    <Project Path="benchmarks/RaiiTracker/Fallback/Fallback.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Fallback/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Fallback/Regression/Regression.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Fallback/Variants/Variants.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Fallback/Transitions/Transitions.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/HotPath/">
+    <Project Path="benchmarks/RaiiTracker/HotPath/Smoke/Smoke.csproj" />
+    <Project Path="benchmarks/RaiiTracker/HotPath/Fallback.csproj" />
+    <Project Path="benchmarks/RaiiTracker/HotPath/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/HotPath/Variants/Variants.csproj" />
+    <Project Path="benchmarks/RaiiTracker/HotPath/Regression/Regression.csproj" />
+    <Project Path="benchmarks/RaiiTracker/HotPath/Transitions/Transitions.csproj" />
+    <Project Path="benchmarks/RaiiTracker/HotPath/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/HotPath/Analysis/Analysis.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Shared/">
+    <Project Path="benchmarks/RaiiTracker/Shared/Smoke/Smoke.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Shared/Fallback.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Shared/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Shared/Variants/Variants.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Shared/Regression/Regression.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Shared/Transitions/Transitions.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Shared/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Shared/Analysis/Analysis.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Shared/Solo/">
+    <Project Path="benchmarks/RaiiTracker/Shared/Solo/Native/Native.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Shared/Writers/">
+    <Project Path="benchmarks/RaiiTracker/Shared/Writers/Native/Native.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Joined/">
+    <Project Path="benchmarks/RaiiTracker/Joined/Smoke/Smoke.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Joined/Fallback.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Joined/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Joined/Variants/Variants.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Joined/Regression/Regression.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Joined/Transitions/Transitions.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Joined/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Joined/Analysis/Analysis.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Joined/Writers/">
+    <Project Path="benchmarks/RaiiTracker/Joined/Writers/Native/Native.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Inlining/">
+    <Project Path="benchmarks/RaiiTracker/Inlining/Smoke/Smoke.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Inlining/Fallback.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Inlining/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Inlining/Variants/Variants.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Inlining/Regression/Regression.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Inlining/Transitions/Transitions.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Inlining/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Inlining/Analysis/Analysis.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/ProbePolicy/">
+    <Project Path="benchmarks/RaiiTracker/ProbePolicy/Smoke/Smoke.csproj" />
+    <Project Path="benchmarks/RaiiTracker/ProbePolicy/Fallback.csproj" />
+    <Project Path="benchmarks/RaiiTracker/ProbePolicy/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/ProbePolicy/Variants/Variants.csproj" />
+    <Project Path="benchmarks/RaiiTracker/ProbePolicy/Regression/Regression.csproj" />
+    <Project Path="benchmarks/RaiiTracker/ProbePolicy/Transitions/Transitions.csproj" />
+    <Project Path="benchmarks/RaiiTracker/ProbePolicy/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/ProbePolicy/Analysis/Analysis.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Validation/">
+    <Project Path="benchmarks/RaiiTracker/Validation/Validation.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Validation/Balanced/Balanced.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Validation/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Validation/Smoke/Smoke.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Validation/Variants/Variants.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Validation/Plugin/Plugin.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Validation/Regression/Regression.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/TedToolkit.Raii/TedToolkit.Raii.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/TedToolkit.Raii.Tests/TedToolkit.Raii.Tests.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Adaptive/">
+    <Project Path="benchmarks/RaiiTracker/Adaptive/Counters/Counters.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Adaptive/Inspect/Inspect.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Adaptive/Fallback.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Adaptive/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Adaptive/Variants/Variants.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Adaptive/Regression/Regression.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Adaptive/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Adaptive/Analysis/Analysis.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Adaptive/Writers/">
+    <Project Path="benchmarks/RaiiTracker/Adaptive/Writers/Native/Native.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Adaptive/Solo/">
+    <Project Path="benchmarks/RaiiTracker/Adaptive/Solo/Native/Native.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Reuse/">
+    <Project Path="benchmarks/RaiiTracker/Reuse/Inspect/Inspect.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Reuse/Fallback.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Reuse/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Reuse/Variants/Variants.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Reuse/Regression/Regression.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Reuse/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Reuse/Analysis/Analysis.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Reuse/Solo/">
+    <Project Path="benchmarks/RaiiTracker/Reuse/Solo/Native/Native.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Reuse/Control/">
+    <Project Path="benchmarks/RaiiTracker/Reuse/Control/Native/Native.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Admission/">
+    <Project Path="benchmarks/RaiiTracker/Admission/Analysis/Analysis.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Admission/Audit/Audit.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Admission/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Admission/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Admission/Variants/Variants.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Routing/">
+    <Project Path="benchmarks/RaiiTracker/Routing/Counters/Counters.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Routing/Inspect/Inspect.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Routing/Fallback.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Routing/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Routing/Variants/Variants.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Routing/Regression/Regression.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Routing/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Routing/Analysis/Analysis.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Routing/Writers/">
+    <Project Path="benchmarks/RaiiTracker/Routing/Writers/Native/Native.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Routing/Solo/">
+    <Project Path="benchmarks/RaiiTracker/Routing/Solo/Native/Native.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Routing/Control/">
+    <Project Path="benchmarks/RaiiTracker/Routing/Control/Fallback.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Routing/Control/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Routing/Control/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/Routing/Control/Variants/Variants.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/Routing/Control/Writers/">
+    <Project Path="benchmarks/RaiiTracker/Routing/Control/Writers/Native/Native.csproj" />
   </Folder>
 </Solution>

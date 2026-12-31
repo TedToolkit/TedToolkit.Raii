@@ -1,0 +1,25 @@
+tfm,gc,mode,profile,official,regression,races,boundaries,schedules
+net11.0,workstation,on,11.0.1 X64 workstation heaps=1 on native=False,116,812,192,1216,1880
+net11.0,workstation,off,11.0.1 X64 workstation heaps=1 off native=False,116,812,192,1216,1880
+net11.0,workstation,native,11.0.1 X64 workstation heaps=1 native native=True,,,192,1216,1880
+net11.0,server,on,11.0.1 X64 server heaps=4 on native=False,116,812,192,1216,1880
+net11.0,server,off,11.0.1 X64 server heaps=4 off native=False,116,812,192,1216,1880
+net11.0,server,native,11.0.1 X64 server heaps=4 native native=True,,,192,1216,1880
+net10.0,workstation,on,10.0.16 X64 workstation heaps=1 on native=False,116,812,192,1216,1880
+net10.0,workstation,off,10.0.16 X64 workstation heaps=1 off native=False,116,812,192,1216,1880
+net10.0,workstation,native,10.0.16 X64 workstation heaps=1 native native=True,,,192,1216,1880
+net10.0,server,on,10.0.16 X64 server heaps=4 on native=False,116,812,192,1216,1880
+net10.0,server,off,10.0.16 X64 server heaps=4 off native=False,116,812,192,1216,1880
+net10.0,server,native,10.0.16 X64 server heaps=4 native native=True,,,192,1216,1880
+net9.0,workstation,on,9.0.23 X64 workstation heaps=1 on native=False,116,812,192,1216,1880
+net9.0,workstation,off,9.0.23 X64 workstation heaps=1 off native=False,116,812,192,1216,1880
+net9.0,workstation,native,9.0.23 X64 workstation heaps=1 native native=True,,,192,1216,1880
+net9.0,server,on,9.0.23 X64 server heaps=4 on native=False,116,812,192,1216,1880
+net9.0,server,off,9.0.23 X64 server heaps=4 off native=False,116,812,192,1216,1880
+net9.0,server,native,9.0.23 X64 server heaps=4 native native=True,,,192,1216,1880
+net8.0,workstation,on,8.0.34 X64 workstation heaps=1 on native=False,116,812,192,1216,1880
+net8.0,workstation,off,8.0.34 X64 workstation heaps=1 off native=False,116,812,192,1216,1880
+net8.0,workstation,native,8.0.34 X64 workstation heaps=1 native native=True,,,192,1216,1880
+net8.0,server,on,8.0.34 X64 server heaps=4 on native=False,116,812,192,1216,1880
+net8.0,server,off,8.0.34 X64 server heaps=4 off native=False,116,812,192,1216,1880
+net8.0,server,native,8.0.34 X64 server heaps=4 native native=True,,,192,1216,1880

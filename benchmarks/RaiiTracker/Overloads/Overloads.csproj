@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RunAnalyzers>false</RunAnalyzers>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs;$(IntermediateOutputPath)calls/Direct.g.cs" />
+    <ProjectReference Include="Variants/Variants.csproj" />
+    <PackageReference Include="BenchmarkDotNet" />
+  </ItemGroup>
+  <Target Name="PrepareCalls" BeforeTargets="CoreCompile"
+          Inputs="Generate.ps1" Outputs="$(IntermediateOutputPath)calls/Direct.g.cs">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/Generate.ps1&quot; -Destination &quot;$(IntermediateOutputPath)calls&quot;" />
+  </Target>
+</Project>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IlcGenerateMapFile>true</IlcGenerateMapFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <DefineConstants>$(DefineConstants);NATIVE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Negative cases deliberately abandon and re-dispose guards. Keep Native AOT analyzers enabled. -->
+    <ProjectReference Include="../Variants/Variants.csproj"/>
+    <Compile Include="../../Inlining/Patterns.cs;../../Inlining/MatrixChecks.cs;../../Inlining/Schedules.cs;../../Inlining/Shift.cs;../Program.cs;../../Reuse/Depth.cs;../Patterns.cs;../Sweep.cs;../../Joined/Writers/Native/GetterChecks.cs;../../HotPath/Diagnostics.cs;../../Fallback/Boundaries.cs;../../Validation/Checks.cs;../../Validation/Data.cs" Exclude="../Bdn.cs;../Witness.cs"/>
+  </ItemGroup>
+  <ItemGroup Condition="'$(ServerGarbageCollection)' == 'true'">
+    <RuntimeHostConfigurationOption Include="System.GC.HeapCount" Value="4" />
+    <RuntimeHostConfigurationOption Include="System.GC.DynamicAdaptationMode" Value="0" />
+  </ItemGroup>
+  <Import Project="../Calls.targets"/>
+  <Target Name="ExcludeLifetimeAnalyzerForNegativeProbes" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Analyzer.Filename)' == 'TedToolkit.Annotations.Lifetime.Analyzer'" />
+    </ItemGroup>
+  </Target>
+</Project>

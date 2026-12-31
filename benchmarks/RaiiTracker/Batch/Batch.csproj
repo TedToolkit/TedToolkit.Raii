@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RunAnalyzers>false</RunAnalyzers>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" Exclude="Before.cs" />
+    <Compile Include="../../../src/TedToolkit.Raii/*.cs" Exclude="../../../src/TedToolkit.Raii/RaiiTracker.cs" />
+    <Compile Include="$(IntermediateOutputPath)generated/Tracker.g.cs" />
+    <Compile Include="$(IntermediateOutputPath)generated/Before.g.cs" />
+    <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="TedToolkit.Annotations.Lifetime" />
+  </ItemGroup>
+  <Target Name="PrepareTrackers" BeforeTargets="CoreCompile"
+          Inputs="Before.cs;Prepare.ps1;../../../src/TedToolkit.Raii/RaiiTracker.cs"
+          Outputs="$(IntermediateOutputPath)generated/Tracker.g.cs;$(IntermediateOutputPath)generated/Before.g.cs">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/Prepare.ps1&quot; -Destination &quot;$(IntermediateOutputPath)generated&quot;" />
+  </Target>
+</Project>

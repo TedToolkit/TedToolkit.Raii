@@ -6,7 +6,10 @@
 // -----------------------------------------------------------------------
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
+using System.Runtime.ConstrainedExecution;
 using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
 
 namespace TedToolkit.Raii;
 
@@ -18,20 +21,29 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 {
     private const int INITIAL_COMPACTION_THRESHOLD = 32;
 
-#if NET9_0_OR_GREATER
-    private readonly Lock _gate = new();
-#else
-    private readonly object _gate = new();
-#endif
+    /// <summary>
+    /// Stable lock and handle owner. Only its primary array can be returned to the cache.
+    /// </summary>
+    private readonly GuardEntries _entries = new();
 
-    private List<WeakReference<IRaiiGuard>>? _entries = [];
+    private int _count;
 
     private int _compactionThreshold = INITIAL_COMPACTION_THRESHOLD;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="RaiiTracker"/> class.
+    /// Initializes a new instance of the <see cref="RaiiTracker"/> class with finalizer fallback enabled.
     /// </summary>
     public RaiiTracker()
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RaiiTracker"/> class with configurable finalizer fallback.
+    /// </summary>
+    /// <param name="enableFinalizer">Allow this tracker to attempt cleanup during finalization.
+    /// Only guards still reachable at cleanup can be disposed. Each guard retains its own finalizer setting.</param>
+    public RaiiTracker(bool enableFinalizer)
+        : base(enableFinalizer)
     {
     }
 
@@ -90,79 +102,74 @@ public sealed class RaiiTracker : AsyncRaiiGuard
         Justification = "Every tracked guard must still be disposed; exceptions are collected and rethrown.")]
     protected override async ValueTask ExitAsync()
     {
-        List<WeakReference<IRaiiGuard>>? snapshot;
-        lock (_gate)
+        // Wait for any registration that saw Active. The base guard rejects new ones until this attempt ends.
+        int count;
+        lock (_entries)
         {
-            snapshot = _entries;
-            _entries = null;
-        }
-
-        if (snapshot is null || snapshot.Count == 0)
-        {
-            return;
+            count = _count;
         }
 
         List<Exception>? exceptions = null;
-        List<WeakReference<IRaiiGuard>>? failed = null;
-        for (var i = snapshot.Count - 1; i >= 0; i--)
+        List<int>? failed = null;
+        try
         {
-            var entry = snapshot[i];
-            if (!entry.TryGetTarget(out var guard) || guard.IsDisposed)
+            for (var i = count - 1; i >= 0; i--)
             {
-                continue;
-            }
+                if (_entries.GetTarget(i) is not { IsDisposed: false, } guard)
+                {
+                    continue;
+                }
 
-            if (failed is not null && failed.Exists(e => e.TryGetTarget(out var existing) && ReferenceEquals(existing, guard)))
-            {
-                continue;
-            }
+                if (failed is not null && _entries.Contains(failed, guard))
+                {
+                    continue;
+                }
 
-            try
-            {
-                if (guard is IAsyncDisposable asyncDisposable)
+                try
                 {
-                    await asyncDisposable.DisposeAsync().ConfigureAwait(false);
+                    if (guard is IAsyncDisposable asyncDisposable)
+                    {
+                        await asyncDisposable.DisposeAsync().ConfigureAwait(false);
+                    }
+                    else if (guard is IDisposable disposable)
+                    {
+                        disposable.Dispose();
+                    }
                 }
-                else if (guard is IDisposable disposable)
+                catch (Exception exception)
                 {
-                    disposable.Dispose();
+                    (exceptions ??= []).Add(exception);
+                    if (!guard.IsDisposed)
+                    {
+                        (failed ??= []).Add(i);
+                    }
                 }
             }
-            catch (Exception exception)
-            {
-                (exceptions ??= []).Add(exception);
-                if (!guard.IsDisposed)
-                {
-                    (failed ??= []).Add(entry);
-                }
-            }
+        }
+        catch
+        {
+            _count = -1;
+            _entries.Dispose();
+            throw;
+        }
+
+        if (exceptions is null)
+        {
+            _entries.RecyclePrimary(_count);
+            _count = -1;
+            _entries.Dispose();
+            return;
         }
 
         if (failed is not null)
         {
-            failed.Reverse();
-            lock (_gate)
-            {
-                _entries = failed;
-            }
+            _entries.Compact(ref _count, failed);
         }
-
-        ThrowIfAny(exceptions);
-    }
-
-    private void CompactUnderLock(List<WeakReference<IRaiiGuard>> entries)
-    {
-        entries.RemoveAll(static entry => !entry.TryGetTarget(out var target) || target.IsDisposed);
-
-        var doubled = entries.Count <= int.MaxValue / 2 ? entries.Count * 2 : int.MaxValue;
-        _compactionThreshold = Math.Max(INITIAL_COMPACTION_THRESHOLD, doubled);
-    }
-
-    private static void ThrowIfAny(List<Exception>? exceptions)
-    {
-        if (exceptions is null || exceptions.Count == 0)
+        else
         {
-            return;
+            _entries.RecyclePrimary(_count);
+            _count = -1;
+            _entries.Dispose();
         }
 
         if (exceptions.Count == 1)
@@ -173,29 +180,371 @@ public sealed class RaiiTracker : AsyncRaiiGuard
         throw new AggregateException(exceptions);
     }
 
+    /// <summary>
+    /// Weakly tracks synchronous and asynchronous guards in input order. Keep the guards alive
+    /// for deterministic cleanup. An empty range does nothing. Earlier registrations survive
+    /// any error, and concurrent writers can interleave between chunks.
+    /// </summary>
+    /// <param name="guards">Instances of <see cref="RaiiGuard"/> or <see cref="AsyncRaiiGuard"/>.</param>
+    /// <exception cref="ArgumentNullException">An element is null.</exception>
+    /// <exception cref="ArgumentException">An element is not a supported guard.</exception>
+    /// <exception cref="ObjectDisposedException">This tracker stopped accepting registrations.</exception>
+#pragma warning disable RCS1231 // Span parameters are sliced by value. params also requires a by-value argument.
+    public void TrackRange(params ReadOnlySpan<IRaiiGuard> guards)
+    {
+        ObjectDisposedException.ThrowIf(!TryTrackRange(guards, out _), this);
+    }
+
+    /// <summary>
+    /// Processes guards in order until this tracker stops accepting registrations. An empty range
+    /// succeeds. Earlier registrations survive any error. Concurrent writers may interleave.
+    /// </summary>
+    /// <param name="guards">Instances of <see cref="RaiiGuard"/> or <see cref="AsyncRaiiGuard"/>.</param>
+    /// <param name="processedCount">Length of the accepted prefix, including self and already disposed guards.</param>
+    /// <returns>True if every element was processed. False if disposal prevented further registration.</returns>
+    /// <exception cref="ArgumentNullException">An element is null.</exception>
+    /// <exception cref="ArgumentException">An element is not a supported guard.</exception>
+    public bool TryTrackRange(ReadOnlySpan<IRaiiGuard> guards, out int processedCount)
+    {
+        return TryTrackRangeCore(guards, out processedCount, 32);
+    }
+
+    private bool TryTrackRangeCore(ReadOnlySpan<IRaiiGuard> guards, out int processedCount, int chunkSize)
+    {
+        processedCount = 0;
+        while (!guards.IsEmpty)
+        {
+            var chunk = guards[..Math.Min(guards.Length, chunkSize)];
+            lock (_entries)
+            {
+                foreach (var guard in chunk)
+                {
+                    ArgumentNullException.ThrowIfNull(guard, nameof(guards));
+                    if (guard is not RaiiGuard and not AsyncRaiiGuard)
+                    {
+                        throw new ArgumentException("Each element must derive from RaiiGuard or AsyncRaiiGuard.", nameof(guards));
+                    }
+
+                    // Disposal publishes its state before it waits for this monitor.
+                    if (!TryTrackLocked(guard))
+                    {
+                        return false;
+                    }
+
+                    processedCount++;
+                }
+            }
+
+            guards = guards[chunk.Length..];
+        }
+
+        return true;
+    }
+
+#pragma warning restore RCS1231
+
     private bool TryTrackCore(IRaiiGuard guard)
     {
         ArgumentNullException.ThrowIfNull(guard);
 
-        lock (_gate)
+        lock (_entries)
         {
-            if (State != RaiiGuardState.Active || _entries is null)
-            {
-                return false;
-            }
+            return TryTrackLocked(guard);
+        }
+    }
 
-            if (ReferenceEquals(guard, this) || guard.IsDisposed)
-            {
-                return true;
-            }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private bool TryTrackLocked(IRaiiGuard guard)
+    {
+        if (State != RaiiGuardState.Active || _count < 0)
+        {
+            return false;
+        }
 
-            if (_entries.Count >= _compactionThreshold)
-            {
-                CompactUnderLock(_entries);
-            }
-
-            _entries.Add(new(guard));
+        if (ReferenceEquals(guard, this) || guard.IsDisposed)
+        {
             return true;
+        }
+
+        if (_count >= _compactionThreshold)
+        {
+            _entries.Compact(ref _count);
+            var doubled = _count <= int.MaxValue / 2 ? _count * 2 : int.MaxValue;
+            _compactionThreshold = Math.Max(INITIAL_COMPACTION_THRESHOLD, doubled);
+        }
+
+        _entries.Add(_count, guard);
+        _count++;
+        return true;
+    }
+
+    /// <summary>
+    /// Owns one weak handle per registration. Critical finalization keeps handles available to
+    /// the tracker or its owner during ordinary finalization. Only the tracker invokes callbacks.
+    /// </summary>
+    private sealed class GuardEntries : CriticalFinalizerObject, IDisposable
+    {
+        private const int PRIMARY_CAPACITY = 32;
+
+        private const int INITIAL_OVERFLOW_CAPACITY = 4;
+
+        /// <summary>
+        /// Each thread owns a separate finalizable holder. Only the primary array changes hands.
+        /// </summary>
+        [ThreadStatic]
+        private static GuardEntries? _cache;
+
+#if NET10_0_OR_GREATER
+        private WeakGCHandle<IRaiiGuard>[] _handles = [];
+        private WeakGCHandle<IRaiiGuard>[] _overflow = [];
+#else
+        private GCHandle[] _handles = [];
+        private GCHandle[] _overflow = [];
+#endif
+
+        ~GuardEntries()
+        {
+            ReleaseHandles();
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void Add(int index, IRaiiGuard guard)
+        {
+            // The array bounds check also distinguishes overflow from a warm primary slot.
+            var handles = _handles;
+            if ((uint)index >= (uint)handles.Length)
+            {
+                if (index >= PRIMARY_CAPACITY)
+                {
+                    AddOverflow(index - PRIMARY_CAPACITY, guard);
+                    return;
+                }
+
+                handles = GrowPrimary(index);
+            }
+
+            if (handles[index].IsAllocated)
+            {
+#if NET10_0_OR_GREATER
+                handles[index].SetTarget(guard);
+#else
+                handles[index].Target = guard;
+#endif
+            }
+            else
+            {
+#if NET10_0_OR_GREATER
+                handles[index] = new(guard, trackResurrection: false);
+#else
+                handles[index] = GCHandle.Alloc(guard, GCHandleType.Weak);
+#endif
+            }
+        }
+
+#if NET10_0_OR_GREATER
+        private WeakGCHandle<IRaiiGuard>[] GrowPrimary(int index)
+#else
+        private GCHandle[] GrowPrimary(int index)
+#endif
+        {
+            if (index == 0)
+            {
+                _cache ??= new();
+                (_handles, _cache._handles) = (_cache._handles, _handles);
+            }
+
+            if (index == _handles.Length)
+            {
+                Array.Resize(ref _handles, Math.Max(4, index * 2));
+            }
+
+            return _handles;
+        }
+
+        public IRaiiGuard? GetTarget(int index)
+        {
+#if NET10_0_OR_GREATER
+            Slot(index).TryGetTarget(out var guard);
+#else
+            var guard = (IRaiiGuard?)Slot(index).Target;
+#endif
+            GC.KeepAlive(this);
+            return guard;
+        }
+
+        public bool Contains(List<int> indices, IRaiiGuard guard)
+        {
+            foreach (var i in indices)
+            {
+                if (ReferenceEquals(GetTarget(i), guard))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public void Compact(ref int count, List<int>? failed = null)
+        {
+            // Failures were recorded in descending order. Keep their original handles in registration order.
+            var retry = (failed?.Count ?? 0) - 1;
+            var kept = 0;
+            var read = 0;
+            try
+            {
+                for (; read < count; read++)
+                {
+                    var keep = failed is null
+                        ? GetTarget(read) is { IsDisposed: false, }
+                        : retry >= 0 && failed[retry] == read;
+                    if (keep)
+                    {
+                        Move(read, kept++);
+                        retry--;
+                    }
+                    else
+                    {
+#if NET10_0_OR_GREATER
+                        Slot(read).Dispose();
+#else
+                        Slot(read).Free();
+#endif
+                    }
+                }
+            }
+            finally
+            {
+                // Preserve the unread suffix even if a custom IsDisposed getter throws.
+                for (; read < count; read++)
+                {
+                    Move(read, kept++);
+                }
+
+                count = kept;
+                if (kept <= PRIMARY_CAPACITY && _overflow.Length != 0)
+                {
+                    DropOverflow();
+                }
+            }
+        }
+
+        public void RecyclePrimary(int count)
+        {
+            // A continuation may finish on another thread. Never reach back into the originating thread.
+            if (count <= 0 || _cache is not { _handles.Length: 0, } cache)
+            {
+                return;
+            }
+
+            var handles = _handles;
+            var used = Math.Min(count, handles.Length);
+            for (var i = 0; i < used; i++)
+            {
+#if NET10_0_OR_GREATER
+                handles[i].SetTarget(null!);
+#else
+                handles[i].Target = null;
+#endif
+            }
+
+            (cache._handles, _handles) = (_handles, cache._handles);
+        }
+
+        public void Dispose()
+        {
+            ReleaseHandles();
+            GC.SuppressFinalize(this);
+        }
+
+        private void AddOverflow(int index, IRaiiGuard guard)
+        {
+            if (index == _overflow.Length)
+            {
+                // Allow a short spill before growing total capacity to 64, 128, 256, ...
+                var capacity = index switch
+                {
+                    0 => INITIAL_OVERFLOW_CAPACITY,
+                    < PRIMARY_CAPACITY => PRIMARY_CAPACITY,
+                    _ => (int)Math.Min((2L * index) + PRIMARY_CAPACITY, int.MaxValue - PRIMARY_CAPACITY),
+                };
+                Array.Resize(ref _overflow, capacity);
+            }
+
+#if NET10_0_OR_GREATER
+            _overflow[index] = new(guard, trackResurrection: false);
+#else
+            _overflow[index] = GCHandle.Alloc(guard, GCHandleType.Weak);
+#endif
+        }
+
+#if NET10_0_OR_GREATER
+        private ref WeakGCHandle<IRaiiGuard> Slot(int index)
+#else
+        private ref GCHandle Slot(int index)
+#endif
+        {
+            return ref index < PRIMARY_CAPACITY ? ref _handles[index] : ref _overflow[index - PRIMARY_CAPACITY];
+        }
+
+        private void Move(int source, int destination)
+        {
+            if (source == destination)
+            {
+                return;
+            }
+
+            // The destination was released or moved out earlier in this forward pass.
+            Slot(destination) = Slot(source);
+            Slot(source) = default;
+        }
+
+        private void DropOverflow()
+        {
+#if NET10_0_OR_GREATER
+            _overflow = Array.Empty<WeakGCHandle<IRaiiGuard>>();
+#else
+            _overflow = Array.Empty<GCHandle>();
+#endif
+        }
+
+        private void ReleaseHandles()
+        {
+            // The critical finalizer must work independently of the tracker and its count.
+            // The primary array can include unused slots from a previous, longer batch.
+            for (var i = 0; i < _handles.Length; i++)
+            {
+                if (_handles[i].IsAllocated)
+                {
+#if NET10_0_OR_GREATER
+                    _handles[i].Dispose();
+#else
+                    _handles[i].Free();
+#endif
+                }
+            }
+
+#if NET10_0_OR_GREATER
+            _handles = Array.Empty<WeakGCHandle<IRaiiGuard>>();
+#else
+            _handles = Array.Empty<GCHandle>();
+#endif
+            if (_overflow.Length == 0)
+            {
+                return;
+            }
+
+            // Overflow is never pooled and its allocated slots always form a dense prefix.
+            for (var i = 0; i < _overflow.Length && _overflow[i].IsAllocated; i++)
+            {
+#if NET10_0_OR_GREATER
+                _overflow[i].Dispose();
+#else
+                _overflow[i].Free();
+#endif
+            }
+
+            DropOverflow();
         }
     }
 }

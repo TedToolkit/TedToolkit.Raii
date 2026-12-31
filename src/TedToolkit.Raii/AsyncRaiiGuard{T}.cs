@@ -24,7 +24,9 @@ public sealed class AsyncRaiiGuard<T> : AsyncRaiiGuard, IRaiiGuard<T>
     /// Initializes a new instance of the <see cref="AsyncRaiiGuard{T}"/> class.
     /// </summary>
     /// <param name="disposable">The asynchronously disposable value whose ownership is transferred to this guard.</param>
-    internal AsyncRaiiGuard([Owned] T disposable)
+    /// <param name="enableFinalizer">Allow fallback cleanup if disposal is never attempted.</param>
+    internal AsyncRaiiGuard([Owned] T disposable, bool enableFinalizer)
+        : base(enableFinalizer)
     {
         _disposable = disposable;
     }

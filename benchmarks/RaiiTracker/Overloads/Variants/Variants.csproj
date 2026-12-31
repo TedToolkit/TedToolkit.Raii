@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Sources>../../../../src/TedToolkit.Raii</Sources>
+    <Generated>obj/$(Configuration)/$(TargetFramework)/prototypes</Generated>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Sources)/*.cs" Exclude="$(Sources)/RaiiTracker.cs" />
+    <Compile Include="$(Generated)/B.g.cs;$(Generated)/D3.g.cs;$(Generated)/D4.g.cs;$(Generated)/Entry.g.cs;Overloads.cs" />
+    <PackageReference Include="TedToolkit.Annotations.Lifetime" />
+  </ItemGroup>
+  <Target Name="PrepareOverloads" BeforeTargets="CoreCompile"
+          Inputs="$(Sources)/RaiiTracker.cs;../../Batch/Entry.cs;Prepare.ps1"
+          Outputs="$(Generated)/B.g.cs;$(Generated)/D3.g.cs;$(Generated)/D4.g.cs;$(Generated)/Entry.g.cs">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/Prepare.ps1&quot; -Destination &quot;$(Generated)&quot;" />
+  </Target>
+</Project>

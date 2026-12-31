@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <IsAotCompatible>true</IsAotCompatible>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks><Sources>../../../../src/TedToolkit.Raii</Sources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Sources)/*.cs" Exclude="$(Sources)/RaiiTracker.cs;$(Sources)/RaiiGuard.cs;$(Sources)/AsyncRaiiGuard.cs"/>
+    <PackageReference Include="TedToolkit.Annotations.Lifetime" />
+  </ItemGroup>
+  <Target Name="PrepareVariants" BeforeTargets="CoreCompile">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/Generate.ps1&quot; -Destination &quot;$(IntermediateOutputPath)matrix&quot;" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)matrix/B.g.cs;$(IntermediateOutputPath)matrix/Entry.g.cs;$(IntermediateOutputPath)matrix/*RaiiGuard.g.cs;$(IntermediateOutputPath)matrix/L2.g.cs;$(IntermediateOutputPath)matrix/N42.g.cs;$(IntermediateOutputPath)matrix/P3.g.cs;$(IntermediateOutputPath)matrix/Adaptive/T4.g.cs;$(IntermediateOutputPath)matrix/N13.g.cs;$(IntermediateOutputPath)matrix/Routing/*.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>
+

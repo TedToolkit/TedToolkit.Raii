@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RaiiTracker · 注册性能对比</title>
+<style>
+body{margin:0;background:#f7f8fa;color:#142237;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1250px;margin:auto;padding:32px 24px}h1{font-size:30px;margin:4px 0 8px}small{color:#506079;letter-spacing:1px}
+nav{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0;align-items:end}label{display:grid;gap:5px}
+select{padding:8px 26px 8px 10px;background:white;border:1px solid #bcc7d5;color:inherit;border-radius:6px;font:inherit}
+section{overflow:auto;border:1px solid #dbe1e9;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{text-align:right;border-bottom:1px solid #edf0f4;padding:6px 12px}
+th{background:#192e48;color:white;cursor:pointer;font-weight:500}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;font-weight:650}
+td:first-child{background:#fff}tr:hover td{background:#e5edfa!important}
+p{max-width:85ch}footer{color:#526478;font-size:13px;margin-top:16px}
+</style>
+<main><small>TEDTOOLKIT.RAII &nbsp; / &nbsp; .NET 11.0.1 &nbsp; / &nbsp; WINDOWS X64</small>
+<h1>批量注册性能对比</h1>
+<p>生产版保留 B32。负值表示相对 B32 耗时降低，红色表示耗时增加。点击列名排序。</p>
+<nav>
+<label>视图<select id="suite"><option value="Summary">综合对比</option><option value="pairs">单批注册</option><option value="writers">四路写入</option><option value="bench">BenchmarkDotNet</option><option value="Instructions">指令追踪</option><option value="Code">机器码</option><option value="Memory">空闲内存</option></select></label>
+<label>垃圾回收<select id="gc"><option value="all">全部</option><option value="workstation">Workstation</option><option value="server">Server</option></select></label>
+<label>运行模式<select id="mode"><option value="all">全部</option><option value="on">PGO 开</option><option value="off">PGO 关</option><option value="native">Native AOT</option></select></label>
+<label id="inputBox">输入<select id="pattern"></select></label>
+</nav>
+<section><table><thead id="head"></thead><tbody id="rows"></tbody></table></section>
+<footer id="note"></footer></main>
+<script>
+const data=DATA_HERE;
+const $=id=>document.getElementById(id);
+const views={
+Summary:['plain depth16 poly1 polyAll changes fourDeep fourAll all53 bdn','Defer 深度16 浅多态 全多态 分布变化 四路深继承 四路综合 53项综合 BDN','各场景等权几何平均。BDN 列为四组 JIT 环境的单独测量。'],
+pairs:['ns pct firstPct secondPct medianBytes','纳秒/批 耗时变化 正序 逆序 分配(B/批)','P16x2 表示 16 层继承、2 种类型轮转。Boundary 和 Reset 每批 64 项，其余 32 项。'],
+writers:['ns pct overlapRuns','纳秒/批 耗时变化 四路重叠轮数','每轮 4 个线程向同一个 Tracker 注册 128 批。保留全部 32 轮。'],
+bench:['ns pct medianBytes','纳秒/批 耗时变化 分配(B/批)','每轮预建 256 个 Tracker，注册后统一清理。分配包含并存 Tracker 使用的存储。'],
+Instructions:['inline helperCalls insideHelper nativeParent','内联比较 类检查调用 调用内部比较 AOT父类比较','每个输入追踪 32 项。JIT 父类比较已包含在内联列，缓存键比较另见 Probes.csv。'],
+Code:['core tracker methods allTiers textVirtual imageBytes','核心(B) Tracker合计(B) 方法数 JIT各层累计(B) .text(B) 映像(B)','JIT 按已观测方法的最后版本求和，Native AOT 按单候选映像的链接映射求和。'],
+Memory:['idleManaged idleWorking idlePrivate lowManaged highManaged','托管堆(B) 工作集(B) 私有内存(B) 托管最小(B) 托管最大(B)','每个实现和配置启动 5 个独立进程，显示中位数及托管堆范围。工作集受运行时和操作系统影响。']};
+let sort='',ascending=true;
+function show(reset){
+ const s=$('suite').value,summary=s==='Summary',bdn=s==='bench';
+ for(const key of ['gc','mode']){
+   const opts=$(key).options;
+   opts[0].disabled=!summary;
+   if(key==='mode')opts[3].disabled=bdn;
+   if(opts[$(key).selectedIndex].disabled)$(key).selectedIndex=1;
+ }
+ const [fields,labels,note]=views[s], keys=['policy',...fields.split(' ')];
+ let a=(data[s]||data.Timings).filter(x=>x.gc===$('gc').value&&x.mode===$('mode').value&&(!x.suite||x.suite===s));
+ const has=a.length&&a[0].input!==undefined;
+ $('inputBox').style.display=has?'grid':'none';
+ if(has){
+   const choices=[...new Set(a.map(x=>x.input))];
+   if(reset||!choices.includes($('pattern').value))$('pattern').replaceChildren(...choices.map(x=>new Option(x,x)));
+   a=a.filter(x=>x.input===$('pattern').value);
+ }
+ if(reset)sort='';
+ if(sort)a.sort((a,b)=>(ascending?1:-1)*(sort==='policy'?a.policy.localeCompare(b.policy):Number(a[sort])-Number(b[sort])));
+ $('head').innerHTML='<tr>'+['候选',...labels.split(' ')].map((x,i)=>'<th>'+x+(sort===keys[i]?(ascending?' ↑':' ↓'):'')+'</th>').join('')+'</tr>';
+ Array.from($('head').querySelectorAll('th')).forEach((el,i)=>el.onclick=()=>{ascending=sort===keys[i]?!ascending:true;sort=keys[i];show(false)});
+ $('rows').innerHTML=a.map(x=>'<tr>'+keys.map(k=>{
+  let v=x[k];if(k==='policy')return '<td>'+({B:'B32',B31:'B3.1',B32Tail:'B3.2'}[v]||v)+'</td>';
+  if(!v)return '<td>—</td>';
+  const p=summary||k.toLowerCase().endsWith('pct'),n=Number(v);
+  return '<td style="background:'+(p?'rgba('+(n<0?'6,155,125':'222,90,63')+','+Math.min(.32,Math.abs(n)/100)+')':'transparent')+'">'+(p?(n>0?'+':'')+n.toFixed(2)+'%':n.toLocaleString('en-US'))+'</td>';
+ }).join('')+'</tr>').join('');
+ $('note').textContent=note;
+}
+$('suite').onchange=()=>show(true);
+for(const id of ['gc','mode','pattern'])$(id).onchange=()=>show(false);
+show(true);
+</script></html>

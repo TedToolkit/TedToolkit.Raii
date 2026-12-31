@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- This diagnostic intentionally hands guard ownership across threads. -->
+    <RunAnalyzers>false</RunAnalyzers>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/TedToolkit.Raii/TedToolkit.Raii.csproj" />
+  </ItemGroup>
+</Project>

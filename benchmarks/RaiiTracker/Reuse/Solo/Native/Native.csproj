@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net11.0</TargetFrameworks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IlcGenerateMapFile>true</IlcGenerateMapFile>
+    <TrackerType Condition="'$(TrackerType)'==''">RaiiTracker</TrackerType>
+    <DefineConstants Condition="'$(PublishAot)'=='true'">$(DefineConstants);NATIVE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs;../../Depth.cs" />
+    <Using Include="TedToolkit.Raii.$(TrackerType)" Alias="Candidate" />
+    <ProjectReference Include="../../Variants/Variants.csproj" Condition="'$(MeasuredVariants)'==''"/>
+    <Reference Include="Variants" Condition="'$(MeasuredVariants)'!=''" HintPath="$(MeasuredVariants)"/>
+    <Compile Include="../../../HotPath/Bench/MethodSizes.cs" Condition="'$(PublishAot)'!='true'"/>
+  </ItemGroup>
+  <ItemGroup Condition="'$(ServerGarbageCollection)'=='true'">
+    <RuntimeHostConfigurationOption Include="System.GC.HeapCount" Value="4"/>
+    <RuntimeHostConfigurationOption Include="System.GC.DynamicAdaptationMode" Value="0"/>
+  </ItemGroup>
+</Project>
+

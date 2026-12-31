@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><DefineConstants>$(DefineConstants);JOINED</DefineConstants><TargetFrameworks>net11.0</TargetFrameworks></PropertyGroup>
+  <ItemGroup><Compile Include="../../Inlining/Schedules.cs;../../Inlining/Analysis/Program.cs" /></ItemGroup>
+</Project>
+

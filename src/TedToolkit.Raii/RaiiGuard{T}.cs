@@ -24,7 +24,9 @@ public sealed class RaiiGuard<T> : RaiiGuard, IRaiiGuard<T>
     /// Initializes a new instance of the <see cref="RaiiGuard{T}"/> class.
     /// </summary>
     /// <param name="disposable">The disposable value whose ownership is transferred to this guard.</param>
-    internal RaiiGuard([Owned] T disposable)
+    /// <param name="enableFinalizer">Allow fallback cleanup if disposal is never attempted.</param>
+    internal RaiiGuard([Owned] T disposable, bool enableFinalizer)
+        : base(enableFinalizer)
     {
         _disposable = disposable;
     }
