@@ -1,16 +1,16 @@
 #requires -Version 7.2
-param([string]$Root,[int]$Jobs=10,[int]$Worker=-1)
+param([string]$Root,[int]$Jobs=10,[int]$Worker=-1,[string]$Lab=$PSScriptRoot)
 $ErrorActionPreference='Stop'
-. "$PSScriptRoot/Policies.ps1"
+. "$Lab/Policies.ps1"
 $out=(Resolve-Path $Root).Path
 if($Worker -lt 0){
     $tasks=foreach($i in 0..($Jobs-1)){
-        Start-Process pwsh -WindowStyle Hidden -PassThru -ArgumentList "-NoProfile -File `"$PSCommandPath`" -Root `"$out`" -Worker $i -Jobs $Jobs" -RedirectStandardOutput "$out/trace$i.log" -RedirectStandardError "$out/trace$i.err"
+        Start-Process pwsh -WindowStyle Hidden -PassThru -ArgumentList "-NoProfile -File `"$PSCommandPath`" -Root `"$out`" -Lab `"$Lab`" -Worker $i -Jobs $Jobs" -RedirectStandardOutput "$out/trace$i.log" -RedirectStandardError "$out/trace$i.err"
     }
     foreach($task in $tasks){$task.WaitForExit()}
     # Retry incomplete cells in isolated workers after the last debugger has released its files.
     if(@(Get-ChildItem "$out/solo/*/detail/*/*/*/complete").Count -ne (8*($policies.Count-1))){
-        & pwsh -NoProfile -File $PSCommandPath -Root $out -Jobs 1 -Worker 0
+        & pwsh -NoProfile -File $PSCommandPath -Root $out -Lab $Lab -Jobs 1 -Worker 0
     }
     if(@(Get-ChildItem "$out/solo/*/detail/*/*/*/complete").Count -ne (8*($policies.Count-1))){throw 'Missing traces'}
     return

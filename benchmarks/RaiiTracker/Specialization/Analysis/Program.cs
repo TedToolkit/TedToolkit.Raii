@@ -26,7 +26,8 @@ StreamWriter Csv(string name,string header)
     return output;
 }
 var ids=Read(Dir("workstation","on")+"/Transitions.csv").Select(x=>x[0]).Distinct().ToArray();
-Require(ids.Length==46,"Candidates");
+var expected=args.FirstOrDefault(x=>x.StartsWith("--policies="))?.Substring(11).Split(',');
+Require(expected==null ? ids.Length==46 : ids.SequenceEqual(expected),"Candidates");
 if(args.Contains("recheck"))
 {
     using var file=Csv("Recheck","trial,order,input,policy,ns,pct");
@@ -65,11 +66,11 @@ using(var grid=Csv("Grid","gc,mode,policy,api,warm,input,ns,pct,forward,reverse"
     {
         string dir=Dir(gc,mode);
         var logs=File.ReadAllLines(dir+"/check.log");
-        Require(logs.Last().StartsWith("PASS 46 policies, 171 patterns"),dir);
+        Require(logs.Last().StartsWith($"PASS {ids.Length} policies, 171 patterns"),dir);
         var events=Read(dir+"/Transitions.csv").ToLookup(x=>x[0]);
         if(mode!="native"){
             var loader=Read(dir+"/loader.csv").ToArray();
-            Require(loader.Length==138 && loader.All(x=>x[3]=="True"),"Unload");
+            Require(loader.Length==3*ids.Length && loader.All(x=>x[3]=="True"),"Unload");
             foreach(var x in loader)loaders.WriteLine($"{gc},{mode},{string.Join(',',x)}");
         }
         foreach(string id in ids)
@@ -342,7 +343,8 @@ using(var evidence=Csv("Evidence","gc,mode,policy,warm,trackerB,allTiersB,exact,
 if(args.Contains("diagnostics"))return;
 var names=new[]{"Summary","Overlap","Timings","Api","Grid","Sensitivity","Code","Instructions","Memory","Evidence"};
 var bundle=names.ToDictionary(n=>n,n=>File.ReadAllText(Out(n)).TrimEnd());
-var template=File.ReadAllText(Path.Combine(results,"../Report.html"));
+var template=File.ReadAllText(Path.Combine(results,"../../Specialization/Report.html"))
+    .Replace("__COUNT__",ids.Length.ToString());
 File.WriteAllText(Path.Combine(results,"Report.html"),template.Replace("__DATA__",JsonSerializer.Serialize(bundle)));
 Console.WriteLine($"Verified {ids.Length} policies, {scores.Count} timings, {apiRows.Count} API profiles and {ids.Length*64} dynamic traces.");
 

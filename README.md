@@ -218,6 +218,8 @@ dotnet build TedToolkit.Raii.slnx -c Release
 dotnet run --project tests/TedToolkit.Raii.Tests/TedToolkit.Raii.Tests.csproj -c Release
 ```
 
+The [T4 and V1 follow-up](benchmarks/RaiiTracker/ExitPolicy/README.md) tests a fixed AOT fallback, earlier exit and a separate suffix. See the [offline results](benchmarks/RaiiTracker/ExitPolicy/Results/Report.html) and [rankings](benchmarks/RaiiTracker/ExitPolicy/Results/Ranking.md). Production retains B32.
+
 The [type specialization study](benchmarks/RaiiTracker/Specialization/README.md) compares 46 strategies on 171 inputs, including periodic sequences and mismatched PGO training. See the [offline explorer](benchmarks/RaiiTracker/Specialization/Results/Report.html), [rankings](benchmarks/RaiiTracker/Specialization/Results/Ranking.md) and [per-element repeat evidence](benchmarks/RaiiTracker/Specialization/Results/Repeated.csv).
 
 The [loop layout study](benchmarks/RaiiTracker/LoopLayout/README.md) compares TrackRange and three TryTrackRange scenarios under matched and mismatched PGO training. Explore the [offline results](benchmarks/RaiiTracker/LoopLayout/Results/Report.html) and [rankings](benchmarks/RaiiTracker/LoopLayout/Results/Ranking.md). Production retains B32.

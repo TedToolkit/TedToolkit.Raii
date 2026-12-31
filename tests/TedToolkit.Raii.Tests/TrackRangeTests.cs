@@ -113,6 +113,41 @@ public sealed class TrackRangeTests
     }
 
     [Test]
+    [Arguments(0)]
+    [Arguments(28)]
+    [Arguments(29)]
+    [Arguments(32)]
+    public async Task Changing_Guard_Types_Preserve_Getter_Order_And_Progress(int offset)
+    {
+        await using var tracker = new RaiiTracker();
+        using var first = new PluginGuard<int>();
+        using var second = new PluginGuard<string>();
+        using var untouched = RaiiGuard.Defer(static () => { });
+        var items = new IRaiiGuard[offset + 5];
+        Array.Fill<IRaiiGuard>(items, tracker, 0, offset);
+        var reads = 0;
+        using var throwing = new Callback(() => throw new InvalidOperationException());
+        using var replacing = new Callback(() =>
+        {
+            reads++;
+            items[offset + 3] = throwing;
+        });
+        items[offset] = first;
+        items[offset + 1] = second;
+        items[offset + 2] = replacing;
+        items[offset + 3] = untouched;
+        items[offset + 4] = new Unsupported();
+
+        var count = -1;
+        await Assert.That(() => tracker.TryTrackRange(items, out count)).Throws<InvalidOperationException>();
+        await Assert.That(count).IsEqualTo(offset + 3);
+        await Assert.That(reads).IsEqualTo(1);
+        await tracker.DisposeAsync();
+        await Assert.That(first.IsDisposed && second.IsDisposed).IsTrue();
+        await Assert.That(replacing.IsDisposed || throwing.IsDisposed || untouched.IsDisposed).IsFalse();
+    }
+
+    [Test]
     public async Task Range_Does_Not_Root_Children()
     {
         await using var tracker = new RaiiTracker();

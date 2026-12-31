@@ -1,9 +1,9 @@
 #requires -Version 7.2
-param([Parameter(Mandatory)][string]$Root,[switch]$Pilot)
+param([Parameter(Mandatory)][string]$Root,[switch]$Pilot,[string]$Lab=$PSScriptRoot)
 $ErrorActionPreference='Stop'
-. "$PSScriptRoot/Policies.ps1"
+. "$Lab/Policies.ps1"
 $out=(Resolve-Path $Root).Path
-$dir="$PSScriptRoot/Results"
+$dir="$Lab/Results"
 if($Pilot){
     $pilotRows=foreach($id in 'B','K1','Q1'){
         foreach($gc in 'workstation','server'){

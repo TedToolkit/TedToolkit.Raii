@@ -1,7 +1,9 @@
 #requires -Version 7.2
 # Optional smoke test for the offline HTML. Needs Node on PATH.
+param([string]$Lab=$PSScriptRoot)
+. "$Lab/Policies.ps1"
 $ErrorActionPreference='Stop'
-Push-Location $PSScriptRoot
+Push-Location $Lab
 try{
 @'
 const fs=require('fs'),path="Results/";
@@ -10,7 +12,7 @@ const elements={};global.document={getElementById:id=>elements[id]??={}};
 try{eval(src+`
 let n=0;
 function check(){
-  if(($('body').innerHTML.match(/<tr /g)||[]).length!==46||/NaN|undefined/.test($('body').innerHTML))throw Error(view+' '+JSON.stringify(selected));
+  if(($('body').innerHTML.match(/<tr /g)||[]).length!==+process.argv[2]||/NaN|undefined/.test($('body').innerHTML))throw Error(view+' '+JSON.stringify(selected));
   n++;
 }
 for(const v of Object.keys(views)){
@@ -22,7 +24,7 @@ for(const v of Object.keys(views)){
    if(!groups.has(id))groups.set(id,new Set());
    groups.get(id).add(row[2]);
  }
- for(const [id,set] of groups)if(set.size!==46||!set.has('B'))throw Error(v+' '+id);
+ for(const [id,set] of groups)if(set.size!==+process.argv[2]||!set.has('B'))throw Error(v+' '+id);
  for(const gc of ['workstation','server'])for(const m of ['on','off','native']){
    choose('gc',gc);choose('mode',m);check();sortBy(3);check();
    if(v==='Grid'||v==='Api'){
@@ -36,6 +38,6 @@ for(const v of Object.keys(views)){
 }
 console.log('Validated',n,'views and orderings');
 `)}catch(e){console.log(e.stack.slice(0,340));process.exitCode=1}
-'@ | node
+'@ | node - ($policies.Count-1)
 if($LASTEXITCODE){throw "Report validation failed"}
 }finally{Pop-Location}

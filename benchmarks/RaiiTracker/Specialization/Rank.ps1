@@ -1,6 +1,8 @@
 #requires -Version 7.2
+param([string]$Lab=$PSScriptRoot)
+. "$Lab/Policies.ps1"
 $ErrorActionPreference='Stop'
-$here="$PSScriptRoot/Results"
+$here="$Lab/Results"
 $summary=Import-Csv "$here/Summary.csv"|Where-Object {$_.gc -eq 'all' -and $_.mode -eq 'all'}
 $api=Import-Csv "$here/Api.csv"|Where-Object {$_.gc -eq 'all' -and $_.mode -eq 'on' -and $_.warm -eq 'Mismatch'}
 $native=Import-Csv "$here/Code.csv"|Where-Object {$_.gc -eq 'workstation' -and $_.mode -eq 'native'}
@@ -33,7 +35,7 @@ $report=@(
         "| $($row.policy) | "+($values -join ' | ')+" | $($t.exact) | $($t.duplicates) | $($c.trackerB) | $($c.trackerPlusMeasureB) |"
     }
 )
-if(($report|Where-Object {$_ -match '^\| (B|[A-Z]\d+[a-d]?) \|'}).Count -ne 92){throw 'Ranking rows'}
+if(($report|Where-Object {$_ -match '^\| (?!ID )[A-Z][A-Za-z0-9]* \|'}).Count -ne (2*($policies.Count-1))){throw 'Ranking rows'}
 $report|Set-Content "$here/Ranking.md"
 $raw=Import-Csv "$here/Evidence.csv" | Where-Object mode -eq on
 $metrics=Import-Csv "$here/Stability.csv"

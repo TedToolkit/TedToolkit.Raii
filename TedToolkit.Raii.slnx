@@ -138,6 +138,11 @@
   <Folder Name="/benchmarks/RaiiTracker/Reuse/Control/">
     <Project Path="benchmarks/RaiiTracker/Reuse/Control/Native/Native.csproj" />
   </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/ExitPolicy/">
+    <Project Path="benchmarks/RaiiTracker/ExitPolicy/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/ExitPolicy/Native/Native.csproj" />
+    <Project Path="benchmarks/RaiiTracker/ExitPolicy/Variants/Variants.csproj" />
+  </Folder>
   <Folder Name="/benchmarks/RaiiTracker/Specialization/">
     <Project Path="benchmarks/RaiiTracker/Specialization/Analysis/Analysis.csproj" />
     <Project Path="benchmarks/RaiiTracker/Specialization/Bench/Bench.csproj" />

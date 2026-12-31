@@ -1,8 +1,8 @@
 #requires -Version 7.2
-param([Parameter(Mandatory)][string]$Root)
+param([Parameter(Mandatory)][string]$Root,[string]$Lab=$PSScriptRoot)
 $ErrorActionPreference='Stop'
 $out=(Resolve-Path $Root).Path
-. "$PSScriptRoot/Policies.ps1"
+. "$Lab/Policies.ps1"
 $rows=foreach($gc in 'workstation','server'){
     foreach($id in $policies | Where-Object {$_ -ne 'C'}){
         $dir="$out/solo/$id/cache/$gc"
@@ -13,5 +13,5 @@ $rows=foreach($gc in 'workstation','server'){
         }
     }
 }
-if(($rows|Group-Object gc,policy).Count -ne 92){throw 'Missing dispatch cache observations'}
-$rows|Export-Csv "$PSScriptRoot/Results/Cache.csv" -UseQuotes AsNeeded
+if(($rows|Group-Object gc,policy).Count -ne (2*($policies.Count-1))){throw 'Missing dispatch cache observations'}
+$rows|Export-Csv "$Lab/Results/Cache.csv" -UseQuotes AsNeeded

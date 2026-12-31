@@ -1,5 +1,7 @@
 # RaiiTracker performance and lifetime checks
 
+The [T4 and V1 follow-up](ExitPolicy/README.md) tests a fixed AOT fallback, earlier exit and a separate suffix. See the [offline results](ExitPolicy/Results/Report.html) and [rankings](ExitPolicy/Results/Ranking.md). Production retains B32.
+
 The [type specialization study](Specialization/README.md) compares 46 strategies on 171 inputs, including periodic sequences and mismatched PGO training. See the [offline explorer](Specialization/Results/Report.html), [rankings](Specialization/Results/Ranking.md) and [per-element repeat evidence](Specialization/Results/Repeated.csv).
 
 The [loop layout study](LoopLayout/README.md) compares TrackRange and three TryTrackRange scenarios under matched and mismatched PGO training. Explore the [offline results](LoopLayout/Results/Report.html) and [rankings](LoopLayout/Results/Ranking.md). Production retains B32.
