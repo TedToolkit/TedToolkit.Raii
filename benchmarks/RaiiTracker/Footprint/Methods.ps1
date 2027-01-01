@@ -5,6 +5,7 @@ $rows=foreach($gc in 'server','workstation'){
     $ids=@('Before','SplitLocal','M4','G5','Legacy','L2',$Winner,'Package')
     if($env:RAII_RANGE -eq '1'){$ids+='Mix48'}
     if($env:RAII_BRANCH -eq '1'){$ids+='Mix52'}
+    if($env:RAII_BULK -eq '1'){$ids+='Tail'}
     foreach($id in $ids){
         $file="$id/net11.0/$gc/native/tracker.txt"
         $original=Get-Content "$Root/single/$file"

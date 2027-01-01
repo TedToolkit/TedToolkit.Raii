@@ -78,6 +78,7 @@ foreach($stage in $Stages){
         if($env:RAII_FOOTPRINT -eq '1'){$label='vsMix48Pct'}
         if($env:RAII_RANGE -eq '1'){$label='vsMix52Pct'}
         if($env:RAII_BRANCH -eq '1'){$label='vsFuseTailInlinePct'}
+        if($env:RAII_BULK -eq '1'){$label='vsC6ParentPct'}
         $rows|Select-Object mode,workload,metric,@{Name=$label;Expression={$_.vsBeforePct}}|Export-Csv "$dest/Checks.csv" -UseQuotes AsNeeded
     }
 }

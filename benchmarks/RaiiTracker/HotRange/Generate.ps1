@@ -11,6 +11,9 @@ $dispatch=$env:RAII_RANGE -eq '1'
 $rangeLab="$PSScriptRoot/../RangeDispatch"
 $branch=$env:RAII_BRANCH -eq '1'
 $branchLab="$PSScriptRoot/../BranchLayout"
+$bulk=$env:RAII_BULK -eq '1'
+$bulkLab="$PSScriptRoot/../BulkScan"
+$parentSource=(Get-Content "$bulkLab/Parent.cs.txt" -Raw).ReplaceLineEndings("$lf")
 $tail=(Get-Content "$branchLab/FuseTailInline.cs.txt" -Raw).ReplaceLineEndings("$lf")
 $mix52=(Get-Content "$rangeLab/Mix52.cs.txt" -Raw).ReplaceLineEndings("$lf")
 $mix48=(Get-Content "$study/Mix48.cs.txt" -Raw).ReplaceLineEndings("$lf")
@@ -20,8 +23,8 @@ $clear='        public void Clear(int index)'
 $split=Swap $split $clear ((Get-Content "$PSScriptRoot/../Spill/ReuseAt.cs.txt" -Raw).TrimEnd()+$lf+$lf+$clear)
 # Keep the duplicate control in screening and the dedicated A/A run reproducible.
 $production=if($spill -and !$env:RAII_FIRST_SCREEN -and !$env:RAII_SPILL_AA){
-    if($branch){(Get-Content "$PSScriptRoot/../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw).ReplaceLineEndings("$lf")}elseif($dispatch){$tail}elseif($foot){$mix52}else{$mix48}
-}elseif($branch){$tail}elseif($dispatch){$mix52}elseif($foot){$mix48}else{$split}
+    if($bulk){(Get-Content "$PSScriptRoot/../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw).ReplaceLineEndings("$lf")}elseif($branch){$parentSource}elseif($dispatch){$tail}elseif($foot){$mix52}else{$mix48}
+}elseif($bulk){$parentSource}elseif($branch){$tail}elseif($dispatch){$mix52}elseif($foot){$mix48}else{$split}
 if($branch -and $env:RAII_EAGER -eq '1'){
     $attribute='[MethodImpl(MethodImplOptions.NoInlining)]'+$lf+'        public void AddPrimary('
     $production=Swap $production $attribute ($attribute.Replace('NoInlining','NoInlining | MethodImplOptions.AggressiveOptimization'))
@@ -58,7 +61,10 @@ if($spill){
             $ids+='Mix48'
             if($branch){
                 $ids+='Mix52'
-                if($env:RAII_FIRST_SCREEN){$ids+=@(& "$branchLab/Policies.ps1")}
+                if($bulk){
+                    $ids+='Tail'
+                    if($env:RAII_FIRST_SCREEN){$ids+=@(& "$bulkLab/Policies.ps1")}
+                }elseif($env:RAII_FIRST_SCREEN){$ids+=@(& "$branchLab/Policies.ps1")}
             }elseif($env:RAII_FIRST_SCREEN){$ids+=@(& "$rangeLab/Policies.ps1")}
         }elseif($env:RAII_FIRST_SCREEN){$ids+=@(& "$study/Policies.ps1")}
         if($env:RAII_PAD){& "$study/Layout.ps1" $dir ([int]$env:RAII_PAD)}
@@ -66,7 +72,8 @@ if($spill){
 }elseif($env:RAII_FIRST_SCREEN){$ids+=@(& "$PSScriptRoot/Policies.ps1")+@('Slice','LocalHead','LocalSlice')}
 function Get-HotTracker([string]$key){
     switch($key -replace '^Copy_',''){
-        Before {if($branch){return $tail};if($dispatch){return $mix52};if($foot){return $mix48};if($spill){return $split};return $m4}
+        Before {if($bulk){return $parentSource};if($branch){return $tail};if($dispatch){return $mix52};if($foot){return $mix48};if($spill){return $split};return $m4}
+        Tail {return $tail}
         {$_ -eq 'Mix52' -and $branch} {return $mix52}
         {$_ -eq 'Mix48' -and $dispatch} {return $mix48}
         SplitLocal {return $split}
@@ -97,6 +104,7 @@ function Get-HotTracker([string]$key){
             return Swap $body '    private bool GenericRange(' ($probe+$lf+'    private bool GenericRange(')
         }
         default {
+            if($bulk){return & "$bulkLab/Variant.ps1" ($key -replace '^Copy_','')}
             if($branch){return & "$branchLab/Variant.ps1" ($key -replace '^Copy_','')}
             if($dispatch){return & "$rangeLab/Variant.ps1" ($key -replace '^Copy_','')}
             if($foot){return & "$study/Variant.ps1" ($key -replace '^Copy_','')}

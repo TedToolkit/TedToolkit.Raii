@@ -1,4 +1,7 @@
 <Project>
+  <PropertyGroup Condition="'$(RAII_BULK)'=='1'">
+    <DefineConstants>$(DefineConstants);BULK_SCAN</DefineConstants>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(RAII_TOUCH)'=='1'">
     <StartupObject>FirstTouch</StartupObject>
     <DefineConstants Condition="'$(RAII_OBSERVE_JIT)'=='1'">$(DefineConstants);OBSERVE_JIT</DefineConstants>

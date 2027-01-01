@@ -1,5 +1,7 @@
 # Registration on performance and efficiency cores
 
+The [bulk registration study](../BulkScan/README.md) uses [this frozen C6](../BulkScan/Parent.cs.txt) as its parent. This page records the earlier C6 decision.
+
 [Production](../../../src/TedToolkit.Raii/RaiiTracker.cs) · [Eight references](Results/FinalPooled.csv) · [JIT](Results/JitFinalPooled.csv) · [Five layouts](Results/LayoutSummary.csv) · [Replay](Replay.ps1)
 
 ## Decision

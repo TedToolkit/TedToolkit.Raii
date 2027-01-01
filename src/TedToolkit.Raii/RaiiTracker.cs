@@ -294,18 +294,15 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             index = _count;
         }
 
+        // Keep the common AOT first-slot hit in this method. The JIT also
+        // calls AddPrimary directly, so it takes the cache inside that writer.
         if (index >= INITIAL_COMPACTION_THRESHOLD)
         {
             _entries.AddOverflow(index - INITIAL_COMPACTION_THRESHOLD, guard);
         }
-        else if (RuntimeFeature.IsDynamicCodeSupported)
+        else if (RuntimeFeature.IsDynamicCodeSupported || index != 0 || !_entries.TryFirst(guard))
         {
             _entries.AddPrimary(index, guard, remaining);
-        }
-        else
-        {
-            // Native AOT funnels every primary miss through this one call site.
-            _entries.WritePrimary(index, guard, remaining);
         }
 
         return true;
@@ -594,21 +591,9 @@ public sealed class RaiiTracker : AsyncRaiiGuard
         [MethodImpl(MethodImplOptions.NoInlining)]
         public void AddPrimary(int index, IRaiiGuard guard, int remaining)
         {
-            // Keep the writer out of the JIT registration loops.
-            WritePrimary(index, guard, remaining);
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WritePrimary(int index, IRaiiGuard guard, int remaining)
-        {
-            if (index == 0 && _handles.Length == 0)
+            if (RuntimeFeature.IsDynamicCodeSupported && index == 0 && TryFirst(guard))
             {
-                _cache ??= new();
-                (_handles, _cache._handles) = (_cache._handles, _handles);
-                if (ReuseAt(index, guard))
-                {
-                    return;
-                }
+                return;
             }
 
             if (index == _handles.Length)
@@ -624,6 +609,24 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 #else
             _handles[index] = GCHandle.Alloc(guard, GCHandleType.Weak);
 #endif
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool TryFirst(IRaiiGuard guard)
+        {
+#pragma warning disable RCS1208 // Early return adds 12 bytes to the inlined Native AOT miss path.
+            if (_handles.Length == 0)
+            {
+                _cache ??= new();
+                (_handles, _cache._handles) = (_cache._handles, _handles);
+                if (ReuseAt(0, guard))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+#pragma warning restore RCS1208
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -688,7 +691,15 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                     continue;
                 }
 
-                var disposed = guard.IsDisposed;
+                // Native AOT cannot profile this scan. Only bypass interface dispatch
+                // for the two sealed Defer types. Other getters can reenter the tracker.
+#pragma warning disable RCS1238 // Preserve the measured Native AOT scan layout. See BulkScan.
+                var disposed = guard is RaiiGuard.DeferredGuard<Action> sync
+                    ? sync.IsDisposed
+                    : guard is AsyncRaiiGuard.DeferredGuard<Func<ValueTask>> asyncGuard
+                        ? asyncGuard.IsDisposed
+                        : guard.IsDisposed;
+#pragma warning restore RCS1238
                 if (Volatile.Read(ref threshold) != int.MaxValue)
                 {
                     return false;

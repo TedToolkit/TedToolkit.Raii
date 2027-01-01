@@ -12,7 +12,10 @@ if($Build){
     if($LASTEXITCODE){throw 'JIT host'}
 }
 $ids=@('Before','Mix52','Mix48','SplitLocal','M4','L2','G5','Legacy','Package')
-if(!$Final){$ids+=@(& "$PSScriptRoot/Policies.ps1")}
+if($env:RAII_BULK -eq '1'){
+    $ids+='Tail'
+    if(!$Final){$ids+=@(& "$b/BulkScan/Policies.ps1")}
+}elseif(!$Final){$ids+=@(& "$PSScriptRoot/Policies.ps1")}
 $proc=[Diagnostics.Process]::GetCurrentProcess()
 $old=$proc.ProcessorAffinity
 try{

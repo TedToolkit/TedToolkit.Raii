@@ -42,6 +42,25 @@ foreach (var report in summary.Reports)
     }
 }
 
+#if BULK_PAIR
+var bulk = BenchmarkRunner.Run<BulkPairs>(config);
+if (bulk.Reports.Length != BulkPairs.Cases.Length) throw new Exception("Missing bulk reports");
+using var sizes = File.CreateText(Path.Combine(args[0], "bulk.csv"));
+sizes.WriteLine("shape,round,elapsedMs,beforeNs,candidateNs,beforeBytes,candidateBytes");
+foreach (var report in bulk.Reports)
+{
+    var samples = report.GetResultRuns().ToArray();
+    string name = (string)report.BenchmarkCase.Parameters.Items.Single().Value!;
+    var pairs = BulkPairs.Times[name].TakeLast(9).ToArray();
+    if (!report.Success || samples.Length != 9 || pairs.Length != 9) throw new Exception(name);
+    for (int i = 0; i < 9; i++)
+    {
+        var p = pairs[i];
+        sizes.WriteLine($"{name},{i},{samples[i].Nanoseconds / 1e6:F3},{p.A:F4},{p.B:F4},{p.X},{p.Y}");
+    }
+}
+#endif
+
 public class Paired
 {
     internal static string Candidate = "";

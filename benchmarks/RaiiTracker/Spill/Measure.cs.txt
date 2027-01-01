@@ -17,6 +17,10 @@ internal static partial class Program
             {
                 var head = new IRaiiGuard[prefix];
                 var tail = new IRaiiGuard[length];
+#if BULK_SCAN
+                var mixed = group == "multi" ? new Data("Plain",32) : null;
+                var input = mixed == null ? null : new Cases.Input(shape);
+#endif
                 int reps = Math.Clamp(1024 / (prefix+length), 2, 32);
                 for (int round = -3; round < rounds; round++)
                 {
@@ -24,6 +28,14 @@ internal static partial class Program
                     for (int rep = 0; rep < reps; rep++)
                     {
                         var tracker = s.Create();
+#if BULK_SCAN
+                        if (mixed != null)
+                        {
+                            input!.Fill(mixed);
+                            mixed.Items.CopyTo(head,0);
+                        }
+                        else
+#endif
                         for (int i=0;i<prefix;i++) head[i] = RaiiGuard.Defer(static () => {});
                         if (prefix>0 && call(tracker,head)!=prefix) throw new Exception("Prefix");
                         if (stride!=0)
@@ -49,7 +61,13 @@ internal static partial class Program
             foreach (int n in new[]{32,128})
             foreach (int stride in new[]{0,8,2})
                 Measure("scan",$"{n}/{stride}",n,1,stride);
+#if BULK_SCAN
+            foreach (string pattern in new[]{"P16x32","Period3","ABThenPair"})
+                Measure("multi",pattern,32,1);
+            foreach (int n in rounds>=16 ? new[]{31,32,33,36,37,63,64,65,127,128,129,256,512,1024,2048,4096,8192} : new[]{32,33,65,128,129,4096})
+#else
             foreach (int n in rounds==24 ? new[]{31,32,33,36,37,64,65,128,129,4096} : new[]{33,129,4096})
+#endif
                 Measure("size",n.ToString(),0,n);
         }
         using var output = File.CreateText(Path.Combine(dir,"team.csv"));

@@ -5,6 +5,8 @@ internal static class RecoveryChecks
 {
     internal static async Task Run()
     {
+        foreach (int threshold in new[] { 32, 64, 128, 256, 4096 })
+            await RetryScan(threshold);
         foreach (int n in new[] { 1, 4, 5, 32, 33, 64, 65, 1 })
             await PrimaryAfterSkips(n);
         await GrowDuringScan();
@@ -29,6 +31,41 @@ internal static class RecoveryChecks
         using var bad = new Probe();
         await Retry(first, bad);
     }
+
+    private static async Task RetryScan(int threshold)
+    {
+        using var probe = new Probe();
+        await using var owner = new RaiiTracker(false);
+        var items = new IRaiiGuard[threshold + 1];
+        for (int i = 0; i < items.Length; i++)
+            items[i] = i == threshold - 1 ? probe : i % 2 == 0 ? NewGuard() : NewAsyncGuard();
+        owner.TrackRange(items.AsSpan(0, threshold));
+        ((RaiiGuard)items[threshold / 2]).Dispose();
+        var fault = new ScanFault();
+        probe.OnRead = fault.Read;
+        int count = -1;
+        try
+        {
+            owner.TryTrackRange(items.AsSpan(threshold), out count);
+            throw new Exception("Custom getter bypassed during scan");
+        }
+        catch (FormatException) when (count == 0) { }
+        if (!owner.TryTrackRange(items.AsSpan(threshold), out count) || count != 1 || fault.Reads != 2)
+            throw new Exception("Scan retry lost progress");
+        probe.OnRead = null;
+        GC.KeepAlive(items);
+    }
+
+    private sealed class ScanFault
+    {
+        public int Reads { get; private set; }
+        public void Read()
+        {
+            if (++Reads == 1) throw new FormatException();
+        }
+    }
+
+    private static AsyncRaiiGuard NewAsyncGuard() => AsyncRaiiGuard.Defer(static () => default);
 
     private static async Task PrimaryAfterSkips(int count)
     {

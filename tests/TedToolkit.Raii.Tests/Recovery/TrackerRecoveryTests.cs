@@ -12,6 +12,75 @@ namespace TedToolkit.Raii.Tests.Recovery;
 public sealed class TrackerRecoveryTests
 {
     [Test]
+    [Arguments(32, 0)]
+    [Arguments(64, 31)]
+    [Arguments(128, 32)]
+    [Arguments(256, 127)]
+    [Arguments(4096, 2048)]
+    public async Task Mixed_Scan_Retry_Rechecks_Custom_Getter_And_Preserves_Order(int threshold, int hole)
+    {
+        var order = new List<int>();
+        using var probe = new Child<byte>() { Release = () => order.Add(threshold - 1), };
+        var items = new IRaiiGuard[threshold + 1];
+        for (var i = 0; i < items.Length; i++)
+        {
+            if (i == threshold - 1)
+            {
+                items[i] = probe;
+                continue;
+            }
+
+            var index = i;
+            items[i] = i % 2 == 0
+                ? RaiiGuard.Defer(() => order.Add(index))
+                : AsyncRaiiGuard.Defer(() =>
+                {
+                    order.Add(index);
+                    return default;
+                });
+        }
+
+        await using (var owner = new RaiiTracker(false))
+        {
+            owner.TrackRange(items.AsSpan(0, threshold));
+            if (items[hole] is RaiiGuard sync)
+            {
+                sync.Dispose();
+            }
+            else
+            {
+                await ((AsyncRaiiGuard)items[hole]).DisposeAsync();
+            }
+
+            order.Clear();
+            var reads = 0;
+            probe.Read = () =>
+            {
+                reads++;
+                throw new FormatException();
+            };
+            var count = -1;
+            try
+            {
+                owner.TryTrackRange(items.AsSpan(threshold), out count);
+                Assert.Fail("The custom getter should have interrupted the scan.");
+            }
+            catch (FormatException)
+            {
+                await Assert.That(count).IsEqualTo(0);
+            }
+
+            probe.Read = () => reads++;
+            var accepted = owner.TryTrackRange(items.AsSpan(threshold), out count);
+            await Assert.That((accepted, count, reads)).IsEqualTo((true, 1, 2));
+            probe.Read = null;
+        }
+
+        await Assert.That(order.SequenceEqual(Enumerable.Range(0, threshold + 1).Where(i => i != hole).Reverse())).IsTrue();
+        GC.KeepAlive(items);
+    }
+
+    [Test]
     [Arguments(1)]
     [Arguments(4)]
     [Arguments(31)]

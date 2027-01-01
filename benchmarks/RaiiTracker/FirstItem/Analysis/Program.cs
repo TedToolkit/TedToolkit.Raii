@@ -3,6 +3,11 @@ using System.Text.RegularExpressions;
 CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
 var (root,stage,dest)=(args[0],args[1],args[2]);
 Directory.CreateDirectory(dest);
+if(stage=="BulkCode")
+{
+    NativeCode.Inspect(root,dest);
+    return;
+}
 if(stage=="Branch")
 {
     BranchReport.Run(root,dest,args[3]);

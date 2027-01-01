@@ -1,4 +1,10 @@
 <Project>
+  <PropertyGroup Condition="'$(RAII_BULK)'=='1'">
+    <DefineConstants>$(DefineConstants);BULK_PAIR</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RAII_BULK)'=='1'">
+    <Compile Include="../../BulkScan/BulkPairs.cs" />
+  </ItemGroup>
   <PropertyGroup Condition="'$(RAII_PARTIAL_CONTROL)'=='1'">
     <DefineConstants>$(DefineConstants);PARTIAL_CONTROL</DefineConstants>
   </PropertyGroup>
