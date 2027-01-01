@@ -1,5 +1,7 @@
 # RaiiTracker performance and lifetime checks
 
+The [branch and layout study](BranchLayout/README.md) compares C6 with eight baselines on P and E cores. See the [AOT rotations](BranchLayout/Results/FinalRank.csv), [JIT rotations](BranchLayout/Results/JitFinalRank.csv), [paired JIT checks](BranchLayout/Results/Shipping/Pairs.csv) and [layout sensitivity](BranchLayout/Results/LayoutSummary.csv).
+
 The [range dispatch study](RangeDispatch/README.md) tests 31 variants and their follow-ups against seven references. See the [independent releases](RangeDispatch/Results/Release/ProductionRank.csv), [five layouts](RangeDispatch/Results/Tail/Matched/AcrossLayouts.csv), [optimized JIT code](RangeDispatch/Results/Release/Shipping/Sizes.csv) and [Native AOT methods](RangeDispatch/Results/Release/Methods.csv).
 
 The [Native AOT layout study](Footprint/README.md) compares 28 candidates and five follow-ups against six references. See the [layout comparison](Footprint/Results/AcrossLayouts.csv), [shipping measurements](Footprint/Results/ProductionComparison.csv) and [method sizes](Footprint/Results/Methods.csv).

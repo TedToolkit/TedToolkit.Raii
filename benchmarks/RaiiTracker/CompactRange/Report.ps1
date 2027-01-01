@@ -77,6 +77,7 @@ foreach($stage in $Stages){
         $label=if($env:RAII_SPILL -eq '1'){'vsSplitLocalPct'}elseif($env:RAII_HOT -eq '1'){'vsM4Pct'}elseif($env:RAII_REUSE -eq '1'){'vsL2Pct'}elseif($registers){'vsG5Pct'}else{'vsC4Pct'}
         if($env:RAII_FOOTPRINT -eq '1'){$label='vsMix48Pct'}
         if($env:RAII_RANGE -eq '1'){$label='vsMix52Pct'}
+        if($env:RAII_BRANCH -eq '1'){$label='vsFuseTailInlinePct'}
         $rows|Select-Object mode,workload,metric,@{Name=$label;Expression={$_.vsBeforePct}}|Export-Csv "$dest/Checks.csv" -UseQuotes AsNeeded
     }
 }

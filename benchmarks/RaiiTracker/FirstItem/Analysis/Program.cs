@@ -3,6 +3,11 @@ using System.Text.RegularExpressions;
 CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
 var (root,stage,dest)=(args[0],args[1],args[2]);
 Directory.CreateDirectory(dest);
+if(stage=="Branch")
+{
+    BranchReport.Run(root,dest,args[3]);
+    return;
+}
 if(stage=="Dispatch")
 {
     DispatchReport.Run(root,dest,args[3]);

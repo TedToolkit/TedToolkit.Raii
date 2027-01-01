@@ -17,12 +17,20 @@ internal static partial class Program
             throw new Exception("Wrong runtime configuration");
         Console.WriteLine($"{Environment.Version} {gc} {mode}");
         var subjects = Calls.All.Where(s => args.Length == 4 || args[4].Split(',').Contains(s.Id)).ToArray();
+#if BRANCH_ROTATE
+        if (args.Length > 4)
+            subjects = args[4].Split(',').Select(id => subjects.Single(s => s.Id == id)).ToArray();
+#endif
         if (subjects.Length == 0) throw new ArgumentException("No subjects");
         foreach (var step in args[3].Split(','))
         {
             Console.WriteLine($"{DateTime.Now:HH:mm:ss} {step}");
             switch (step)
             {
+#if BRANCH_LAYOUT
+                case "pulse": Pulse(dir,subjects,12,false); break;
+                case "periods": Pulse(dir,subjects,24,true); break;
+#endif
 #if SPILL
                 case "sift": MeasureSpill(dir,subjects,8); break;
                 case "study": MeasureSpill(dir,subjects,16); break;

@@ -1,5 +1,7 @@
 # Sharing the registration fast path
 
+The [next study](../BranchLayout/README.md) freezes FuseTailInline as its parent and changes the inlining boundary for primary writes.
+
 [Production source](../../../src/TedToolkit.Raii/RaiiTracker.cs) · [Seven baselines](Results/Release/ProductionRank.csv) · [Per API](Results/Release/ProductionComparison.csv) · [Layouts](Results/Tail/Matched/Sensitivity.csv) · [Replay](Replay.ps1)
 
 ## Decision

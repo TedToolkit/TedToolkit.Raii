@@ -5,6 +5,8 @@ internal static class RecoveryChecks
 {
     internal static async Task Run()
     {
+        foreach (int n in new[] { 1, 4, 5, 32, 33, 64, 65, 1 })
+            await PrimaryAfterSkips(n);
         await GrowDuringScan();
         await Reenter(false);
         await Reenter(true);
@@ -27,6 +29,39 @@ internal static class RecoveryChecks
         using var bad = new Probe();
         await Retry(first, bad);
     }
+
+    private static async Task PrimaryAfterSkips(int count)
+    {
+        var skipped = NewGuard();
+        skipped.Dispose();
+        using var sibling = NewGuard();
+        var input = new IRaiiGuard[count + 4];
+        input[1] = skipped;
+        for (int i = 0; i < count; i++) input[i + 2] = NewGuard();
+        input[^1] = sibling;
+        await using (var other = new RaiiTracker(false))
+        {
+            await using (var owner = new RaiiTracker(false))
+            {
+                input[0] = owner;
+                int processed = -1;
+                try
+                {
+                    owner.TryTrackRange(input, out processed);
+                    throw new Exception("Missing invalid tail");
+                }
+                catch (ArgumentNullException ex) when (ex.ParamName == "guards" && processed == count + 2) { }
+                other.Track(sibling);
+            }
+            for (int i = 0; i < count; i++)
+                if (!input[i + 2].IsDisposed) throw new Exception("Lost a primary or overflow slot");
+            if (sibling.IsDisposed) throw new Exception("Overlapping owners shared a slot");
+        }
+        if (!sibling.IsDisposed) throw new Exception("Lost sibling registration");
+        GC.KeepAlive(input);
+    }
+
+    private static RaiiGuard NewGuard() => RaiiGuard.Defer(static () => { });
 
     private static async Task GrowDuringScan()
     {

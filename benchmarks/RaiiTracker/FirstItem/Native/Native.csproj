@@ -1,4 +1,20 @@
 <Project>
+  <PropertyGroup Condition="'$(RAII_TOUCH)'=='1'">
+    <StartupObject>FirstTouch</StartupObject>
+    <DefineConstants Condition="'$(RAII_OBSERVE_JIT)'=='1'">$(DefineConstants);OBSERVE_JIT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RAII_TOUCH)'=='1'">
+    <Compile Include="../../BranchLayout/FirstTouch.cs" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(RAII_BRANCH)'=='1'">
+    <DefineConstants>$(DefineConstants);BRANCH_LAYOUT</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RAII_ROTATE)'=='1' and '$(RAII_BRANCH)'=='1' and '$(RAII_FIRST_SINGLE)'==''">
+    <DefineConstants>$(DefineConstants);BRANCH_ROTATE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RAII_BRANCH)'=='1'">
+    <Compile Include="../../BranchLayout/Pulse.cs" />
+  </ItemGroup>
   <PropertyGroup Condition="'$(RAII_SPILL)'=='1'">
     <DefineConstants>$(DefineConstants);SPILL</DefineConstants>
   </PropertyGroup>

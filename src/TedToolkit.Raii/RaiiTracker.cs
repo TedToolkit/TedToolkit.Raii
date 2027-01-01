@@ -298,9 +298,14 @@ public sealed class RaiiTracker : AsyncRaiiGuard
         {
             _entries.AddOverflow(index - INITIAL_COMPACTION_THRESHOLD, guard);
         }
-        else
+        else if (RuntimeFeature.IsDynamicCodeSupported)
         {
             _entries.AddPrimary(index, guard, remaining);
+        }
+        else
+        {
+            // Native AOT funnels every primary miss through this one call site.
+            _entries.WritePrimary(index, guard, remaining);
         }
 
         return true;
@@ -588,6 +593,13 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         public void AddPrimary(int index, IRaiiGuard guard, int remaining)
+        {
+            // Keep the writer out of the JIT registration loops.
+            WritePrimary(index, guard, remaining);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void WritePrimary(int index, IRaiiGuard guard, int remaining)
         {
             if (index == 0 && _handles.Length == 0)
             {

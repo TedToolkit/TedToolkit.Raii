@@ -12,6 +12,48 @@ namespace TedToolkit.Raii.Tests.Recovery;
 public sealed class TrackerRecoveryTests
 {
     [Test]
+    [Arguments(1)]
+    [Arguments(4)]
+    [Arguments(31)]
+    [Arguments(32)]
+    [Arguments(33)]
+    [Arguments(65)]
+    public async Task First_Live_Registration_After_Skips_Is_Isolated_From_Another_Owner(int count)
+    {
+        var order = new List<int>();
+        var skipped = RaiiGuard.Defer(static () => { });
+        skipped.Dispose();
+        using var sibling = RaiiGuard.Defer(() => order.Add(-1));
+        var guards = Enumerable.Range(0, count)
+            .Select(i => RaiiGuard.Defer(i, index => order.Add(index))).ToArray();
+        await using (var other = new RaiiTracker(false))
+        {
+            await using (var owner = new RaiiTracker(false))
+            {
+                IRaiiGuard[] input = [owner, skipped, .. guards, null!, sibling,];
+                var processed = -1;
+                try
+                {
+                    owner.TryTrackRange(input, out processed);
+                    Assert.Fail("Expected a null guard to stop registration.");
+                }
+                catch (ArgumentNullException error) when (error.ParamName == "guards")
+                {
+                    await Assert.That(processed).IsEqualTo(count + 2);
+                }
+
+                other.Track(sibling);
+            }
+
+            await Assert.That(order.SequenceEqual(Enumerable.Range(0, count).Reverse())).IsTrue();
+            await Assert.That(sibling.IsDisposed).IsFalse();
+        }
+
+        await Assert.That(order[^1]).IsEqualTo(-1);
+        GC.KeepAlive(guards);
+    }
+
+    [Test]
     [Arguments(32, 0)]
     [Arguments(32, 31)]
     [Arguments(32, 32)]

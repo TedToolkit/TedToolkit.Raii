@@ -6,4 +6,5 @@
   <ItemGroup><Compile Include="../../Registers/Registers.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../../HotRange/Report.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../../RangeDispatch/DispatchReport.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../BranchLayout/Analysis.cs" /></ItemGroup>
 </Project>

@@ -16,7 +16,7 @@ internal static class HotReport
     static readonly bool Spill = Environment.GetEnvironmentVariable("RAII_SPILL")=="1";
     static readonly bool Footprint = Environment.GetEnvironmentVariable("RAII_FOOTPRINT")=="1";
     static readonly bool Dispatch = Environment.GetEnvironmentVariable("RAII_RANGE")=="1";
-    static string Name(string id) => id switch { "Before" => Dispatch ? "Mix52" : Footprint ? "Mix48" : Spill ? "SplitLocal" : "M4", "Legacy" => "Mix1", _ => id };
+    static string Name(string id) => id switch { "Before" => Environment.GetEnvironmentVariable("RAII_BRANCH")=="1" ? "FuseTailInline" : Dispatch ? "Mix52" : Footprint ? "Mix48" : Spill ? "SplitLocal" : "M4", "Legacy" => "Mix1", _ => id };
     static readonly string[] References = Footprint
         ? Environment.GetEnvironmentVariable("RAII_FOCUS")=="1" ? ["Before","SplitLocal"]
           : Dispatch ? ["Before","Mix48","SplitLocal","M4","L2","G5","Legacy"] : ["Before","SplitLocal","M4","L2","G5","Legacy"]
