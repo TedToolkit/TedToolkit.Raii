@@ -216,6 +216,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             var chunk = guards[..Math.Min(guards.Length, 32)];
             lock (_entries)
             {
+                var remaining = chunk.Length;
                 foreach (var guard in chunk)
                 {
                     ArgumentNullException.ThrowIfNull(guard, nameof(guards));
@@ -224,7 +225,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                         ThrowUnsupportedGuard(nameof(guards));
                     }
 
-                    if (!TryTrackLocked(guard))
+                    if (!TryTrackLocked(guard, remaining--))
                     {
                         return false;
                     }
@@ -329,7 +330,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                         skip = ReferenceEquals(guard, this) || guard.IsDisposed;
                     }
 
-                    if (!skip && !TryAppendLocked(guard))
+                    if (!skip && !TryAppendLocked(guard, chunk.Length - index + 1))
                     {
                         return false;
                     }
@@ -356,7 +357,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                 ThrowUnsupportedGuard(nameof(guards));
             }
 
-            if (!TryTrackLocked(current))
+            if (!TryTrackLocked(current, guards.Length - index + 1))
             {
                 return false;
             }
@@ -391,7 +392,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private bool TryTrackLocked(IRaiiGuard guard)
+    private bool TryTrackLocked(IRaiiGuard guard, int remaining = 1)
     {
         if (State != RaiiGuardState.Active)
         {
@@ -403,11 +404,11 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             return true;
         }
 
-        return TryAppendLocked(guard);
+        return TryAppendLocked(guard, remaining);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private bool TryAppendLocked(IRaiiGuard guard)
+    private bool TryAppendLocked(IRaiiGuard guard, int remaining)
     {
         // A negative count also takes the slow path after a reentrant getter.
         var index = Volatile.Read(ref _count);
@@ -423,7 +424,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 
         if (!_entries.TryReuse(index, guard))
         {
-            _entries.Add(index, guard);
+            _entries.Add(index, guard, remaining);
         }
 
         _count++;
@@ -530,7 +531,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public void Add(int index, IRaiiGuard guard)
+        public void Add(int index, IRaiiGuard guard, int remaining)
         {
             if (index >= PRIMARY_CAPACITY)
             {
@@ -550,7 +551,10 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 
             if (index == _handles.Length)
             {
-                Array.Resize(ref _handles, Math.Max(4, index * 2));
+                // Only the first live append on a cache miss uses the chunk length.
+                // A later getter can change any remaining input, so never inspect it here.
+                var capacity = index == 0 ? PrimarySize(remaining) : index * 2;
+                Array.Resize(ref _handles, capacity);
             }
 
 #if NET10_0_OR_GREATER
@@ -627,6 +631,35 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             return kept;
         }
 
+        private static int PrimarySize(int count)
+        {
+            return (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)Math.Max(4, count));
+        }
+
+        private bool TryTrimPrimary(int used)
+        {
+            // Compaction can leave a hole before a cached, still allocated slot.
+            var size = PrimarySize(used);
+            for (var i = size; i < _handles.Length; i++)
+            {
+                if (_handles[i].IsAllocated)
+                {
+                    return false;
+                }
+            }
+
+            try
+            {
+                Array.Resize(ref _handles, size);
+                return true;
+            }
+            catch (OutOfMemoryException)
+            {
+                // Caching is optional. Dispose will release the original array's handles.
+                return false;
+            }
+        }
+
         public void RecyclePrimary(int count)
         {
             // A continuation may finish on another thread. Never reach back into the originating thread.
@@ -637,6 +670,19 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 
             var handles = _handles;
             var used = Math.Min(count, handles.Length);
+
+            // Retain only the useful prefix of a speculative first allocation.
+            var half = handles.Length / 2;
+            if (handles.Length > 4 && used <= half && !handles[half].IsAllocated)
+            {
+                if (!TryTrimPrimary(used))
+                {
+                    return;
+                }
+
+                handles = _handles;
+            }
+
             for (var i = 0; i < used; i++)
             {
 #if NET10_0_OR_GREATER
@@ -737,12 +783,13 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             }
 
             // Overflow is never pooled and its allocated slots always form a dense prefix.
-            for (var i = 0; i < _overflow.Length && _overflow[i].IsAllocated; i++)
+            var overflow = _overflow;
+            for (var i = 0; i < overflow.Length && overflow[i].IsAllocated; i++)
             {
 #if NET10_0_OR_GREATER
-                _overflow[i].Dispose();
+                overflow[i].Dispose();
 #else
-                _overflow[i].Free();
+                overflow[i].Free();
 #endif
             }
 

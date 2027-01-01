@@ -5,10 +5,64 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Reflection;
+
 namespace TedToolkit.Raii.Tests.Recovery;
 
 public sealed class TrackerRecoveryTests
 {
+    [Test]
+    [Arguments(1, 4)]
+    [Arguments(4, 4)]
+    [Arguments(5, 8)]
+    [Arguments(9, 16)]
+    [Arguments(16, 16)]
+    [Arguments(17, 32)]
+    [Arguments(32, 32)]
+    public async Task Short_Batches_Do_Not_Park_Speculative_Capacity(int live, int limit)
+    {
+        // TLS must start empty. Keep registration, release and the observation on one thread.
+        var capacity = await Task.Factory.StartNew(async () =>
+        {
+            var tracker = new RaiiTracker(false);
+            var items = Enumerable.Range(0, 32).Select(_ => RaiiGuard.Defer(static () => { })).ToArray();
+            for (var i = live; i < items.Length; i++)
+            {
+                items[i].Dispose();
+            }
+
+            tracker.TrackRange(items);
+            await tracker.DisposeAsync();
+            var holder = typeof(RaiiTracker).GetNestedType("GuardEntries", BindingFlags.NonPublic)!;
+            var cache = holder.GetField("_cache", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null);
+            var slots = (Array)holder.GetField("_handles", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(cache)!;
+            return items.All(item => item.IsDisposed) ? slots.Length : int.MaxValue;
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default).Unwrap();
+        await Assert.That(capacity).IsEqualTo(limit);
+    }
+
+    [Test]
+    public async Task Interrupted_First_Batch_Can_Continue_Through_Overflow_And_Retry()
+    {
+        await using var owner = new RaiiTracker(false);
+        var order = new List<int>();
+        var items = Enumerable.Range(0, 4096).Select(i => RaiiGuard.Defer(i, order.Add)).ToArray();
+        using var failed = new Child<int>();
+        var prefix = items.Take(32).Cast<IRaiiGuard>().ToArray();
+        prefix[3] = null!;
+        await Assert.That(() => owner.TrackRange(prefix)).Throws<ArgumentNullException>();
+        owner.TrackRange(items.AsSpan(3).ToArray());
+        failed.Release = static () => throw new FormatException();
+        owner.Track(failed);
+        await Assert.That(async () => await owner.DisposeAsync()).Throws<FormatException>();
+        await Assert.That(order.SequenceEqual(Enumerable.Range(0, items.Length).Reverse())).IsTrue();
+        failed.Release = () => order.Add(-1);
+        await owner.DisposeAsync();
+        await Assert.That(order.Count).IsEqualTo(items.Length + 1);
+        await Assert.That(order[^1]).IsEqualTo(-1);
+        GC.KeepAlive(items);
+    }
+
     [Test]
     [Arguments(false, 0)]
     [Arguments(true, 0)]

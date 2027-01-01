@@ -2,6 +2,8 @@
 
 [Source](../../../src/TedToolkit.Raii/RaiiTracker.cs) · [Tests](../../../tests/TedToolkit.Raii.Tests/Recovery/TrackerRecoveryTests.cs) · [Offline report](Results/Report.html) · [Paired comparisons](Results/Direct.csv) · [Lifecycle](Results/Lifecycle.csv)
 
+This experiment uses the [frozen 3dcff69 tracker](../LifetimeCost/Native/Before.cs.txt) for Package. The [next study](../LifetimeCost/README.md) compares it with the current implementation.
+
 ## What changed
 
 A custom guard can reimplement `IRaiiGuard.IsDisposed`. Its getter can call back into the same tracker while the monitor is held. A monitor permits that call. The previous tracker could append to a completed cleanup or accept a guard after an asynchronous cleanup had captured its last index.

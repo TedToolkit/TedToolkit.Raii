@@ -10,7 +10,8 @@ function Write-Tracker([string]$id,[string]$source){
 Write-Tracker Duo (Get-Content "$PSScriptRoot/../../ReleaseCheck/Variants/Duo.cs.txt" -Raw)
 Write-Tracker Prior (Get-Content "$PSScriptRoot/PR21.cs.txt" -Raw)
 Write-Tracker Development (Get-Content "$PSScriptRoot/Development.cs.txt" -Raw)
-$package=(Get-Content "$PSScriptRoot/../../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw).ReplaceLineEndings("`n")
+# Freeze 3dcff69 so Cold and Shipping keep their original append signatures.
+$package=(Get-Content "$PSScriptRoot/../../LifetimeCost/Native/Before.cs.txt" -Raw).ReplaceLineEndings("`n")
 $lazy=(Get-Content "$PSScriptRoot/Lazy.cs.txt" -Raw).ReplaceLineEndings("`n")
 if ($env:RAII_RECOVERY_STUDY -eq 'Lazy') {
     $package=$lazy

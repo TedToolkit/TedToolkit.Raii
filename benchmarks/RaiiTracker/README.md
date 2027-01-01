@@ -1,6 +1,8 @@
 # RaiiTracker performance and lifetime checks
 
-The [current tracker comparison](Recovery/README.md) covers reentrant disposal, retries and weak handle reuse. See the [lifecycle results](Recovery/Results/LifecycleSummary.csv), [batch timings](Recovery/Results/Direct.csv) and [offline report](Recovery/Results/Report.html).
+The [current comparison](LifetimeCost/README.md) measures cold batches, single-item registration, disposal and sustained load through 16,384 guards. See the [paired BenchmarkDotNet results](LifetimeCost/Results/Bench/Paired.csv), [candidate matrix](LifetimeCost/Results/Screen/Summary.csv) and [breakdown by size](LifetimeCost/Results/Confirm/Sizes.csv).
+
+The [recovery study](Recovery/README.md) covers reentrant disposal, retries and weak handle reuse. See the [lifecycle results](Recovery/Results/LifecycleSummary.csv), [batch timings](Recovery/Results/Direct.csv) and [offline report](Recovery/Results/Report.html).
 
 The [previous batch implementation](TailCheck/README.md) shares weak handle reuse across JIT and Native AOT. See the [paired comparisons](TailCheck/Results/Direct.csv), [offline report](TailCheck/Results/Report.html) and [candidate screen](TailCost/README.md).
 
