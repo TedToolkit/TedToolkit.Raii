@@ -1,7 +1,8 @@
 #requires -Version 7.2
-param([string]$Results="$PSScriptRoot/Results",[int[]]$Pads=@(4,37),[string]$Stage='Confirm')
+param([string]$Results="$PSScriptRoot/Results",[int[]]$Pads=@(4,37),[string]$Stage='Confirm',
+    [string]$Reference='Mix48',[string]$Candidate='Mix52',[string]$PadRoot=$Results)
 $ErrorActionPreference='Stop'
-$dirs=@($Results)+@($Pads|ForEach-Object {"$Results/Pad$_"})
+$dirs=@($Results)+@($Pads|ForEach-Object {"$PadRoot/Pad$_"})
 $ids=@(Import-Csv "$($dirs[1])/${Stage}Rank.csv"|Select-Object -ExpandProperty id -Unique)
 function Get-GeometricDelta([double[]]$Pct){
     $sum=0.0
@@ -27,7 +28,7 @@ $records=foreach($dir in $dirs){
         }
         foreach($x in ($rows|Where-Object gc -eq $gc)){
             $id=$x.id
-            if($id -notin $ids -or $x.reference -notin 'SplitLocal','Mix48'){continue}
+            if($id -notin $ids -or $x.reference -notin 'SplitLocal',$Reference){continue}
             $metrics=foreach($shape in 'Sync','Async','Reverse','Random','Tail31'){
                 $a=$loop["$id/$($x.reference)/$shape"]
                 if($a.Count -ne 3){throw "$id $shape"}
@@ -59,7 +60,7 @@ $changes=foreach($dir in $dirs){
     $listing=Get-Content "$dir/Native.asm.txt"
     foreach($gc in 'server','workstation'){
         $loop=@{}
-        foreach($id in 'Mix48','Mix52'){
+        foreach($id in $Reference,$Candidate){
             $header=@($listing -like "; $gc $id RVA *")
             if($header.Count -ne 1){throw "Missing listing for $gc $id"}
             $start=[array]::IndexOf($listing,$header[0])+1
@@ -68,11 +69,11 @@ $changes=foreach($dir in $dirs){
             $loop[$id]=$listing[$start..($end-1)]
         }
         $rva=$header[0].Split(' ')[4]
-        foreach($i in 0..([Math]::Max($loop.Mix48.Count,$loop.Mix52.Count)-1)){
-            $before=$loop.Mix48[$i]
-            $after=$loop.Mix52[$i]
+        foreach($i in 0..([Math]::Max($loop[$Reference].Count,$loop[$Candidate].Count)-1)){
+            $before=$loop[$Reference][$i]
+            $after=$loop[$Candidate][$i]
             if($before -cne $after){
-                [pscustomobject]@{gc=$gc;mix52Rva=$rva;ordinal=$i+1;mix48=$before;mix52=$after}
+                [pscustomobject]@{gc=$gc;"$($Candidate.ToLowerInvariant())Rva"=$rva;ordinal=$i+1;($Reference.ToLowerInvariant())=$before;($Candidate.ToLowerInvariant())=$after}
             }
         }
     }

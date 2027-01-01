@@ -1,0 +1,7 @@
+gc,id,reference,plain,first,poly,other
+server,A2,Mix52,1.69,1.96,-1.48,0.26
+workstation,A2,Mix52,2.32,-1.74,-1.19,-0.86
+both,A2,Mix52,2.00,0.09,-1.33,-0.30
+server,A2,SplitLocal,3.11,-1.33,0.66,0.47
+workstation,A2,SplitLocal,-1.31,-2.75,-0.64,-0.35
+both,A2,SplitLocal,0.88,-2.04,0.01,0.06

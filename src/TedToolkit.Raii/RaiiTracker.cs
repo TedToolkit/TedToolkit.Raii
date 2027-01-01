@@ -268,34 +268,9 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                         skip = guard.IsDisposed;
                     }
 
-                    if (!skip)
+                    if (!skip && !TryAppendLocked(guard, chunk.Length, i))
                     {
-                        // Read once after the getter. A failed asynchronous release can
-                        // publish its retry count even while this monitor is held.
-                        var index = Volatile.Read(ref _count);
-
-                        // A reusable primary slot is always below the scan threshold.
-                        if (!_entries.ReuseAt(index, guard))
-                        {
-                            if ((uint)index >= (uint)_compactionThreshold)
-                            {
-                                if (!RangeScanAdd(index, guard, chunk.Length - i))
-                                {
-                                    return false;
-                                }
-                            }
-                            else if (index >= INITIAL_COMPACTION_THRESHOLD)
-                            {
-                                // No scan ran, so this index still belongs to the overflow array.
-                                _entries.AddOverflow(index - INITIAL_COMPACTION_THRESHOLD, guard);
-                            }
-                            else
-                            {
-                                _entries.AddPrimary(index, guard, chunk.Length - i);
-                            }
-                        }
-
-                        _count++;
+                        return false;
                     }
                 }
             }
@@ -307,17 +282,27 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private bool RangeScanAdd(int index, IRaiiGuard guard, int remaining)
+    private bool AppendMiss(int index, IRaiiGuard guard, int remaining)
     {
-        // Keep scanning out of the Native AOT loop. Only a successful scan permits
-        // a fresh count read. The scan covers the entire primary array, so the next
-        // slot after the compacted prefix is free even after nested registration.
-        if (index < 0 || !CompactLocked())
+        if ((uint)index >= (uint)_compactionThreshold)
         {
-            return false;
+            if (index < 0 || !CompactLocked())
+            {
+                return false;
+            }
+
+            index = _count;
         }
 
-        _entries.Add(_count, guard, remaining);
+        if (index >= INITIAL_COMPACTION_THRESHOLD)
+        {
+            _entries.AddOverflow(index - INITIAL_COMPACTION_THRESHOLD, guard);
+        }
+        else
+        {
+            _entries.AddPrimary(index, guard, remaining);
+        }
+
         return true;
     }
 
@@ -491,22 +476,21 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private bool TryAppendLocked(IRaiiGuard guard, int length, int position)
     {
-        // A negative count also takes the slow path after a reentrant getter.
+        // Snapshot after the getter. A failed asynchronous release can publish a
+        // retry count outside the monitor. Only a successful scan can reload it.
         var index = Volatile.Read(ref _count);
-        if ((uint)index >= (uint)_compactionThreshold)
+        if (!_entries.ReuseAt(index, guard))
         {
-            if (index < 0 || !CompactLocked())
+            // Primary slots are below every scan threshold. Bypass the extra
+            // call on cold JIT registrations and keep the AOT loop compact.
+            if (RuntimeFeature.IsDynamicCodeSupported && (uint)index < INITIAL_COMPACTION_THRESHOLD)
+            {
+                _entries.AddPrimary(index, guard, length - position);
+            }
+            else if (!AppendMiss(index, guard, length - position))
             {
                 return false;
             }
-
-            index = _count;
-        }
-
-        if (!_entries.TryReuse(index, guard))
-        {
-            // Reuse the loop bounds so a cache hit needs no separate countdown.
-            _entries.Add(index, guard, length - position);
         }
 
         _count++;
@@ -602,59 +586,14 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             ReleaseHandles();
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryReuse(int index, IRaiiGuard guard)
-        {
-            var handles = _handles;
-            if ((uint)index >= (uint)handles.Length || !handles[index].IsAllocated)
-            {
-                return false;
-            }
-
-#if NET10_0_OR_GREATER
-            handles[index].SetTarget(guard);
-#else
-            handles[index].Target = guard;
-#endif
-
-            return true;
-        }
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        public void Add(int index, IRaiiGuard guard, int remaining)
-        {
-            if (index >= PRIMARY_CAPACITY)
-            {
-                AddOverflow(index - PRIMARY_CAPACITY, guard);
-                return;
-            }
-
-            // Inline the write into this JIT miss path. Native AOT shares the
-            // out-of-line primary writer with the direct range entry.
-            if (RuntimeFeature.IsDynamicCodeSupported)
-            {
-                WritePrimary(index, guard, remaining);
-            }
-            else
-            {
-                AddPrimary(index, guard, remaining);
-            }
-        }
-
         [MethodImpl(MethodImplOptions.NoInlining)]
         public void AddPrimary(int index, IRaiiGuard guard, int remaining)
-        {
-            WritePrimary(index, guard, remaining);
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void WritePrimary(int index, IRaiiGuard guard, int remaining)
         {
             if (index == 0 && _handles.Length == 0)
             {
                 _cache ??= new();
                 (_handles, _cache._handles) = (_cache._handles, _handles);
-                if (TryReuse(index, guard))
+                if (ReuseAt(index, guard))
                 {
                     return;
                 }
@@ -696,7 +635,14 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             handle.SetTarget(guard);
             return true;
 #else
-            return TryReuse(index, guard);
+            var handles = _handles;
+            if ((uint)index >= (uint)handles.Length || !handles[index].IsAllocated)
+            {
+                return false;
+            }
+
+            handles[index].Target = guard;
+            return true;
 #endif
         }
 
@@ -891,6 +837,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             GC.SuppressFinalize(this);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void AddOverflow(int index, IRaiiGuard guard)
         {
             if (index == _overflow.Length)

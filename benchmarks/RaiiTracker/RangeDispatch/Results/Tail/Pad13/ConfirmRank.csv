@@ -1,0 +1,7 @@
+gc,id,reference,plain,first,poly,other,spill,scan,size,four,score
+server,FuseTailInline,Mix52,0.68,3.31,0.51,2.50,-1.66,19.28,13.44,5.06,3.81
+workstation,FuseTailInline,Mix52,1.42,3.76,-1.54,-1.10,-0.89,4.20,-0.06,5.41,1.68
+both,FuseTailInline,Mix52,1.05,3.53,-0.52,0.68,-1.28,11.49,6.48,5.23,2.74
+server,FuseTailInline,SplitLocal,-1.23,2.96,0.98,-7.75,-3.62,11.92,0.91,-5.51,-0.92
+workstation,FuseTailInline,SplitLocal,0.67,2.72,-4.01,-0.14,-4.32,4.03,-0.10,-1.75,-1.58
+both,FuseTailInline,SplitLocal,-0.28,2.84,-1.54,-4.02,-3.97,7.90,0.40,-3.65,-1.25

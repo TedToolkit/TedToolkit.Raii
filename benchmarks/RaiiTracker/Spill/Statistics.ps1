@@ -23,7 +23,7 @@ foreach($row in Import-Csv "$Results/ProductionCells.csv"){
     if($row.test -eq 'size' -and $row.input -notin 33,129,4096){continue}
     $groups[(Get-GroupName $row)]+= @($cell)
 }
-$blocks=if($env:RAII_FOOTPRINT -eq '1'){14}else{12}
+$blocks=if($env:RAII_RANGE -eq '1'){16}elseif($env:RAII_FOOTPRINT -eq '1'){14}else{12}
 if($times.Count -ne 2*$blocks*$blocks*80 -or $groups.Count -ne 16){throw 'Incomplete production matrix'}
 $blockRows=foreach($gc in 'server','workstation'){
     foreach($i in 0..($blocks-1)){
@@ -54,7 +54,7 @@ $summary=foreach($g in (Import-Csv "$Results/Blocks.csv"|Group-Object gc,test)){
     $values=@((Get-MedianValue $ratios)-1; $ratios[2]-1; $ratios[-3]-1; Get-MedianValue $aa; Get-MedianValue $bb)
     "$($v[0].gc),$($v[0].test),$wins,$(($values|ForEach-Object {[Math]::Round(100*$_,2)}) -join ',')"
 }
-$upper=if($blocks -eq 14){'twelfthPct'}else{'tenthPct'}
+$upper=switch($blocks){16{'fourteenthPct'} 14{'twelfthPct'} 12{'tenthPct'}}
 @("gc,test,wins,pairedPct,thirdPct,$upper,medianAbsoluteAaPct,medianAbsoluteBbPct")+$summary|Set-Content "$Results/Spread.csv"
 $overlap=foreach($g in (Import-Csv "$Results/ProductionTeam.csv"|Where-Object group -eq four|Group-Object gc,{$_.id -replace '^Copy_',''},shape)){
     $rows=$g.Group

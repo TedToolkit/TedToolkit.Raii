@@ -2,7 +2,9 @@ param([Parameter(Mandatory)][string]$Root,[Parameter(Mandatory)][string]$Winner,
     [string]$Results="$PSScriptRoot/Results")
 $ErrorActionPreference='Stop'
 $rows=foreach($gc in 'server','workstation'){
-    foreach($id in 'Before','SplitLocal','M4','G5','Legacy','L2',$Winner,'Package'){
+    $ids=@('Before','SplitLocal','M4','G5','Legacy','L2',$Winner,'Package')
+    if($env:RAII_RANGE -eq '1'){$ids+='Mix48'}
+    foreach($id in $ids){
         $file="$id/net11.0/$gc/native/tracker.txt"
         $original=Get-Content "$Root/single/$file"
         if(Compare-Object $original (Get-Content "$Root/single/Copy_$file")){throw "Replica $file"}

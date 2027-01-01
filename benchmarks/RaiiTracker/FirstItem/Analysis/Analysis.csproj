@@ -5,4 +5,5 @@
   <ItemGroup><Compile Include="../../CompactRange/Compare.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../../Registers/Registers.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../../HotRange/Report.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../RangeDispatch/DispatchReport.cs" /></ItemGroup>
 </Project>

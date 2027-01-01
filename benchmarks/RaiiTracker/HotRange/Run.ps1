@@ -1,6 +1,7 @@
 #requires -Version 7.2
 param([Parameter(Mandatory)][string]$Root,[Parameter(Mandatory)][string]$Stage,
-    [string[]]$Candidates,[int]$Trials=2,[long]$Affinity=0xAA1055,[long]$ThreadMask=0x10)
+    [string[]]$Candidates,[int]$Trials=2,[long]$Affinity=0xAA1055,[long]$ThreadMask=0x10,
+    [switch]$AwaitPublication)
 $ErrorActionPreference='Stop'
 if(!($Affinity -band $ThreadMask) -or ($ThreadMask -band ($ThreadMask-1))){throw 'Choose one timing processor'}
 $rootPath=(Resolve-Path $Root).Path
@@ -9,6 +10,10 @@ $ids=if($spill){@('Before','M4','L2','G5','Legacy')+$Candidates}else{@('Before',
 if($env:RAII_FOOTPRINT -eq '1'){
     $ids=if($env:RAII_FOCUS -eq '1'){@('Before','SplitLocal')+$Candidates}else{@('Before','SplitLocal','M4','L2','G5','Legacy')+$Candidates}
 }
+if($env:RAII_RANGE -eq '1' -and $env:RAII_FOCUS -ne '1'){
+    $ids=@('Before','Mix48','SplitLocal','M4','L2','G5','Legacy')+$Candidates
+}
+if($Stage -eq 'Stress'){$ids=@('Before','Package')}
 $ids+=@($ids|ForEach-Object {"Copy_$_"})
 # Use a constant length for all process paths. Rotate copies halfway round the order.
 $out=(New-Item -ItemType Directory "$rootPath/$Stage").FullName
@@ -24,6 +29,7 @@ if($spill){
         Confirm {'memory,matched,study'}
         Direct {'memory,matched'}
         Production {'memory,matched,ship,lanes'}
+        Stress {'stress'}
         default {throw "Unsupported spill stage $Stage"}
     }
 }
@@ -43,6 +49,13 @@ try{
             if(($i+$j)%2){[array]::Reverse($collectors)}
             foreach($gc in $collectors){
                 $pub="$rootPath/single/$id/net11.0/$gc/native"
+                if($AwaitPublication -and $Stage -eq 'Screen'){
+                    $deadline=[DateTime]::UtcNow.AddMinutes(8)
+                    while(!(Test-Path "$pub/verified.txt")){
+                        if([DateTime]::UtcNow -ge $deadline){throw "Missing publication $pub"}
+                        Start-Sleep -Milliseconds 500
+                    }
+                }
                 if((Get-Content "$pub/verified.txt") -ne "$id-$gc"){throw $pub}
                 $path=(New-Item -ItemType Directory ("$out/{0:D3}/$gc/{1:D2}" -f $i,$j)).FullName
                 $exe="$path/Native.exe"

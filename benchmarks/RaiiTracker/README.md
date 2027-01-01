@@ -1,5 +1,7 @@
 # RaiiTracker performance and lifetime checks
 
+The [range dispatch study](RangeDispatch/README.md) tests 31 variants and their follow-ups against seven references. See the [independent releases](RangeDispatch/Results/Release/ProductionRank.csv), [five layouts](RangeDispatch/Results/Tail/Matched/AcrossLayouts.csv), [optimized JIT code](RangeDispatch/Results/Release/Shipping/Sizes.csv) and [Native AOT methods](RangeDispatch/Results/Release/Methods.csv).
+
 The [Native AOT layout study](Footprint/README.md) compares 28 candidates and five follow-ups against six references. See the [layout comparison](Footprint/Results/AcrossLayouts.csv), [shipping measurements](Footprint/Results/ProductionComparison.csv) and [method sizes](Footprint/Results/Methods.csv).
 
 The [overflow and compaction study](Spill/README.md) compares 27 candidates against five baselines. See the [independent production runs](Spill/Results/Shipping/ProductionComparison.csv), [writer order control](Spill/Results/Shipping/WriterOrder.csv) and [shared and private tracker latency](Spill/Results/Shipping/Lanes.csv).

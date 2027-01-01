@@ -3,6 +3,11 @@ using System.Text.RegularExpressions;
 CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
 var (root,stage,dest)=(args[0],args[1],args[2]);
 Directory.CreateDirectory(dest);
+if(stage=="Dispatch")
+{
+    DispatchReport.Run(root,dest,args[3]);
+    return;
+}
 if(stage=="HotRange")
 {
     HotReport.Run(root,args[3],dest,args.Length>4?args[4]:"");
@@ -29,6 +34,7 @@ if(stage=="Trace")
 {
     int count=Environment.GetEnvironmentVariable("RAII_SPILL")=="1"?6:Environment.GetEnvironmentVariable("RAII_HOT")=="1"?5:Environment.GetEnvironmentVariable("RAII_REUSE")=="1"?30:Environment.GetEnvironmentVariable("RAII_REGISTERS")=="1"?34:33;
     if(Environment.GetEnvironmentVariable("RAII_FOOTPRINT")=="1")count=7;
+    if(Environment.GetEnvironmentVariable("RAII_RANGE")=="1")count=8;
     Code.Report(root,modes,Csv,count,500,1600,16);
     return;
 }

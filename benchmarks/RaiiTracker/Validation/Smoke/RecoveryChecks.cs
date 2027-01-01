@@ -16,7 +16,11 @@ internal static class RecoveryChecks
             await Mixed(n);
         foreach (int threshold in new[] { 64, 128 })
         foreach (int kept in new[] { 0, 1, 31, 32, 33, 36, 37, 64, 65, 128 })
-            if (kept <= threshold) await Refill(threshold, kept);
+            if (kept <= threshold)
+            {
+                await Refill(threshold, kept);
+                await Refill(threshold, kept, scalarFirst: true);
+            }
         foreach (var n in new[] { 0, 1, 2, 15, 31, 32, 33, 63 })
             await DeferredPrefix(n);
         using var first = new Probe();
@@ -64,7 +68,7 @@ internal static class RecoveryChecks
         GC.KeepAlive(items);
     }
 
-    private static async Task Refill(int threshold, int kept)
+    private static async Task Refill(int threshold, int kept, bool scalarFirst = false)
     {
         int next = threshold + 65;
         var items = new IRaiiGuard[next];
@@ -78,7 +82,10 @@ internal static class RecoveryChecks
         {
             owner.TrackRange(items.AsSpan(0, threshold));
             for (int i = 0; i < threshold - kept; i++) ((RaiiGuard)items[i]).Dispose();
-            if (!owner.TryTrackRange(items.AsSpan(threshold), out int count) || count != 65)
+            if (scalarFirst && !owner.TryTrack((RaiiGuard)items[threshold]))
+                throw new Exception("Rejected scalar append during compaction");
+            int start = threshold + (scalarFirst ? 1 : 0);
+            if (!owner.TryTrackRange(items.AsSpan(start), out int count) || count != items.Length - start)
                 throw new Exception("Wrong progress after refilling primary slots");
         }
         if (next != threshold - kept) throw new Exception("Lost a live handle");

@@ -1,4 +1,4 @@
-# Identical OptimizedRange source. This is a control for tiering and placement.
+# Earlier screens use identical OptimizedRange source. RangeDispatch varies it too.
 param([Parameter(Mandatory)][string]$Root,[string]$Results="$PSScriptRoot/Results",[long]$Affinity=0x154500)
 $ErrorActionPreference='Stop'
 $first="$PSScriptRoot/../FirstItem"
@@ -20,6 +20,9 @@ try{
         $steps='check,hot,sift'
         if($env:RAII_FOOTPRINT -eq '1'){
             $ids=@('Before','SplitLocal','M4','L2','G5','Legacy','Package')+@(& "$PSScriptRoot/../Footprint/Policies.ps1")
+            if($env:RAII_RANGE -eq '1'){
+                $ids=@('Before','Mix48','SplitLocal','M4','L2','G5','Legacy','Package')+@(& "$PSScriptRoot/../RangeDispatch/Policies.ps1")
+            }
         }
     }
     $env:DOTNET_TieredCompilation='1'

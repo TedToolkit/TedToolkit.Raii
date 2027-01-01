@@ -1,0 +1,3 @@
+id,reference,bytes,serverPlain,bestPlain,worstPlain,workstationPlain,first,poly,spill,scan,four,score
+FuseTailInline,Mix52,4304,0.141,-5.35,3.71,1.548,3.5,-0.273,0.987,1.734,0.492,1.217
+FuseTailInline,SplitLocal,4304,0.164,-1.41,2.67,-0.235,2.858,1.283,-4.678,-8.065,-6.128,-3.07

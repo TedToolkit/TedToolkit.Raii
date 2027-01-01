@@ -12,6 +12,39 @@ namespace TedToolkit.Raii.Tests.Recovery;
 public sealed class TrackerRecoveryTests
 {
     [Test]
+    [Arguments(32, 0)]
+    [Arguments(32, 31)]
+    [Arguments(32, 32)]
+    [Arguments(64, 31)]
+    [Arguments(64, 32)]
+    [Arguments(64, 33)]
+    [Arguments(64, 64)]
+    public async Task Scalar_Scan_Then_Range_Uses_The_New_Tail(int threshold, int survivors)
+    {
+        var order = new List<int>();
+        var guards = Enumerable.Range(0, threshold + 34)
+            .Select(i => RaiiGuard.Defer(i, index => order.Add(index))).ToArray();
+        await using (var tracker = new RaiiTracker(false))
+        {
+            tracker.TrackRange(new ReadOnlySpan<IRaiiGuard>(guards, 0, threshold));
+            for (var i = 0; i < threshold - survivors; i++)
+            {
+                guards[i].Dispose();
+            }
+
+            order.Clear();
+            var added = tracker.TryTrack(guards[threshold]);
+            var accepted = tracker.TryTrackRange(new ReadOnlySpan<IRaiiGuard>(guards, threshold + 1, 32), out var processed);
+            tracker.Track(guards[^1]);
+            await Assert.That((added, accepted, processed)).IsEqualTo((true, true, 32));
+        }
+
+        var expected = Enumerable.Range(threshold - survivors, survivors + 34).Reverse();
+        await Assert.That(order.SequenceEqual(expected)).IsTrue();
+        GC.KeepAlive(guards);
+    }
+
+    [Test]
     [Arguments(0)]
     [Arguments(32)]
     [Arguments(48)]

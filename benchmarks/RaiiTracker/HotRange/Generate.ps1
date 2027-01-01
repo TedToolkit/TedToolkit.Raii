@@ -7,6 +7,9 @@ $m4=(Swap $l2 $loop ($frozen+$lf+$lf)).Replace('const int PRIMARY_CAPACITY = 32;
 $spill=$env:RAII_SPILL -eq '1'
 $foot=$env:RAII_FOOTPRINT -eq '1'
 $study="$PSScriptRoot/../Footprint"
+$dispatch=$env:RAII_RANGE -eq '1'
+$rangeLab="$PSScriptRoot/../RangeDispatch"
+$mix52=(Get-Content "$rangeLab/Mix52.cs.txt" -Raw).ReplaceLineEndings("$lf")
 $mix48=(Get-Content "$study/Mix48.cs.txt" -Raw).ReplaceLineEndings("$lf")
 $range=Segment $m4 '    private bool GenericRange(' '    [MethodImpl(MethodImplOptions.NoInlining)]'
 $split=Swap $m4 $range ((Get-Content "$PSScriptRoot/../Spill/SplitLocal.cs.txt" -Raw).TrimEnd()+$lf+$lf)
@@ -14,8 +17,11 @@ $clear='        public void Clear(int index)'
 $split=Swap $split $clear ((Get-Content "$PSScriptRoot/../Spill/ReuseAt.cs.txt" -Raw).TrimEnd()+$lf+$lf+$clear)
 # Keep the duplicate control in screening and the dedicated A/A run reproducible.
 $production=if($spill -and !$env:RAII_FIRST_SCREEN -and !$env:RAII_SPILL_AA){
-    if($foot){(Get-Content "$PSScriptRoot/../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw).ReplaceLineEndings("$lf")}else{$mix48}
-}elseif($foot){$mix48}else{$split}
+    if($dispatch){(Get-Content "$PSScriptRoot/../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw).ReplaceLineEndings("$lf")}elseif($foot){$mix52}else{$mix48}
+}elseif($dispatch){$mix52}elseif($foot){$mix48}else{$split}
+if($dispatch -and $env:RAII_TRIAL -eq '1' -and !$env:RAII_FIRST_SCREEN -and !$env:RAII_SPILL_AA){
+    $production=& "$rangeLab/Variant.ps1" FuseCold
+}
 # Replay Mix52 before the JIT cold-registration follow-up.
 if($foot -and $env:RAII_SPLIT_CALL -eq '1' -and !$env:RAII_FIRST_SCREEN -and !$env:RAII_SPILL_AA){
     $writer=Segment $production '            // Inline the write into this JIT miss path.' '            if (index == 0 && _handles.Length == 0)'
@@ -41,13 +47,17 @@ if($spill){
     Copy-Item "$PSScriptRoot/../Spill/Measure.cs.txt" "$dir/Spill.g.cs"
     if($foot){
         $ids+='SplitLocal'
-        if($env:RAII_FIRST_SCREEN){$ids+=@(& "$study/Policies.ps1")}
+        if($dispatch){
+            $ids+='Mix48'
+            if($env:RAII_FIRST_SCREEN){$ids+=@(& "$rangeLab/Policies.ps1")}
+        }elseif($env:RAII_FIRST_SCREEN){$ids+=@(& "$study/Policies.ps1")}
         if($env:RAII_PAD){& "$study/Layout.ps1" $dir ([int]$env:RAII_PAD)}
     }elseif($env:RAII_FIRST_SCREEN){$ids+=@(& "$PSScriptRoot/../Spill/Policies.ps1")}
 }elseif($env:RAII_FIRST_SCREEN){$ids+=@(& "$PSScriptRoot/Policies.ps1")+@('Slice','LocalHead','LocalSlice')}
 function Get-HotTracker([string]$key){
     switch($key -replace '^Copy_',''){
-        Before {if($foot){return $mix48};if($spill){return $split};return $m4}
+        Before {if($dispatch){return $mix52};if($foot){return $mix48};if($spill){return $split};return $m4}
+        {$_ -eq 'Mix48' -and $dispatch} {return $mix48}
         SplitLocal {return $split}
         M4 {return $m4}
         L2 {return $l2}
@@ -67,12 +77,16 @@ function Get-HotTracker([string]$key){
             if($key -eq 'Race'){
                 $range=Segment $body '    private bool GenericRange(' '    [MethodImpl(MethodImplOptions.NoInlining)]'
                 $test='if ((uint)index >= (uint)_compactionThreshold)'
+                if($dispatch -and !$range.Contains($test)){
+                    $range=Segment $body '    private bool AppendMiss(' '    private bool OptimizedRange('
+                }
                 $body=Swap $body $range (Swap $range $test ("_afterMiss?.Invoke();"+$lf+'                            '+$test))
             }
             $probe=(Get-Content "$PSScriptRoot/../SlotReuse/$key.cs.txt" -Raw).Replace('EXPECT_OVERWRITE','false')
             return Swap $body '    private bool GenericRange(' ($probe+$lf+'    private bool GenericRange(')
         }
         default {
+            if($dispatch){return & "$rangeLab/Variant.ps1" ($key -replace '^Copy_','')}
             if($foot){return & "$study/Variant.ps1" ($key -replace '^Copy_','')}
             if($spill){return & "$PSScriptRoot/../Spill/Variant.ps1" ($key -replace '^Copy_','')}
             return & "$PSScriptRoot/Variant.ps1" ($key -replace '^Copy_','')
@@ -80,6 +94,11 @@ function Get-HotTracker([string]$key){
     }
 }
 Copy-Item "$PSScriptRoot/Matched.cs.txt" "$dir/Matched.g.cs"
+if($dispatch -and $env:RAII_DUEL -eq '1'){
+    $source=Get-Content "$dir/Matched.g.cs" -Raw
+    $rotate=Get-Content "$rangeLab/Rotate.cs.txt" -Raw
+    (Swap $source 'static void Hot(' ($rotate+$lf+'    static void HotOnce('))|Set-Content "$dir/Matched.g.cs"
+}
 if($env:RAII_FIRST_SINGLE){
     $ids=@('Package')
     Write-Body Package (Get-HotTracker $env:RAII_FIRST_SINGLE)

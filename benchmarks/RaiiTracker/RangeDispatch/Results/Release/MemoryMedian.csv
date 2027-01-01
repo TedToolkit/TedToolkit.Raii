@@ -1,0 +1,13 @@
+mode,id,owner,heap,workingSet,privateBytes
+server-native,Before,72,69176,48041984,48496640
+server-native,Package,72,69176,48087040,48664576
+server-off,Before,72,271784,67887104,54419456
+server-off,Package,72,271792,68628480,54816768
+server-on,Before,72,276000,74039296,60350464
+server-on,Package,72,276000,74510336,60555264
+workstation-native,Before,72,69024,30449664,23498752
+workstation-native,Package,72,69032,30388224,23416832
+workstation-off,Before,72,271544,50380800,28672000
+workstation-off,Package,72,271544,50257920,28569600
+workstation-on,Before,72,275752,54542336,32485376
+workstation-on,Package,72,275760,54435840,32419840

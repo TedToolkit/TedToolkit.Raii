@@ -2,6 +2,7 @@ param([string]$Root,[string]$Final,[string]$Results="$PSScriptRoot/Results")
 $ErrorActionPreference='Stop'
 $foot=$env:RAII_FOOTPRINT -eq '1'
 $refs=if($foot){'Before','SplitLocal','M4','L2','G5','Legacy'}else{'Before','M4','L2','G5','Legacy'}
+if($env:RAII_RANGE -eq '1'){$refs+='Mix48'}
 $policies=1+$refs.Count
 $blocks=2*$policies
 & "$PSScriptRoot/../Registers/Evidence.ps1" $Final -Results $Results

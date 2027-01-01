@@ -2,6 +2,8 @@
 
 [Implementation](../../../src/TedToolkit.Raii/RaiiTracker.cs) · [Final comparisons](Results/ProductionComparison.csv) · [Three layouts](Results/AcrossLayouts.csv) · [Method sizes](Results/Methods.csv) · [Replay](#verification-and-reproduction)
 
+The [next study](../RangeDispatch/README.md) freezes this version as Mix52 and measures the current implementation against it.
+
 ## Decision
 
 Ship **Mix52 (A2 + B3) with the [JIT cold-path adjustment](#shipping-jit-adjustment)**. If a Native AOT range misses primary reuse, its threshold check still runs before any write. A negative count stops registration. When the index is already known to be in the primary array, call AddPrimary directly. Keep the direct overflow write. Move growth back into AddOverflow. After compaction use the general writer because the surviving prefix may end in either array. JIT keeps its existing profiled registration and scan loops.
