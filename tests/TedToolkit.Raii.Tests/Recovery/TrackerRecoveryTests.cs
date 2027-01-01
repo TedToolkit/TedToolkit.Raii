@@ -12,6 +12,41 @@ namespace TedToolkit.Raii.Tests.Recovery;
 public sealed class TrackerRecoveryTests
 {
     [Test]
+    [Arguments(32)]
+    [Arguments(64)]
+    public async Task Scan_Retains_A_Pending_Defer_For_Retry_After_Failure(int threshold)
+    {
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var attempts = 0;
+        var pending = AsyncRaiiGuard.Defer(() => ++attempts == 1 ? new ValueTask(gate.Task) : default);
+        using var filler = RaiiGuard.Defer(static () => { });
+        await using (var owner = new RaiiTracker(false))
+        {
+            var items = new IRaiiGuard[threshold];
+            Array.Fill<IRaiiGuard>(items, filler);
+            items[^1] = pending;
+            owner.TrackRange(items);
+
+            var exit = pending.DisposeAsync().AsTask();
+            try
+            {
+                // Force the scan while the last primary or overflow slot is still disposing.
+                owner.Track(filler);
+            }
+            finally
+            {
+                gate.SetException(new FormatException());
+            }
+
+            await Assert.That(async () => await exit).Throws<FormatException>();
+            await Assert.That(pending.IsDisposed).IsFalse();
+        }
+
+        await Assert.That(attempts).IsEqualTo(2);
+        await Assert.That(pending.IsDisposed).IsTrue();
+    }
+
+    [Test]
     [Arguments(32, 0)]
     [Arguments(128, 30)]
     [Arguments(128, 31)]

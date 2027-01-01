@@ -117,6 +117,10 @@ For existing groups, `TrackRange(syncGuard, asyncGuard)` registers synchronous a
 
 `TryTrackRange(guards, out var processedCount)` returns false when the tracker stops accepting guards. The processed prefix includes self and already disposed elements. An empty range succeeds, even after disposal. Null elements and objects outside the two guard hierarchies throw when encountered. The accepted prefix survives exceptions. Other threads can register between chunks. Keep inputs stable while registering and retain strong references through cleanup. Creating multiple guards as arguments evaluates them all before registration starts.
 
+`TrackRange` and `TryTrackRange` hold the lock for up to 32 inputs at a time. Pass the whole batch in one call. The tracker checks for reusable slots before growing beyond its primary array. A pending asynchronous cleanup can still fail, so the scan retains its weak registration until cleanup succeeds or the guard is collected.
+
+The JIT path remembers up to two validated, non-collectible types within a chunk. Native AOT checks each element directly. Both paths read each guard's current disposal state and honor custom implementations of `IRaiiGuard.IsDisposed`.
+
 ### Register a batch and verify cleanup order
 
 The same public methods work with JIT and Native AOT. In C# 13 or later you can pass individual guards directly. This example records `2,1` when the tracker leaves the inner scope. Both guards stay strongly referenced by their outer `using` declarations. Their later disposal is idempotent.

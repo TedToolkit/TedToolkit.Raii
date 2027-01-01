@@ -17,9 +17,18 @@ namespace TedToolkit.Raii;
 /// Composable asynchronous RAII tracker that keeps weak references to tracked <see cref="RaiiGuard"/> and
 /// <see cref="AsyncRaiiGuard"/> instances and disposes any surviving active guards in LIFO order upon disposal.
 /// </summary>
+/// <remarks>
+/// Keep a strong reference to each guard until cleanup completes. A registration does not extend
+/// the guard's lifetime. If cleanup fails, calling <see cref="AsyncRaiiGuard.DisposeAsync"/> again
+/// retries the surviving guards that failed, in reverse registration order.
+/// </remarks>
 public sealed class RaiiTracker : AsyncRaiiGuard
 {
-    private const int INITIAL_COMPACTION_THRESHOLD = 32;
+    /// <summary>
+    /// Bounds each registration chunk and its initial reservation. The first scan runs
+    /// at this boundary so dead or disposed guards can make room before overflow.
+    /// </summary>
+    private const int PRIMARY_CAPACITY = 32;
 
     /// <summary>
     /// Stable lock and handle owner. Only its primary array can be returned to the cache.
@@ -28,7 +37,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 
     private int _count;
 
-    private int _compactionThreshold = INITIAL_COMPACTION_THRESHOLD;
+    private int _compactionThreshold = PRIMARY_CAPACITY;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RaiiTracker"/> class with finalizer fallback enabled.
@@ -105,7 +114,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             // child can suspend cleanup, including during a compaction scan.
             count = _count;
             _count = -1;
-            _compactionThreshold = INITIAL_COMPACTION_THRESHOLD;
+            _compactionThreshold = PRIMARY_CAPACITY;
         }
 
         if (count == 0)
@@ -181,6 +190,11 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     /// for deterministic cleanup. An empty range does nothing. Earlier registrations survive
     /// any error, and concurrent writers can interleave between chunks.
     /// </summary>
+    /// <remarks>
+    /// Pass guards directly or supply an existing array or span. Each lock covers up to 32 inputs.
+    /// Self references and guards already reporting disposal are skipped. Keep the input stable
+    /// for the duration of the call.
+    /// </remarks>
     /// <param name="guards">Instances of <see cref="RaiiGuard"/> or <see cref="AsyncRaiiGuard"/>.</param>
     /// <exception cref="ArgumentNullException">An element is null.</exception>
     /// <exception cref="ArgumentException">An element is not a supported guard.</exception>
@@ -195,6 +209,10 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     /// Processes guards in order until this tracker stops accepting registrations. An empty range
     /// succeeds. Earlier registrations survive any error. Concurrent writers may interleave.
     /// </summary>
+    /// <remarks>
+    /// The processed prefix counts inputs, including skipped entries. A rejected element is excluded.
+    /// Invalid elements still throw when reached. Keep the input stable for the duration of the call.
+    /// </remarks>
     /// <param name="guards">Instances of <see cref="RaiiGuard"/> or <see cref="AsyncRaiiGuard"/>.</param>
     /// <param name="processedCount">Length of the accepted prefix, including self and already disposed guards.</param>
     /// <returns>True if every element was processed. False if disposal prevented further registration.</returns>
@@ -213,7 +231,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
         processedCount = 0;
         while (!guards.IsEmpty)
         {
-            var chunk = guards[..Math.Min(guards.Length, 32)];
+            var chunk = guards[..Math.Min(guards.Length, PRIMARY_CAPACITY)];
             lock (_entries)
             {
                 for (var i = 0; i < chunk.Length; i++, processedCount++)
@@ -294,12 +312,13 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             index = _count;
         }
 
-        // Keep the common AOT first-slot hit in this method. The JIT also
-        // calls AddPrimary directly, so it takes the cache inside that writer.
+        // Keep the holder local across the AOT cache lookup and write. A scan can
+        // replace its arrays, so only the holder is stable. The JIT can also enter
+        // AddPrimary directly and therefore takes the cache inside that writer.
         var entries = _entries;
-        if (index >= INITIAL_COMPACTION_THRESHOLD)
+        if (index >= PRIMARY_CAPACITY)
         {
-            entries.AddOverflow(index - INITIAL_COMPACTION_THRESHOLD, guard);
+            entries.AddOverflow(index - PRIMARY_CAPACITY, guard);
         }
         else if (RuntimeFeature.IsDynamicCodeSupported || index != 0 || !entries.TryFirst(guard))
         {
@@ -316,7 +335,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
         processedCount = 0;
         while (!guards.IsEmpty)
         {
-            var chunk = guards[..Math.Min(guards.Length, 32)];
+            var chunk = guards[..Math.Min(guards.Length, PRIMARY_CAPACITY)];
             lock (_entries)
             {
                 // Only exact, validated, non-collectible types survive a callback.
@@ -486,7 +505,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
         {
             // Primary slots are below every scan threshold. Bypass the extra
             // call on cold JIT registrations and keep the AOT loop compact.
-            if (RuntimeFeature.IsDynamicCodeSupported && (uint)index < INITIAL_COMPACTION_THRESHOLD)
+            if (RuntimeFeature.IsDynamicCodeSupported && (uint)index < PRIMARY_CAPACITY)
             {
                 _entries.AddPrimary(index, guard, length - position);
             }
@@ -548,7 +567,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             }
 
             var doubled = _count <= int.MaxValue / 2 ? _count * 2 : int.MaxValue;
-            nextThreshold = Math.Max(INITIAL_COMPACTION_THRESHOLD, doubled);
+            nextThreshold = Math.Max(PRIMARY_CAPACITY, doubled);
             return true;
         }
         finally
@@ -566,7 +585,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     /// </summary>
     private sealed class GuardEntries : CriticalFinalizerObject, IDisposable
     {
-        private const int PRIMARY_CAPACITY = INITIAL_COMPACTION_THRESHOLD;
+        private const int MINIMUM_PRIMARY_CAPACITY = 4;
 
         private const int INITIAL_OVERFLOW_CAPACITY = 4;
 
@@ -692,9 +711,10 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                     continue;
                 }
 
-                // Native AOT cannot profile this scan. Only bypass interface dispatch
-                // for the two sealed Defer types. Other getters can reenter the tracker.
-#pragma warning disable RCS1238 // Preserve the measured Native AOT scan layout. See BulkScan.
+                // Check each slot independently. A run of custom guards can be followed
+                // by ordinary Defer guards in the same array. Only these sealed types
+                // have a known getter. Call a custom getter once, then recheck ownership.
+#pragma warning disable RCS1238 // Preserve the measured Native AOT scan layout. See ScanDispatch.
                 var disposed = guard is RaiiGuard.DeferredGuard<Action> sync
                     ? sync.IsDisposed
                     : guard is AsyncRaiiGuard.DeferredGuard<Func<ValueTask>> asyncGuard
@@ -789,7 +809,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 
         private static int PrimarySize(int count)
         {
-            return (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)Math.Max(4, count));
+            return (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)Math.Max(MINIMUM_PRIMARY_CAPACITY, count));
         }
 
         private bool TryTrimPrimary(int used)
@@ -829,7 +849,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 
             // Retain only the useful prefix of a speculative first allocation.
             var half = handles.Length / 2;
-            if (handles.Length > 4 && used <= half && !handles[half].IsAllocated)
+            if (handles.Length > MINIMUM_PRIMARY_CAPACITY && used <= half && !handles[half].IsAllocated)
             {
                 if (!TryTrimPrimary(used))
                 {

@@ -281,9 +281,14 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
         }
 
         /// <summary>
-        /// Reads the same completion condition as IsDisposed without materializing
-        /// the three-state value inside the Native AOT scan loop.
+        /// Checks the disposed case of <see cref="AsyncRaiiGuard.State"/> with a single
+        /// volatile read for the Native AOT tracker scan.
         /// </summary>
+        /// <remarks>
+        /// Keep this condition in sync with <see cref="AsyncRaiiGuard.IsDisposed"/>.
+        /// A pending attempt may still fail. The tracker must retain its weak registration
+        /// so a later cleanup can retry the callback.
+        /// </remarks>
         /// <returns>True only after successful asynchronous cleanup.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal bool HasCompletedExit()

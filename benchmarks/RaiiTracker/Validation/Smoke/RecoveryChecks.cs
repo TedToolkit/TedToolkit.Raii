@@ -5,6 +5,8 @@ internal static class RecoveryChecks
 {
     internal static async Task Run()
     {
+        await RetryPendingExit(32);
+        await RetryPendingExit(64);
         foreach(int start in new[]{0, 30, 31, 32, 64, 4095})
             await ScanTransition(start);
         foreach (int threshold in new[] { 32, 64, 128, 256, 4096 })
@@ -32,6 +34,39 @@ internal static class RecoveryChecks
         using var first = new Probe();
         using var bad = new Probe();
         await Retry(first, bad);
+    }
+
+    private static async Task RetryPendingExit(int threshold)
+    {
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int attempts = 0;
+        var pending = AsyncRaiiGuard.Defer(() => ++attempts == 1 ? new ValueTask(gate.Task) : default);
+        using var filler = NewGuard();
+        await using (var owner = new RaiiTracker(false))
+        {
+            for (int i = 1; i < threshold; i++)
+                owner.Track(filler);
+            owner.Track(pending);
+            var exit = pending.DisposeAsync();
+            // The next append scans the pending guard in the last primary or overflow slot.
+            try
+            {
+                owner.Track(filler);
+            }
+            finally
+            {
+                gate.SetException(new FormatException());
+            }
+            try
+            {
+                await exit;
+                throw new Exception("Expected the first cleanup to fail");
+            }
+            catch (FormatException) { }
+        }
+
+        if (attempts != 2 || !pending.IsDisposed)
+            throw new Exception("Compaction dropped a pending asynchronous cleanup");
     }
 
     private static async Task RetryScan(int threshold)
