@@ -1,5 +1,7 @@
 # RaiiTracker performance and lifetime checks
 
+The [scan dispatch study](ScanDispatch/README.md) compares 44 variants and 14 follow-ups against ten controls. See [changes in input distribution](ScanDispatch/Results/ByShape.csv), [AOT rotations](ScanDispatch/Results/FinalRank.csv), [JIT rotations](ScanDispatch/Results/JitFinalRank.csv), [machine code](ScanDispatch/Results/Sizes.csv) and [reproduction steps](ScanDispatch/Replay.ps1).
+
 The [bulk registration study](BulkScan/README.md) compares 43 candidates and six combinations against nine references. See the [size and scan results](BulkScan/Results/FinalComparison.csv), [JIT rotations](BulkScan/Results/JitFinalRank.csv), [BenchmarkDotNet pairs](BulkScan/Results/Shipping/Bulk.csv) and [machine code](BulkScan/Results/Code.csv).
 
 The [branch and layout study](BranchLayout/README.md) compares C6 with eight baselines on P and E cores. See the [AOT rotations](BranchLayout/Results/FinalRank.csv), [JIT rotations](BranchLayout/Results/JitFinalRank.csv), [paired JIT checks](BranchLayout/Results/Shipping/Pairs.csv) and [layout sensitivity](BranchLayout/Results/LayoutSummary.csv).

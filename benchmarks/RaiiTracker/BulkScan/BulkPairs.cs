@@ -6,7 +6,11 @@ using TedToolkit.Raii;
 // invocation alternates AB and BA in short groups to limit frequency drift.
 public class BulkPairs
 {
-    internal static readonly string[] Cases = ["Size33","Size129","Size4096","Scan128","Mixed129"];
+    internal static readonly string[] Cases = ["Size33","Size129","Size4096","Scan128","Mixed129",
+#if SCAN_DISPATCH
+        "Size1","ScanAsync","ScanRecover","ScanBurst","ScanPoly",
+#endif
+    ];
     internal static readonly Dictionary<string,List<(double A,double B,double X,double Y)>> Times = new();
     public IEnumerable<string> Names => Cases;
     [ParamsSource(nameof(Names))] public string Shape { get; set; } = "";
@@ -19,7 +23,7 @@ public class BulkPairs
     public void Setup()
     {
         Times[Shape]=new();
-        bool scan=Shape=="Scan128";
+        bool scan=Shape.StartsWith("Scan",StringComparison.Ordinal);
         mixed=Shape=="Mixed129";
         int size=scan?1:int.Parse(Shape.AsSpan(mixed?5:4));
         items=new IRaiiGuard[size];
@@ -40,7 +44,20 @@ public class BulkPairs
             var owner=create();
             try
             {
-                for(int k=0;k<prefix.Length;k++)prefix[k]=RaiiGuard.Defer(static()=>{});
+                for(int k=0;k<prefix.Length;k++)
+#if SCAN_DISPATCH
+                    prefix[k]=Shape switch
+                    {
+                        "ScanAsync"=>AsyncRaiiGuard.Defer(static()=>default),
+                        "ScanRecover" when k<64=>RaiiGuard.Defer(k,static _=>{}),
+                        "ScanBurst" when k>=64=>RaiiGuard.Defer(k,static _=>{}),
+                        "ScanPoly" when k%2==0=>RaiiGuard.Defer(k,static _=>{}),
+                        "ScanPoly"=>RaiiGuard.Defer((long)k,static _=>{}),
+                        _=>RaiiGuard.Defer(static()=>{})
+                    };
+#else
+                    prefix[k]=RaiiGuard.Defer(static()=>{});
+#endif
                 if(prefix.Length>0 && register(owner,prefix)!=prefix.Length)throw new InvalidOperationException();
                 for(int i=0;i<items.Length;i++)
                     items[i]=mixed && (i&1)!=0?AsyncRaiiGuard.Defer(static()=>default):RaiiGuard.Defer(static()=>{});

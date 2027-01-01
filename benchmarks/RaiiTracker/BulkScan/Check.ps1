@@ -9,6 +9,14 @@ function Get-Middle([double[]]$Data){
     [array]::Sort($Data)
     ($Data[($Data.Length-1) -shr 1]+$Data[$Data.Length -shr 1])/2
 }
+$suffix=$env:RAII_SUFFIX -eq '1'
+if($suffix){
+    & "$PSScriptRoot/../ScanDispatch/Counts.ps1" $Results
+    $subjects=11
+    $screenCount=55
+    $bulkSamples=90
+    $parent='FirstSync'
+}else{
 Assert-Rows 'Linked.csv' 236
 Assert-Rows 'Sizes.csv' 118
 Assert-Rows 'JitSizes.csv' 212
@@ -24,9 +32,14 @@ Assert-Rows 'FinalIntervals.csv' (4*3*16)
 Assert-Rows 'JitFinalIntervals.csv' (8*3*16)
 Assert-Rows 'FirstPairs.csv' 120
 Assert-Rows 'Shipping/WorkstationRounds.csv' (6*108)
+    $subjects=10
+    $screenCount=53
+    $bulkSamples=45
+    $parent='C6Parent'
+}
 $rounds=foreach($mode in 'server-off','server-on','workstation-off','workstation-on'){
     $records=Import-Csv "$Final/Bench/$mode/bulk.csv"
-    if($records.Count -ne 45){throw "Missing bulk samples $mode"}
+    if($records.Count -ne $bulkSamples){throw "Missing bulk samples $mode"}
     $records|Select-Object @{Name='mode';Expression={$mode}},*
 }
 $rounds|Export-Csv "$Results/Shipping/BulkRounds.csv" -UseQuotes AsNeeded
@@ -41,7 +54,7 @@ $stats=foreach($g in ($rounds|Group-Object mode,shape)){
 $stats|Export-Csv "$Results/Shipping/Bulk.csv" -UseQuotes AsNeeded
 $checks=foreach($stage in 'P','E','Shared'){
     $logs=if($stage -eq 'Shared'){"$Final/Final/*/run.log"}else{"$Root/screenjit/$stage/*/0/run.log"}
-    $expected=if($stage -eq 'Shared'){10}else{53}
+    $expected=if($stage -eq 'Shared'){$subjects}else{$screenCount}
     foreach($log in Get-ChildItem $logs){
         $mode=if($stage -eq 'Shared'){$log.Directory.Name}else{$log.Directory.Parent.Name}
         $names=@(Select-String '^([A-Za-z0-9]+) ok$' $log|ForEach-Object {$_.Matches[0].Groups[1].Value}|Sort-Object -Unique)
@@ -49,7 +62,7 @@ $checks=foreach($stage in 'P','E','Shared'){
         foreach($name in $names){"$stage,$mode,$name,pass"}
     }
 }
-if($checks.Count -ne 2*4*53+6*10){throw 'Validation count'}
+if($checks.Count -ne 2*4*$screenCount+6*$subjects){throw 'Validation count'}
 @('stage,mode,id,outcome')+$checks|Set-Content "$Results/Shipping/Validation.csv"
 $probes=foreach($name in 'Audit','Race'){
     foreach($gc in 'server','workstation'){
@@ -79,7 +92,7 @@ $alloc=foreach($stage in 'Final','JitFinal'){
     }
 }
 if($alloc.Count -ne 12*17){throw 'Missing allocation data'}
-@('stage,core,mode,items,C6Parent,FuseTailInline,Package')+$alloc|Set-Content "$Results/Allocations.csv"
+@("stage,core,mode,items,$parent,FuseTailInline,Package")+$alloc|Set-Content "$Results/Allocations.csv"
 $summary=foreach($stage in 'Final','JitFinal'){
     foreach($group in (Import-Csv "$Results/${stage}Overlap.csv"|Where-Object id -in 'Before','Package','Copy_Before','Copy_Package'|Group-Object core,mode,shape)){
         $rows=$group.Group
@@ -95,7 +108,7 @@ $summary|Export-Csv "$Results/WriterOverlap.csv" -UseQuotes AsNeeded
 $detail=foreach($stage in 'Final','JitFinal'){
     $modes=if($stage -eq 'Final'){4}else{8}
     $file="$Results/${stage}Comparison.csv"
-    foreach($group in (Import-Csv $file|Where-Object test -in 'size','scan','multi','spill'|Group-Object reference,test,input)){
+    foreach($group in (Import-Csv $file|Where-Object test -in 'size','scan','multi','spill','change','kind','deep'|Group-Object reference,test,input)){
         $rows=$group.Group
         if($rows.Count -ne $modes){throw "Missing paired case $($group.Name)"}
         $log=0.0
@@ -114,9 +127,9 @@ $detail=foreach($stage in 'Final','JitFinal'){
     }
 }
 $detail|Export-Csv "$Results/ByShape.csv" -UseQuotes AsNeeded
-Assert-Rows 'ByShape.csv' (2*9*30)
+Assert-Rows 'ByShape.csv' $(if($suffix){2*10*45}else{2*9*30})
 foreach($group in (Import-Csv "$Results/FinalImages.csv"|Group-Object core,mode)){
-    if($group.Count -ne 400 -or @($group.Group.owner|Sort-Object -Unique).Count -ne 1){
+    if($group.Count -ne 4*$subjects*$subjects -or @($group.Group.owner|Sort-Object -Unique).Count -ne 1){
         throw "Unequal tracker sizes or incomplete rotation in $($group.Name)"
     }
 }
@@ -134,7 +147,7 @@ $resident=foreach($group in (Import-Csv "$Results/FinalImages.csv"|Group-Object 
         [pscustomobject]@{delta=($new+$bb-$old-$aa)/2048
             absAA=[math]::Abs($old-$aa)/1024;absBB=[math]::Abs($new-$bb)/1024}
     }
-    if($samples.Count -ne 20){throw $group.Name}
+    if($samples.Count -ne 2*$subjects){throw $group.Name}
     [pscustomobject]@{core=$group.Group[0].core;mode=$group.Group[0].mode
         pairedKiB=Get-Middle $samples.delta;medianAbsAAKiB=Get-Middle $samples.absAA
         medianAbsBBKiB=Get-Middle $samples.absBB;larger=@($samples|Where-Object delta -gt 0).Count;blocks=$samples.Count}

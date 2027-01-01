@@ -1,7 +1,7 @@
 #requires -Version 7.2
 param([Parameter(Mandatory)][string]$Root,[Parameter(Mandatory)][string]$Stage,
     [string[]]$Candidates,[int]$Trials=2,[long]$Affinity=0xAA1055,[long]$ThreadMask=0x10,
-    [switch]$AwaitPublication)
+    [switch]$AwaitPublication,[ValidateSet('server','workstation')][string]$OnlyGc)
 $ErrorActionPreference='Stop'
 if(!($Affinity -band $ThreadMask) -or ($ThreadMask -band ($ThreadMask-1))){throw 'Choose one timing processor'}
 $rootPath=(Resolve-Path $Root).Path
@@ -13,12 +13,12 @@ if($env:RAII_FOOTPRINT -eq '1'){
 if($env:RAII_RANGE -eq '1' -and $env:RAII_FOCUS -ne '1'){
     $ids=@('Before','Mix48','SplitLocal','M4','L2','G5','Legacy')+$Candidates
 }
-$branch=$env:RAII_BRANCH -eq '1' -and $Stage -match '^[PE]-(Screen|Select|Final|Layout|Check)(-Repeat)?$'
+$branch=$env:RAII_BRANCH -eq '1' -and $Stage -match '^[PE]-(Screen|Select|Final|Layout|Check|Resident)(-Repeat)?$'
 if($branch){$ids=$Candidates}
 if($Stage -eq 'Stress'){$ids=@('Before','Package')}
 $ids+=@($ids|ForEach-Object {"Copy_$_"})
 # Use a constant length for all process paths. Rotate copies halfway round the order.
-$out=(New-Item -ItemType Directory "$rootPath/$Stage").FullName
+$out=(New-Item -ItemType Directory "$rootPath/$Stage" -Force:([bool]$OnlyGc)).FullName
 $steps=switch($Stage){
     Screen {'memory,hot'}
     Confirm {'memory,matched'}
@@ -32,6 +32,7 @@ if($branch){
         Final {'memory,matched,periods,ship'}
         Layout {'memory,matched,pulse'}
         Check {'memory,matched,study'}
+        Resident {'memory'}
     }
 }elseif($spill){
     $steps=switch($Stage){
@@ -58,6 +59,7 @@ try{
             $collectors=@('server','workstation')
             if(($i+$j)%2){[array]::Reverse($collectors)}
             foreach($gc in $collectors){
+                if($OnlyGc -and $gc -ne $OnlyGc){continue}
                 $pub="$rootPath/single/$id/net11.0/$gc/native"
                 if($AwaitPublication -and ($Stage -eq 'Screen' -or $branch)){
                     $deadline=[DateTime]::UtcNow.AddMinutes(8)

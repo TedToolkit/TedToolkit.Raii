@@ -6,6 +6,7 @@ param([Parameter(Mandatory)][string]$Root,[string]$Results="$PSScriptRoot/Result
 $ErrorActionPreference='Stop'
 $lab=(Resolve-Path $Root).Path
 $ids=@('Before','Mix52','Mix48','SplitLocal','M4','L2','G5','Legacy','Package','Tail')
+if($env:RAII_SUFFIX -eq '1'){$ids+='C6Base'}
 function Get-Median([double[]]$Data){
     [array]::Sort($Data)
     ($Data[($Data.Length-1) -shr 1]+$Data[$Data.Length -shr 1])/2
@@ -16,8 +17,8 @@ $parent=[Diagnostics.Process]::GetCurrentProcess()
 $old=$parent.ProcessorAffinity
 try{
     $parent.ProcessorAffinity=[intptr]0xF00000
-    $data=foreach($block in 0..9){
-        $order=@(0..9|ForEach-Object {$ids[($_+$block)%10]})
+    $data=foreach($block in 0..($ids.Count-1)){
+        $order=@(0..($ids.Count-1)|ForEach-Object {$ids[($_+$block)%$ids.Count]})
         foreach($reverse in 0,1){
             if($reverse){[array]::Reverse($order)}
             $dir=(New-Item -Type Directory "$lab/First/$block-$reverse").FullName
@@ -50,7 +51,7 @@ try{
         }
     }
 }finally{$parent.ProcessorAffinity=$old}
-if($data.Count -ne 120){throw 'Missing first-item observations'}
+if($data.Count -ne 12*$ids.Count){throw 'Missing first-item observations'}
 $data|Export-Csv "$Results/FirstPairs.csv" -UseQuotes AsNeeded
 $summary=foreach($group in ($data|Group-Object shape,api)){
     $ratios=foreach($pair in ($group.Group|Group-Object block)){

@@ -5,8 +5,9 @@ using Iced.Intel;
 internal static class BranchReport
 {
     static readonly bool Bulk = Environment.GetEnvironmentVariable("RAII_BULK")=="1";
-    static readonly string[] Controls = ["Before","Tail","Mix52","Mix48","SplitLocal","M4","L2","G5","Legacy"];
-    static string Label(string name) => name switch { "Before" when Bulk=>"C6Parent","Before" or "Tail"=>"FuseTailInline","Legacy"=>"Mix1",_=>name };
+    static readonly bool Suffix = Environment.GetEnvironmentVariable("RAII_SUFFIX")=="1";
+    static readonly string[] Controls = ["Before","C6Base","Tail","Mix52","Mix48","SplitLocal","M4","L2","G5","Legacy"];
+    static string Label(string name) => name switch { "Before" when Suffix=>"FirstSync","Before" when Bulk=>"C6Parent","Before" or "Tail"=>"FuseTailInline","Legacy"=>"Mix1",_=>name };
     static double Median(IEnumerable<double> data)
     {
         var values=data.Order().ToArray();
@@ -29,7 +30,7 @@ internal static class BranchReport
         {
             var a=row.Split(',');
             if(a[2]!="1") continue;
-            var id=a[1] switch { "C6Parent"=>"Before","FuseTailInline"=>Bulk?"Tail":"Before","Mix1"=>"Legacy",_=>a[1] };
+            var id=a[1] switch { "FirstSync" when Suffix=>"Before","C6Parent"=>"Before","FuseTailInline"=>Bulk?"Tail":"Before","Mix1"=>"Legacy",_=>a[1] };
             int start=int.Parse(a[6]), size=int.Parse(a[3]);
             using var pe=new PEReader(File.OpenRead(Path.Combine(root,"single",id,"net11.0",a[0],"native","Native.exe")));
             var decoder=Iced.Intel.Decoder.Create(64,pe.GetSectionData(start).GetContent(0,size).ToArray());
@@ -130,7 +131,9 @@ internal static class BranchReport
                     var a=File.ReadAllText(file).Trim().Split(',');
                     block=int.Parse(a[0]);mode=a[1];name=a[2];
                     if(a[7]!=File.ReadAllText(Path.Combine(root,"single",name,"net11.0",mode,"native","native.hash")).Trim()) throw new InvalidDataException(path);
-                    if(int.Parse(a[5])!=thread || int.Parse(a[4])!=affinity) throw new InvalidDataException("Mask");
+                    bool split=Suffix && core=="E" && mode=="server" && stage is "Select" or "Final";
+                    if(int.Parse(a[5])!=(split?0x10000:thread) || int.Parse(a[4])!=(split?0xF0000:affinity))
+                        throw new InvalidDataException("Mask");
                     positions.Add((core,mode,name,int.Parse(a[3])));
                     var mem=File.ReadAllText(Path.Combine(path,"memory.csv")).Trim().Split(',').Skip(1).Select(double.Parse).ToArray();
                     if(mem[0]!=72) throw new InvalidDataException("Owner size");
@@ -143,10 +146,12 @@ internal static class BranchReport
                 {
                     var groups=File.ReadLines(Path.Combine(path,table+".csv")).Skip(1).Select(line=>line.Split(','))
                         .GroupBy(x=>(Id:jit?x[^4]:name,Test:table=="pulse"?"pulse":x[1],Shape:x[0])).ToArray();
-                    if(groups.Length!=shapes*(jit?(Bulk?(screen?53:10):(screen?48:9)):1)) throw new InvalidDataException(table+" "+path+" "+groups.Length);
+                    int expected=Suffix?(screen?55:11):Bulk?(screen?53:10):(screen?48:9);
+                    if(groups.Length!=shapes*(jit?expected:1)) throw new InvalidDataException(table+" "+path+" "+groups.Length);
                     foreach(var g in groups)
                     {
-                        if(!g.Select(x=>int.Parse(x[^3])).Order().SequenceEqual(Enumerable.Range(0,rounds)))throw new InvalidDataException(path);
+                        int samples=Suffix && g.Key.Test!="size" && g.Key.Shape is "1024" or "8192" or "Recover4096" or "Async8192" ? 6 : rounds;
+                        if(!g.Select(x=>int.Parse(x[^3])).Order().SequenceEqual(Enumerable.Range(0,samples)))throw new InvalidDataException(path+" "+g.Key);
                         var ns=Median(g.Select(x=>double.Parse(x[^2])));
                         var bytes=table=="team"?0:Median(g.Select(x=>double.Parse(x[^1])));
                         if(ns<=0||(!jit&&table is ("hot" or "pulse")&&bytes!=0))throw new InvalidDataException(path+" "+table);
@@ -160,7 +165,7 @@ internal static class BranchReport
                 if(stage!="Check")Read("pulse",final?24:12,final?46:15);
                 if(stage!="Layout")
                 {
-                    Read("spill",screen?8:final&&!jit?24:16,Bulk?(screen?19:30):(final&&!jit?20:13));
+                    Read("spill",screen?8:final&&!jit?24:16,Suffix?(screen?34:45):Bulk?(screen?19:30):(final&&!jit?20:13));
                     Read("team",screen?8:final&&!jit?24:16,3);
                 }
             }
@@ -197,6 +202,7 @@ internal static class BranchReport
         }
         string[] names=["plain","first","period","uniformOrShuffle","tail","poly","other","spill","scan","size","shared4","score"];
         if(Bulk) names=[..names[..^1],"multi","boundary","scale","allSizes","score"];
+        if(Suffix) names=[..names[..^1],"deep","kind","change","score"];
         var columns=string.Join(',',names);
         using var rank=Table(dest,stage+"Rank","core,mode,id,reference,"+columns+",plainWins,blocks,absAA,absBB");
         using var pool=Table(dest,stage+"Pooled","id,reference,"+columns+",worstPlain");
@@ -219,12 +225,14 @@ internal static class BranchReport
                     string[] weights=Bulk
                         ? ["plain","plain","first","first","period","period","poly","spill","scan","scan","scan","size","size","size","multi","scale","scale","shared4"]
                         : ["plain","plain","plain","first","period","period","uniformOrShuffle","tail","poly","other","spill","scan","size","shared4","shared4"];
+                    if(Suffix) weights=["plain","plain","first","first","first","period","spill","scan","scan","scan",
+                        "size","size","scale","shared4","multi","multi","multi","deep","deep","kind","kind","change","change","change"];
                     values[^1]=Geo(weights.Where(family.ContainsKey).Select(n=>family[n]));
                     var plain=b.Where(x=>x.Family=="plain");
                     return (values,aa:Math.Abs(Geo(plain.Select(x=>x.AA))-1),bb:Math.Abs(Geo(plain.Select(x=>x.BB))-1));
                 }).ToArray();
                 var result=Enumerable.Range(0,names.Length).Select(i=>Median(rows.Select(x=>x.values[i]))).ToArray();
-                if(intervals!=null && g.Key.Ref is "Before" or "Tail" or "Mix52")
+                if(intervals!=null && g.Key.Ref is "Before" or "Tail" or "Mix52" or "C6Base")
                 {
                     // Keep an AOT order together with its reverse. Sample complete blocks,
                     // never treat individual timestamps or the two copies as independent.

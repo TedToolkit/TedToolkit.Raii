@@ -1,5 +1,7 @@
 # Bulk registration and compaction
 
+The [scan dispatch follow-up](../ScanDispatch/README.md) uses the [frozen FirstSync implementation](../ScanDispatch/FirstSync.cs.txt) as its parent. This report records the FirstSync decision.
+
 [Production](../../../src/TedToolkit.Raii/RaiiTracker.cs) · [Nine references](Results/FinalPooled.csv) · [By input](Results/ByShape.csv) · [JIT](Results/JitFinalPooled.csv) · [Replay](Replay.ps1)
 
 ## Decision

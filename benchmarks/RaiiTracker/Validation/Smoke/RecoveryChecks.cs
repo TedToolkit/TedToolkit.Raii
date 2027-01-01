@@ -5,6 +5,8 @@ internal static class RecoveryChecks
 {
     internal static async Task Run()
     {
+        foreach(int start in new[]{0, 30, 31, 32, 64, 4095})
+            await ScanTransition(start);
         foreach (int threshold in new[] { 32, 64, 128, 256, 4096 })
             await RetryScan(threshold);
         foreach (int n in new[] { 1, 4, 5, 32, 33, 64, 65, 1 })
@@ -54,6 +56,29 @@ internal static class RecoveryChecks
             throw new Exception("Scan retry lost progress");
         probe.OnRead = null;
         GC.KeepAlive(items);
+    }
+
+    private static async Task ScanTransition(int start)
+    {
+        int n = start < 128 ? 128 : 8192;
+        var first = new Probe();
+        using var second = new Probe();
+        var items = new IRaiiGuard[n+1];
+        for(int i=0; i<=n; i++)
+            items[i] = i==start ? first : i==start+1 ? second : i%2==0 ? NewGuard() : NewAsyncGuard();
+        await using(var owner = new RaiiTracker(false))
+        {
+            owner.TrackRange(items.AsSpan(0,n));
+            int visits=0;
+            first.OnRead=()=>visits=10*visits+1;
+            second.OnRead=()=>visits=10*visits+2;
+            first.Dispose();
+            await ((AsyncRaiiGuard)items[n-1]).DisposeAsync();
+            if(!owner.TryTrackRange(items.AsSpan(n),out int count) || count!=1 || visits!=12)
+                throw new Exception("Repeated or skipped getter across scan transition");
+            second.OnRead=null;
+        }
+        foreach(var item in items) if(!item.IsDisposed) throw new Exception("Lost item after transition");
     }
 
     private sealed class ScanFault

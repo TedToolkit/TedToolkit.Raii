@@ -13,6 +13,46 @@ public sealed class TrackerRecoveryTests
 {
     [Test]
     [Arguments(32, 0)]
+    [Arguments(128, 30)]
+    [Arguments(128, 31)]
+    [Arguments(128, 32)]
+    [Arguments(8192, 4095)]
+    public async Task Scan_Visits_Each_Custom_Getter_Once_Across_Type_Changes(int size, int position)
+    {
+        var visits = new List<int>();
+        var items = new IRaiiGuard[size + 1];
+        using var first = new Child<int>();
+        using var second = new Child<byte>();
+        for (var i = 0; i < items.Length; i++)
+        {
+            items[i] = (i - position) switch
+            {
+                0 => first,
+                1 => second,
+                _ => i % 2 == 0 ? RaiiGuard.Defer(static () => { }) : AsyncRaiiGuard.Defer(static () => default),
+            };
+        }
+
+        await using (var owner = new RaiiTracker(false))
+        {
+            owner.TrackRange(items.AsSpan(0, size));
+            first.Dispose();
+            await ((AsyncRaiiGuard)items[size - 1]).DisposeAsync();
+            first.Read = () => visits.Add(1);
+            second.Read = () => visits.Add(2);
+            var accepted = owner.TryTrackRange(items.AsSpan(size), out var processed);
+            await Assert.That((accepted, processed)).IsEqualTo((true, 1));
+            await Assert.That(visits.SequenceEqual([1, 2,])).IsTrue();
+            first.Read = null;
+            second.Read = null;
+        }
+
+        await Assert.That(items.All(static item => item.IsDisposed)).IsTrue();
+        GC.KeepAlive(items);
+    }
+
+    [Test]
+    [Arguments(32, 0)]
     [Arguments(64, 31)]
     [Arguments(128, 32)]
     [Arguments(256, 127)]

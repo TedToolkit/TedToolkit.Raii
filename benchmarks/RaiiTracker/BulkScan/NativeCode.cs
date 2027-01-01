@@ -14,7 +14,7 @@ internal static class NativeCode
         foreach(var group in rows.GroupBy(r=>(GC:r[0],Id:r[1])).OrderBy(g=>g.Key))
         {
             var (gc,id)=group.Key;
-            var key=id switch {"C6Parent"=>"Before","FuseTailInline"=>"Tail","Mix1"=>"Legacy",_=>id};
+            var key=id switch {"FirstSync" when Environment.GetEnvironmentVariable("RAII_SUFFIX")=="1"=>"Before","C6Parent"=>"Before","FuseTailInline"=>"Tail","Mix1"=>"Legacy",_=>id};
             string Dir(string name)=>Path.Combine(root,"single",name,"net11.0",gc,"native");
             if(group.Count()!=2 || group.Select(r=>r[11]).Distinct().Count()!=1 ||
                 !File.ReadLines(Path.Combine(Dir(key),"tracker.txt")).SequenceEqual(File.ReadLines(Path.Combine(Dir("Copy_"+key),"tracker.txt"))))
@@ -50,7 +50,7 @@ internal static class NativeCode
             int Sum(params string[] names)=>names.Sum(n=>sizes.GetValueOrDefault(n));
             var r=group.First();
             if(sizes.Values.Sum()!=int.Parse(r[4]))throw new InvalidDataException("Missing symbols "+key);
-            int scan=Sum("GuardEntries__ScanPart","GuardEntries__ScanOverflow");
+            int scan=Sum("GuardEntries__ScanPart","GuardEntries__ScanOverflow","GuardEntries__ScanTail");
             int primary=Sum("GuardEntries__AddPrimary","GuardEntries__WritePrimary","GuardEntries__AllocatePrimary","GuardEntries__TryFirst","GuardEntries__AcquirePrimary","GuardEntries__InitializeCache");
             totals.WriteLine($"{gc},{id},{r[4]},{r[3]},{Sum("_AppendMiss")},{pushes},{Sum("_AppendAfterScan")},{primary},{Sum("_CompactLocked")},{scan},{Sum("GuardEntries__AddOverflow")}");
         }

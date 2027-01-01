@@ -296,13 +296,14 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 
         // Keep the common AOT first-slot hit in this method. The JIT also
         // calls AddPrimary directly, so it takes the cache inside that writer.
+        var entries = _entries;
         if (index >= INITIAL_COMPACTION_THRESHOLD)
         {
-            _entries.AddOverflow(index - INITIAL_COMPACTION_THRESHOLD, guard);
+            entries.AddOverflow(index - INITIAL_COMPACTION_THRESHOLD, guard);
         }
-        else if (RuntimeFeature.IsDynamicCodeSupported || index != 0 || !_entries.TryFirst(guard))
+        else if (RuntimeFeature.IsDynamicCodeSupported || index != 0 || !entries.TryFirst(guard))
         {
-            _entries.AddPrimary(index, guard, remaining);
+            entries.AddPrimary(index, guard, remaining);
         }
 
         return true;
@@ -697,7 +698,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                 var disposed = guard is RaiiGuard.DeferredGuard<Action> sync
                     ? sync.IsDisposed
                     : guard is AsyncRaiiGuard.DeferredGuard<Func<ValueTask>> asyncGuard
-                        ? asyncGuard.IsDisposed
+                        ? asyncGuard.HasCompletedExit()
                         : guard.IsDisposed;
 #pragma warning restore RCS1238
                 if (Volatile.Read(ref threshold) != int.MaxValue)

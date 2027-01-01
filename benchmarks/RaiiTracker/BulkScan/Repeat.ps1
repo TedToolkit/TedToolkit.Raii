@@ -9,7 +9,7 @@ $env:DOTNET_TC_CallCountingDelayMs='0'
 # Changes in JIT tier and process layout can be larger than timing noise inside
 # one host. Re-run the same prebuilt BenchmarkDotNet host in both PGO orders.
 try{
-    $parent.ProcessorAffinity=[intptr]0xF0000
+    $parent.ProcessorAffinity=if($env:RAII_SUFFIX -eq '1'){[intptr]0xF00000}else{[intptr]0xF0000}
     foreach($trial in 1,2){
         $order=@('on','off')
         if($trial -eq 2){[array]::Reverse($order)}
@@ -26,7 +26,8 @@ $rows=foreach($trial in 0,1,2){
     foreach($pgo in 'off','on'){
         foreach($file in 'bulk','paired'){
             $data=Import-Csv "$base/$folder/workstation-$pgo/$file.csv"
-            if($data.Count -ne $(if($file -eq 'bulk'){45}else{63})){throw "$folder $pgo $file"}
+            $expected=if($file -eq 'paired'){63}elseif($env:RAII_SUFFIX -eq '1'){90}else{45}
+            if($data.Count -ne $expected){throw "$folder $pgo $file"}
             $data|Select-Object @{n='trial';e={$trial}},@{n='pgo';e={$pgo}},*
         }
     }

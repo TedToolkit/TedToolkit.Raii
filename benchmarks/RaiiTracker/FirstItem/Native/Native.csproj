@@ -1,4 +1,10 @@
 <Project>
+  <PropertyGroup Condition="'$(RAII_SUFFIX)'=='1'">
+    <DefineConstants>$(DefineConstants);SCAN_DISPATCH</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RAII_SUFFIX)'=='1'">
+    <Compile Include="../../ScanDispatch/Changes.cs" />
+  </ItemGroup>
   <PropertyGroup Condition="'$(RAII_BULK)'=='1'">
     <DefineConstants>$(DefineConstants);BULK_SCAN</DefineConstants>
   </PropertyGroup>

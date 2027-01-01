@@ -18,11 +18,20 @@ internal static partial class Program
                 var head = new IRaiiGuard[prefix];
                 var tail = new IRaiiGuard[length];
 #if BULK_SCAN
+#if SCAN_DISPATCH
+                var mixed = group is "multi" or "deep" ? new Data("Plain",prefix) : null;
+                var input = mixed == null ? null : new Cases.Input(group=="deep" ? "P16x32" : shape);
+#else
                 var mixed = group == "multi" ? new Data("Plain",32) : null;
                 var input = mixed == null ? null : new Cases.Input(shape);
 #endif
+#endif
                 int reps = Math.Clamp(1024 / (prefix+length), 2, 32);
-                for (int round = -3; round < rounds; round++)
+                int samples=rounds;
+#if SCAN_DISPATCH
+                if(prefix>=1024){reps=1; samples=6;}
+#endif
+                for (int round = -3; round < samples; round++)
                 {
                     long sum = 0, bytes = 0;
                     for (int rep = 0; rep < reps; rep++)
@@ -34,6 +43,10 @@ internal static partial class Program
                             input!.Fill(mixed);
                             mixed.Items.CopyTo(head,0);
                         }
+#if SCAN_DISPATCH
+                        else if(group is "change" or "kind")
+                            FillChanges(shape,head);
+#endif
                         else
 #endif
                         for (int i=0;i<prefix;i++) head[i] = RaiiGuard.Defer(static () => {});
@@ -64,6 +77,18 @@ internal static partial class Program
 #if BULK_SCAN
             foreach (string pattern in new[]{"P16x32","Period3","ABThenPair"})
                 Measure("multi",pattern,32,1);
+#if SCAN_DISPATCH
+            foreach(string name in new[]{"First","FirstTwo","Last","Recover","Burst","Every8"})
+                Measure("change",name,128,1);
+            foreach(string name in new[]{"Async","Alternate","State"})
+                Measure("kind",name,128,1);
+            Measure("deep","128",128,1);
+            Measure("deep","Holes",128,1,8);
+            Measure("deep","1024",1024,1);
+            Measure("deep","8192",8192,1);
+            Measure("change","Recover4096",4096,1);
+            Measure("kind","Async8192",8192,1);
+#endif
             foreach (int n in rounds>=16 ? new[]{31,32,33,36,37,63,64,65,127,128,129,256,512,1024,2048,4096,8192} : new[]{32,33,65,128,129,4096})
 #else
             foreach (int n in rounds==24 ? new[]{31,32,33,36,37,64,65,128,129,4096} : new[]{33,129,4096})

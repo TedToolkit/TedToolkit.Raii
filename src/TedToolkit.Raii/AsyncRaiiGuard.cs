@@ -280,6 +280,17 @@ public abstract class AsyncRaiiGuard : IRaiiGuard, IAsyncDisposable
             _action = action;
         }
 
+        /// <summary>
+        /// Reads the same completion condition as IsDisposed without materializing
+        /// the three-state value inside the Native AOT scan loop.
+        /// </summary>
+        /// <returns>True only after successful asynchronous cleanup.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal bool HasCompletedExit()
+        {
+            return Volatile.Read(ref _exitTask) is { IsCompletedSuccessfully: true, };
+        }
+
         /// <inheritdoc/>
         protected override async ValueTask ExitAsync()
         {

@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(Sources)/*.cs" Exclude="$(Sources)/RaiiTracker.cs" />
+    <Compile Remove="$(Sources)/AsyncRaiiGuard.cs" Condition="'$(RAII_SUFFIX)'=='1'" />
     <Compile Include="../../Admission/Cases.cs;../../Transitions/Extra.cs;../../LoopLayout/Api.cs" />
     <PackageReference Include="TedToolkit.Annotations.Lifetime" />
   </ItemGroup>
@@ -16,6 +17,11 @@
     <RuntimeHostConfigurationOption Include="System.GC.DynamicAdaptationMode" Value="0" />
   </ItemGroup>
   <Target Name="Generate" BeforeTargets="CoreCompile">
+    <!-- Screen and final builds can share obj, but generate different sets of tracker types. -->
+    <ItemGroup>
+      <PreviousMatrix Include="$(IntermediateOutputPath)matrix/*.g.cs" />
+    </ItemGroup>
+    <Delete Files="@(PreviousMatrix)" />
     <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/Generate.ps1&quot; &quot;$(IntermediateOutputPath)matrix&quot;" />
     <ItemGroup>
       <Compile Include="$(IntermediateOutputPath)matrix/*.g.cs" />
