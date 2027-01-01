@@ -5,6 +5,7 @@ using TedToolkit.Raii;
 if (args.Contains("native") && RuntimeFeature.IsDynamicCodeSupported)
     throw new Exception("Expected native executable");
 
+await RecoveryChecks.Run();
 List<int> trace = [];
 using var a = RaiiGuard.Defer(trace, static list => list.Add(1));
 await using var b = AsyncRaiiGuard.Defer(trace, static async list =>

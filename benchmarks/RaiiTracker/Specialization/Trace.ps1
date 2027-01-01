@@ -27,7 +27,7 @@ if($native){
 }
 
 # Restrict breakpoints to optimized registration code and helpers.
-$wanted='^(TrackRange|TryTrackRange|TryTrackRangeCore|OptimizedRange|GenericRange|Supported|CustomLocked|RemainingLocked|RangeGeneric|Update|Miss|ReadDisposed|TryTrackLocked|AppendLiveLocked|AppendCold|TryReuse|Add|AddCold|CompactCold|AllocateCold)(<.*>)?$'
+$wanted='^(TrackRange|TryTrackRange|TryTrackRangeCore|OptimizedRange|GenericRange|Supported|CustomLocked|RemainingLocked|RangeGeneric|Update|Miss|ReadDisposed|TryTrackLocked|TryAppendLocked|AppendLiveLocked|AppendCold|TryReuse|Add|AddCold|CompactCold|AllocateCold)(<.*>)?$'
 $engine=[SoloDebugger]::new()
 try{
     $engine.Launch($line)
@@ -76,6 +76,9 @@ try{
         if($next -ne $pc -or $method -ne $origin){$prev=''}
         $target='';$kind=''
         if($op -match '^inc\s+dword ptr \[r\w+\+18h\]$'){$kind='end'}
+        # The eager and split candidates publish index + 1 from a register.
+        elseif($Id -in 'Eager','Split' -and $op -match '^mov\s+dword ptr \[r\w+\+18h\],(\w+)$' -and
+            $prev -match ("^(inc\s+"+$Matches[1]+"|lea\s+"+$Matches[1]+",\[r\w+\+1\])$")){$kind='end'}
         elseif($op -match '^cmp\s+' -and $prev -match '^mov\s+(r\w+),([0-9A-F]{10,})h$'){
             $reg=$Matches[1];$address=$Matches[2]
             if($op -match "\b$reg\b"){$kind='exact';$target=$address}

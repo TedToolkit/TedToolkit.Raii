@@ -194,6 +194,10 @@ In a custom `RaiiGuard` or `AsyncRaiiGuard`, call `: base(enableFinalizer: false
 
 Fallback timing is unpredictable. Asynchronous fallback blocks the finalizer thread until cleanup completes. A tracker and its children have independent settings. A tracker can still call a child's disposal method even if that child's own finalizer is disabled.
 
+A custom guard can implement `IRaiiGuard.IsDisposed` explicitly. If its getter starts disposing the tracker, a live item that could not be registered is excluded from `processedCount`. The `Try` methods return false and the throwing methods raise `ObjectDisposedException`. Self references and items already reported disposed still count as processed.
+
+During cleanup a throwing getter is treated like a failed disposal. The tracker continues in reverse registration order and reports the original exception, or an `AggregateException` for several failures. It keeps one weak registration per failed guard for a later `DisposeAsync()`. A retry reads the guard state again. Keep a strong reference to each guard you want to retry.
+
 The tracker owns one short weak handle per registration (`WeakGCHandle<IRaiiGuard>` on .NET 10 and later, `GCHandleType.Weak` on .NET 8 and 9). Tracking does not extend the guard's lifetime. After a failed cleanup attempt only failed registrations remain active. Each participating thread can cache one primary array of up to 32 weak handles. Additional registrations use a separate overflow array. Returning the primary array clears all targets, even after a larger batch. Overflow arrays and surplus primary arrays are never cached. For deterministic LIFO cleanup, retain the guards and explicitly dispose the tracker.
 
 The `enableFinalizer` setting controls whether the tracker's own finalizer attempts to dispose surviving guards. An outer guard can still call `DisposeAsync()` on a tracker with fallback disabled. The internal handle storage has a separate critical finalizer that only frees outstanding handles.

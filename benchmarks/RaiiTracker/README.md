@@ -1,6 +1,8 @@
 # RaiiTracker performance and lifetime checks
 
-The [current batch implementation](TailCheck/README.md) shares weak handle reuse across JIT and Native AOT. See the [paired comparisons](TailCheck/Results/Direct.csv), [offline report](TailCheck/Results/Report.html) and [candidate screen](TailCost/README.md).
+The [current tracker comparison](Recovery/README.md) covers reentrant disposal, retries and weak handle reuse. See the [lifecycle results](Recovery/Results/LifecycleSummary.csv), [batch timings](Recovery/Results/Direct.csv) and [offline report](Recovery/Results/Report.html).
+
+The [previous batch implementation](TailCheck/README.md) shares weak handle reuse across JIT and Native AOT. See the [paired comparisons](TailCheck/Results/Direct.csv), [offline report](TailCheck/Results/Report.html) and [candidate screen](TailCost/README.md).
 
 The [original Duo comparison](ReleaseCheck/README.md) covers the 7b42dc2 batch loop. See [results by runtime](ReleaseCheck/Results/Report.html), [cost by type count](ReleaseCheck/Results/Diversity.csv) and the [candidate screen](AdmissionCost/README.md). Earlier studies use the original B32 as their control.
 

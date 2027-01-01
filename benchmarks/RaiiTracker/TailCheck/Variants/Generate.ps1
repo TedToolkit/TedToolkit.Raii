@@ -19,7 +19,7 @@ if($head -lt 0 -or $tail -lt 0){throw 'Missing append boundary'}
 $y1=($gate.Substring(0,$head)+$reuse.Substring($tail)).Replace('index == guards.Length','(uint)index >= (uint)guards.Length')
 $y1=$y1.Replace('if (_count < _compactionThreshold &&','if (RuntimeFeature.IsDynamicCodeSupported && _count < _compactionThreshold &&')
 [IO.File]::WriteAllText("$dir/Y1.g.cs",$y1)
-$source=Get-Content "$PSScriptRoot/../../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw
+$source=Get-Content "$PSScriptRoot/../../Recovery/Variants/PR21.cs.txt" -Raw
 if($env:RAII_GATED_CONTROL -eq '1'){
     # Reproduce the discarded AOT gate without keeping another tracker copy.
     $gate=Get-Content "$PSScriptRoot/Gated.cs.txt" -Raw

@@ -18,6 +18,11 @@ Console.WriteLine($"{Environment.Version} {gc} {mode} {stage}");
 var ids=Cases.Ids;
 switch(stage)
 {
+#if RECOVERY
+    case "cycle":
+        Lifetime.Run(dir);
+        break;
+#endif
     case "check":
 #if !NATIVE
         Loader.Run(dir);

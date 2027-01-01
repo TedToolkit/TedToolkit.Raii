@@ -7,11 +7,13 @@ string root = args[0], output = Directory.CreateDirectory(args[1]).FullName;
 bool screening = args.Contains("--screen");
 string[] ids = Read(Path.Combine(root, "net11.0/workstation/on/blend/Transitions.csv"))
     .Select(x => x[0]).Distinct().ToArray();
+var references = ids.Contains("Prior") ? new[] { "B", "Duo", "Prior" } : new[] { "B", "Duo" };
 var scores = new List<Score>();
 var widths = new Regex(@"^P(1|2|4|8|16|32)x(4|8|16|32)$");
 var periodic = new Regex(@"^(Period|Rotate|Async|LateAsync|Mix|LateMix|Defer|LateDefer)\d+$");
 string[] modes = ["off", "on", "native"];
 string[] collectors = ["workstation", "server"];
+if (ids.Contains("Prior") && !screening) AnalyzeLifetime();
 foreach (string gc in collectors)
 foreach (string mode in modes)
 {
@@ -28,7 +30,7 @@ using var summary = File.CreateText(Path.Combine(output, "Direct.csv"));
 using var depth = File.CreateText(Path.Combine(output, "Depth.csv"));
 summary.WriteLine("reference,gc,mode,policy,all171,x4plus,x2,plain,deep,periodic,ABCCCC,ABThenPair,from,state,four,bdn,bdnWide");
 depth.WriteLine("reference,gc,mode,policy,depth,width,ns,deltaNs,pct,forward,reverse");
-foreach (string reference in new[] { "B", "Duo" })
+foreach (string reference in references)
 foreach (string gc in collectors.Append("all"))
 foreach (string mode in modes.Concat(["jit", "all"]))
 {
@@ -83,7 +85,7 @@ void Add(string dir, string gc, string mode, string suite)
             var ns = times[id];
             if (ns.Length != (suite == "bench" ? 12 : 32) || ns.Any(x => !(x > 0)) ||
                 !rows[id].Select(x => x[2]).SequenceEqual(rounds)) throw new InvalidDataException(id);
-            foreach (string reference in new[] { "B", "Duo" })
+            foreach (string reference in references)
             {
                 var control = times[reference];
                 var ratios = ns.Zip(control, (a, b) => a / b).ToArray();
@@ -95,6 +97,55 @@ void Add(string dir, string gc, string mode, string suite)
         }
     }
 }
+// The original Track path has a distinct baseline without the batch API.
+void AnalyzeLifetime()
+{
+    using var samples = File.CreateText(Path.Combine(output, "LifecycleSamples.csv"));
+    using var phases = File.CreateText(Path.Combine(output, "Lifecycle.csv"));
+    using var overlap = File.CreateText(Path.Combine(output, "Writers.csv"));
+    samples.WriteLine("gc,mode,size,policy,round,ns,track,dispose,bytes");
+    phases.WriteLine("gc,mode,size,policy,ns,trackNs,disposeNs,bytes,vsPrior,trackVsPrior,disposeVsPrior,vsDevelopment,trackVsDevelopment,disposeVsDevelopment");
+    overlap.WriteLine("gc,mode,input,policy,pairedRounds,allVsPrior,overlapVsPrior");
+    foreach (string gc in collectors)
+    foreach (string mode in modes)
+    {
+        var dir = Path.Combine(root, "net11.0", gc, mode, "blend");
+        if (!File.Exists(Path.Combine(dir, "cycle.ok"))) throw new InvalidDataException(dir);
+        var data = Read(Path.Combine(dir, "cycle.csv")).ToArray();
+        foreach (var row in data) samples.WriteLine($"{gc},{mode},{string.Join(',',row)}");
+        foreach (int n in new[] {0,1,4,32,33,128,4096})
+        {
+            var rows = data.Where(x => x[0] == n.ToString()).ToLookup(x => x[1]);
+            foreach (string id in ids.Where(x => x != "B").Append("Development"))
+            {
+                double[] Values(string name,int col)
+                {
+                    var rounds = rows[name].OrderBy(x => int.Parse(x[2])).ToArray();
+                    if (!rounds.Select(x => int.Parse(x[2])).SequenceEqual(Enumerable.Range(0,24)))
+                        throw new InvalidDataException(name);
+                    return rounds.Select(x=>double.Parse(x[col])).ToArray();
+                }
+                var ns = Enumerable.Range(3,4).Select(i => Median(Values(id,i)).ToString("F3"));
+                string Changes(string control) => string.Join(',', Enumerable.Range(3,3).Select(i =>
+                    i == 4 && n == 0 ? "" : (100*(Median(Values(id,i).Zip(Values(control,i),(x,y)=>x/y).ToArray())-1)).ToString("F3")));
+                phases.WriteLine($"{gc},{mode},{n},{id},{string.Join(',',ns)},{Changes("Prior")},{Changes("Development")}");
+            }
+        }
+        foreach (var group in Read(Path.Combine(dir,"writers.csv")).GroupBy(x => x[0]))
+        {
+            var prior = group.Where(x=>x[1]=="Prior").ToDictionary(x => x[2]);
+            foreach (string id in ids)
+            {
+                var ratios = group.Where(x=>x[1]==id).Select(x=>(ratio:double.Parse(x[3])/double.Parse(prior[x[2]][3]),
+                    both:x[4]=="True" && prior[x[2]][4]=="True")).ToArray();
+                var matched = ratios.Where(x=>x.both).Select(x=>x.ratio).ToArray();
+                string delta = matched.Length == 0 ? "" : (100*(Median(matched)-1)).ToString("F3");
+                overlap.WriteLine($"{gc},{mode},{group.Key},{id},{matched.Length},{100*(Median(ratios.Select(x=>x.ratio).ToArray())-1):F3},{delta}");
+            }
+        }
+    }
+}
+
 static IEnumerable<string[]> Read(string file) => File.ReadLines(file).Skip(1).Select(s => s.Split(','));
 static string Pct(IEnumerable<double> ratios) => (100 * (Math.Exp(ratios.Average(x => Math.Log(x))) - 1)).ToString("F3");
 static double Median(double[] xs)

@@ -1,0 +1,62 @@
+using TedToolkit.Raii;
+
+// Use only public package APIs, including in the trimmed native executable.
+internal static class RecoveryChecks
+{
+    internal static async Task Run()
+    {
+        await Reenter(false);
+        await Reenter(true);
+        using var first = new Probe();
+        using var bad = new Probe();
+        await Retry(first, bad);
+    }
+
+    private static async Task Reenter(bool pending)
+    {
+        await using var owner = new RaiiTracker(false);
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var blocker = AsyncRaiiGuard.Defer(() => new ValueTask(gate.Task));
+        if (pending) owner.Track(blocker);
+        using var child = new Probe();
+        Task? cleanup = null;
+        child.OnRead = () => cleanup = owner.DisposeAsync().AsTask();
+        try
+        {
+            if (owner.TryTrackRange([child], out int n) || n != 0)
+                throw new Exception("Accepted a guard after reentrant disposal");
+        }
+        catch { gate.TrySetResult(); throw; }
+        gate.SetResult();
+        await cleanup!;
+        if (child.IsDisposed || !owner.IsDisposed) throw new Exception("Reentrant ownership");
+    }
+
+    private static async Task Retry(Probe first, Probe bad)
+    {
+        var retry = new RaiiTracker(false);
+        retry.TrackRange(first, bad, bad);
+        int reads = 0;
+        bad.OnRead = () => { reads++; throw new FormatException(); };
+        try
+        {
+            await retry.DisposeAsync();
+            throw new Exception("Lost getter failure");
+        }
+        catch (FormatException) { }
+        if (!first.IsDisposed || bad.IsDisposed || reads != 1) throw new Exception("Invalid retry set");
+        bad.OnRead = null;
+        // This is an explicit retry after the first release threw.
+#pragma warning disable TAL001
+        await retry.DisposeAsync();
+#pragma warning restore TAL001
+        if (!bad.IsDisposed) throw new Exception("Missed failed guard");
+    }
+
+    private sealed class Probe : RaiiGuard, IRaiiGuard
+    {
+        public Action? OnRead { get; set; }
+        bool IRaiiGuard.IsDisposed { get { OnRead?.Invoke(); return IsDisposed; } }
+        protected override void Exit() { }
+    }
+}

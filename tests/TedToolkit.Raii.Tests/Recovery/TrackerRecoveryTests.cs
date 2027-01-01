@@ -1,0 +1,207 @@
+// -----------------------------------------------------------------------
+// <copyright file="TrackerRecoveryTests.cs" company="TedToolkit">
+// Copyright (c) TedToolkit. All rights reserved.
+// Licensed under the MIT license. See LICENSE file in the project root for full license information.
+// </copyright>
+// -----------------------------------------------------------------------
+
+namespace TedToolkit.Raii.Tests.Recovery;
+
+public sealed class TrackerRecoveryTests
+{
+    [Test]
+    [Arguments(false, 0)]
+    [Arguments(true, 0)]
+    [Arguments(false, 1)]
+    [Arguments(true, 1)]
+    [Arguments(false, 4)]
+    [Arguments(true, 4)]
+    public async Task Getter_Starting_Disposal_Rejects_Live_Item(bool pending, int size)
+    {
+        await using var owner = new RaiiTracker(false);
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var blocker = AsyncRaiiGuard.Defer(() => new ValueTask(gate.Task));
+        using var first = new Child<int>();
+        using var second = new Child<long>();
+        using var third = new Child<double>();
+        using var trigger = new Child<byte>();
+        Task? cleanup = null;
+        trigger.Read = () => cleanup = owner.DisposeAsync().AsTask();
+        if (pending)
+        {
+            owner.Track(blocker);
+        }
+
+        var count = 0;
+        bool accepted;
+        try
+        {
+            accepted = size switch
+            {
+                0 => owner.TryTrack(trigger),
+                1 => owner.TryTrackRange([trigger,], out count),
+                _ => owner.TryTrackRange([first, second, third, trigger,], out count),
+            };
+        }
+        finally
+        {
+            gate.TrySetResult();
+        }
+
+        await cleanup!;
+        await Assert.That(accepted).IsFalse();
+        await Assert.That(count).IsEqualTo(Math.Max(0, size - 1));
+        await Assert.That(trigger.IsDisposed).IsFalse();
+        await Assert.That(first.IsDisposed && second.IsDisposed && third.IsDisposed).IsEqualTo(size == 4);
+    }
+
+    [Test]
+    public async Task Getter_Failure_Retains_One_Weak_Retry_And_Continues_Lifo()
+    {
+        var log = new List<int>();
+        await using var owner = new RaiiTracker();
+        using var first = RaiiGuard.Defer(() => log.Add(1));
+        using var bad = new Child<int>() { Release = () => log.Add(2), };
+        using var last = RaiiGuard.Defer(() => log.Add(3));
+        using var next = RaiiGuard.Defer(() => log.Add(4));
+        owner.TrackRange(first, bad, last);
+        owner.TrackRange(Enumerable.Repeat<IRaiiGuard>(bad, 33).ToArray());
+        var reads = 0;
+        bad.Read = () =>
+        {
+            reads++;
+            throw new InvalidOperationException();
+        };
+        await Assert.That(async () => await owner.DisposeAsync()).Throws<InvalidOperationException>();
+        await Assert.That(reads).IsEqualTo(1);
+        await Assert.That(log.SequenceEqual([3, 1,])).IsTrue();
+        bad.Read = null;
+        await Assert.That(owner.TryTrack(next)).IsTrue();
+        await owner.DisposeAsync();
+        await Assert.That(log.SequenceEqual([3, 1, 4, 2,])).IsTrue();
+    }
+
+    [Test]
+    public async Task Failed_Exit_Does_Not_Require_A_Second_Getter_Read()
+    {
+        await using var owner = new RaiiTracker();
+        using var first = new Child<int>();
+        using var bad = new Child<byte>();
+        bad.Release = () =>
+        {
+            bad.Read = static () => throw new ArgumentException();
+            throw new InvalidOperationException();
+        };
+        owner.TrackRange(first, bad, bad);
+        await Assert.That(async () => await owner.DisposeAsync()).Throws<InvalidOperationException>();
+        await Assert.That(first.IsDisposed).IsTrue();
+        bad.Read = null;
+        bad.Release = null;
+        await owner.DisposeAsync();
+        await Assert.That(bad.IsDisposed).IsTrue();
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Compaction_Getter_Can_Reenter_With_A_Dead_Predecessor(bool dispose)
+    {
+        await using var owner = new RaiiTracker(false);
+        using var removed = new Child<int>();
+        using var trigger = new Child<long>();
+        using var extra = new Child<float>();
+        using var last = new Child<double>();
+        using var live = new Child<byte>();
+        owner.TrackRange(removed, live, trigger);
+        owner.TrackRange(Enumerable.Repeat<IRaiiGuard>(live, 29).ToArray());
+        removed.Dispose();
+        Task? cleanup = null;
+        trigger.Read = () =>
+        {
+            trigger.Read = null;
+            if (dispose)
+            {
+                cleanup = owner.DisposeAsync().AsTask();
+            }
+            else
+            {
+                owner.Track(extra);
+            }
+        };
+        var accepted = owner.TryTrack(last);
+        await (dispose ? cleanup! : owner.DisposeAsync().AsTask());
+        await Assert.That(accepted).IsEqualTo(!dispose);
+        await Assert.That(live.IsDisposed && trigger.IsDisposed).IsTrue();
+        await Assert.That(last.IsDisposed).IsEqualTo(!dispose);
+        await Assert.That(extra.IsDisposed).IsEqualTo(!dispose);
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Throwing_API_Maps_Reentrant_Rejection_To_ObjectDisposedException(bool batch)
+    {
+        await using var owner = new RaiiTracker();
+        using var item = new Child<int>();
+        Task? cleanup = null;
+        item.Read = () => cleanup = owner.DisposeAsync().AsTask();
+        await Assert.That(Register).Throws<ObjectDisposedException>();
+        await cleanup!;
+        await Assert.That(item.IsDisposed).IsFalse();
+
+        void Register()
+        {
+            if (batch)
+            {
+                owner.TrackRange(item);
+            }
+            else
+            {
+                owner.Track(item);
+            }
+        }
+    }
+
+    [Test]
+    public async Task Getter_And_Exit_Failures_Aggregate_And_Retry_In_Lifo_Order()
+    {
+        await using var owner = new RaiiTracker(false);
+        var log = new List<int>();
+        using var first = new Child<int>() { Release = () => log.Add(1), };
+        using var exit = new Child<byte>();
+        using var getter = new Child<float>() { Release = () => log.Add(3), };
+        owner.TrackRange(first, exit, getter);
+        exit.Release = static () => throw new FormatException();
+        getter.Read = static () => throw new InvalidOperationException();
+        var error = await Assert.That(async () => await owner.DisposeAsync()).Throws<AggregateException>();
+        await Assert.That(error!.InnerExceptions.Count).IsEqualTo(2);
+        await Assert.That(error.InnerExceptions[0] is InvalidOperationException).IsTrue();
+        await Assert.That(error.InnerExceptions[1] is FormatException).IsTrue();
+        await Assert.That(log.SequenceEqual([1,])).IsTrue();
+        getter.Read = null;
+        exit.Release = () => log.Add(2);
+        await owner.DisposeAsync();
+        await Assert.That(log.SequenceEqual([1, 3, 2,])).IsTrue();
+    }
+
+    private sealed class Child<T> : RaiiGuard, IRaiiGuard
+    {
+        public Action? Read { get; set; }
+
+        public Action? Release { get; set; }
+
+        bool IRaiiGuard.IsDisposed
+        {
+            get
+            {
+                Read?.Invoke();
+                return IsDisposed;
+            }
+        }
+
+        protected override void Exit()
+        {
+            Release?.Invoke();
+        }
+    }
+}

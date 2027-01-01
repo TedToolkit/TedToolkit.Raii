@@ -96,83 +96,79 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     /// </summary>
     /// <returns>A <see cref="ValueTask"/> representing the asynchronous cleanup operation.</returns>
     /// <exception cref="AggregateException">More than one tracked guard threw an exception during disposal.</exception>
-    [SuppressMessage(
-        "Design",
-        "CA1031:Do not catch general exception types",
-        Justification = "Every tracked guard must still be disposed; exceptions are collected and rethrown.")]
-    protected override async ValueTask ExitAsync()
+    protected override ValueTask ExitAsync()
     {
-        // Wait for any registration that saw Active. The base guard rejects new ones until this attempt ends.
         int count;
         lock (_entries)
         {
+            // A getter may re-enter this monitor. Close the write side before any
+            // child can suspend cleanup, including during a compaction scan.
             count = _count;
+            _count = -1;
+            _compactionThreshold = INITIAL_COMPACTION_THRESHOLD;
         }
 
+        if (count == 0)
+        {
+            _entries.Dispose();
+            return default;
+        }
+
+        return ReleaseAsync(count);
+    }
+
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "Each failed child is retained once for retry while cleanup continues.")]
+    [TedToolkit.Annotations.Lifetime.Release]
+    private async ValueTask ReleaseAsync(int count)
+    {
         List<Exception>? exceptions = null;
         List<int>? failed = null;
-        try
+        for (var i = count - 1; i >= 0; i--)
         {
-            for (var i = count - 1; i >= 0; i--)
+            var guard = _entries.GetTarget(i);
+            if (guard is null || (failed is not null && _entries.Contains(failed, guard)))
             {
-                if (_entries.GetTarget(i) is not { IsDisposed: false, } guard)
+                continue;
+            }
+
+            try
+            {
+                if (guard.IsDisposed)
                 {
                     continue;
                 }
 
-                if (failed is not null && _entries.Contains(failed, guard))
+                if (guard is IAsyncDisposable asyncDisposable)
                 {
-                    continue;
+                    await asyncDisposable.DisposeAsync().ConfigureAwait(false);
                 }
-
-                try
+                else if (guard is IDisposable disposable)
                 {
-                    if (guard is IAsyncDisposable asyncDisposable)
-                    {
-                        await asyncDisposable.DisposeAsync().ConfigureAwait(false);
-                    }
-                    else if (guard is IDisposable disposable)
-                    {
-                        disposable.Dispose();
-                    }
-                }
-                catch (Exception exception)
-                {
-                    (exceptions ??= []).Add(exception);
-                    if (!guard.IsDisposed)
-                    {
-                        (failed ??= []).Add(i);
-                    }
+                    disposable.Dispose();
                 }
             }
-        }
-        catch
-        {
-            _count = -1;
-            _entries.Dispose();
-            throw;
+            catch (Exception exception)
+            {
+                // Reading the getter here could throw again and mask the original error.
+                (exceptions ??= []).Add(exception);
+                (failed ??= []).Add(i);
+            }
         }
 
-        if (exceptions is null)
+        if (failed is null)
         {
-            _entries.RecyclePrimary(_count);
-            _count = -1;
+            _entries.RecyclePrimary(count);
             _entries.Dispose();
             return;
         }
 
-        if (failed is not null)
-        {
-            _entries.Compact(ref _count, failed);
-        }
-        else
-        {
-            _entries.RecyclePrimary(_count);
-            _count = -1;
-            _entries.Dispose();
-        }
-
-        if (exceptions.Count == 1)
+        // Publish only after the weak retry list is complete. The base resets
+        // State to Active when this attempt propagates its exception.
+        Volatile.Write(ref _count, _entries.Compact(count, failed));
+        if (exceptions!.Count == 1)
         {
             ExceptionDispatchInfo.Capture(exceptions[0]).Throw();
         }
@@ -267,7 +263,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                     bool skip;
                     if (guard is RaiiGuard.DeferredGuard<Action> sync)
                     {
-                        if (State != RaiiGuardState.Active || _count < 0)
+                        if (State != RaiiGuardState.Active)
                         {
                             return false;
                         }
@@ -276,7 +272,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                     }
                     else if (guard is AsyncRaiiGuard.DeferredGuard<Func<ValueTask>> asyncGuard)
                     {
-                        if (State != RaiiGuardState.Active || _count < 0)
+                        if (State != RaiiGuardState.Active)
                         {
                             return false;
                         }
@@ -325,7 +321,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                         }
 
                         // Disposal publishes its state before it waits for this monitor.
-                        if (State != RaiiGuardState.Active || _count < 0)
+                        if (State != RaiiGuardState.Active)
                         {
                             return false;
                         }
@@ -333,9 +329,9 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                         skip = ReferenceEquals(guard, this) || guard.IsDisposed;
                     }
 
-                    if (!skip)
+                    if (!skip && !TryAppendLocked(guard))
                     {
-                        AppendLiveLocked(guard);
+                        return false;
                     }
 
                     processedCount++;
@@ -397,7 +393,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private bool TryTrackLocked(IRaiiGuard guard)
     {
-        if (State != RaiiGuardState.Active || _count < 0)
+        if (State != RaiiGuardState.Active)
         {
             return false;
         }
@@ -407,34 +403,83 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             return true;
         }
 
-        AppendLiveLocked(guard);
-        return true;
+        return TryAppendLocked(guard);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void AppendLiveLocked(IRaiiGuard guard)
+    private bool TryAppendLocked(IRaiiGuard guard)
     {
-        if (_count < _compactionThreshold && _entries.TryReuse(_count, guard))
+        // A negative count also takes the slow path after a reentrant getter.
+        var index = Volatile.Read(ref _count);
+        if ((uint)index >= (uint)_compactionThreshold)
         {
-            _count++;
-            return;
+            if (index < 0 || !CompactLocked())
+            {
+                return false;
+            }
+
+            index = _count;
         }
 
-        AppendCold(guard);
+        if (!_entries.TryReuse(index, guard))
+        {
+            _entries.Add(index, guard);
+        }
+
+        _count++;
+        return true;
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private void AppendCold(IRaiiGuard guard)
+    private bool CompactLocked()
     {
-        if (_count >= _compactionThreshold)
+        // Nested registrations can append, but must not start another scan.
+        // Keep the handles dense until the last user getter has returned.
+        var count = _count;
+        var nextThreshold = _compactionThreshold;
+        _compactionThreshold = int.MaxValue;
+        try
         {
-            _entries.Compact(ref _count);
-            var doubled = _count <= int.MaxValue / 2 ? _count * 2 : int.MaxValue;
-            _compactionThreshold = Math.Max(INITIAL_COMPACTION_THRESHOLD, doubled);
-        }
+            var holes = false;
+            for (var i = 0; i < count; i++)
+            {
+                var guard = _entries.GetTarget(i);
+                if (guard is null)
+                {
+                    holes = true;
+                    continue;
+                }
 
-        _entries.Add(_count, guard);
-        _count++;
+                var disposed = guard.IsDisposed;
+                if (Volatile.Read(ref _compactionThreshold) != int.MaxValue)
+                {
+                    // A reentrant disposal took ownership, even if it later failed.
+                    return false;
+                }
+
+                if (disposed)
+                {
+                    _entries.Clear(i);
+                    holes = true;
+                }
+            }
+
+            if (holes)
+            {
+                _count = _entries.Compact(_count);
+            }
+
+            var doubled = _count <= int.MaxValue / 2 ? _count * 2 : int.MaxValue;
+            nextThreshold = Math.Max(INITIAL_COMPACTION_THRESHOLD, doubled);
+            return true;
+        }
+        finally
+        {
+            if (_compactionThreshold == int.MaxValue)
+            {
+                _compactionThreshold = nextThreshold;
+            }
+        }
     }
 
     /// <summary>
@@ -497,6 +542,10 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             {
                 _cache ??= new();
                 (_handles, _cache._handles) = (_cache._handles, _handles);
+                if (TryReuse(index, guard))
+                {
+                    return;
+                }
             }
 
             if (index == _handles.Length)
@@ -504,16 +553,19 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                 Array.Resize(ref _handles, Math.Max(4, index * 2));
             }
 
-            // Recycled arrays and compaction can both leave a reusable slot.
-            if (TryReuse(index, guard))
-            {
-                return;
-            }
-
 #if NET10_0_OR_GREATER
             _handles[index] = new(guard, trackResurrection: false);
 #else
             _handles[index] = GCHandle.Alloc(guard, GCHandleType.Weak);
+#endif
+        }
+
+        public void Clear(int index)
+        {
+#if NET10_0_OR_GREATER
+            Slot(index).SetTarget(null!);
+#else
+            Slot(index).Target = null;
 #endif
         }
 
@@ -541,48 +593,38 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             return false;
         }
 
-        public void Compact(ref int count, List<int>? failed = null)
+        public int Compact(int count, List<int>? failed = null)
         {
-            // Failures were recorded in descending order. Keep their original handles in registration order.
+            // No callbacks while moving or freeing handles. Failed indices
+            // are in descending order, so walk that list backwards.
             var retry = (failed?.Count ?? 0) - 1;
             var kept = 0;
-            var read = 0;
-            try
+            for (var read = 0; read < count; read++)
             {
-                for (; read < count; read++)
-                {
-                    var keep = failed is null
-                        ? GetTarget(read) is { IsDisposed: false, }
-                        : retry >= 0 && failed[retry] == read;
-                    if (keep)
-                    {
-                        Move(read, kept++);
-                        retry--;
-                    }
-                    else
-                    {
-#if NET10_0_OR_GREATER
-                        Slot(read).Dispose();
-#else
-                        Slot(read).Free();
-#endif
-                    }
-                }
-            }
-            finally
-            {
-                // Preserve the unread suffix even if a custom IsDisposed getter throws.
-                for (; read < count; read++)
+                var keep = failed is null
+                    ? GetTarget(read) is not null
+                    : retry >= 0 && failed[retry] == read;
+                if (keep)
                 {
                     Move(read, kept++);
+                    retry--;
                 }
-
-                count = kept;
-                if (kept <= PRIMARY_CAPACITY && _overflow.Length != 0)
+                else
                 {
-                    DropOverflow();
+#if NET10_0_OR_GREATER
+                    Slot(read).Dispose();
+#else
+                    Slot(read).Free();
+#endif
                 }
             }
+
+            if (kept <= PRIMARY_CAPACITY && _overflow.Length != 0)
+            {
+                DropOverflow();
+            }
+
+            return kept;
         }
 
         public void RecyclePrimary(int count)
@@ -609,7 +651,11 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 
         public void Dispose()
         {
-            ReleaseHandles();
+            if (_handles.Length != 0 || _overflow.Length != 0)
+            {
+                ReleaseHandles();
+            }
+
             GC.SuppressFinalize(this);
         }
 
