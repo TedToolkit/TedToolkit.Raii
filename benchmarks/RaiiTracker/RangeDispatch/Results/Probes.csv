@@ -1,0 +1,5 @@
+gc,probe,sha256,outcome
+server,Audit,4B657782CB3E73214ECD642D2FF80354667A27A4D176F25A8F64E737CAB8CF18,"Verified 192 compaction cases"
+server,Race,8E8E99B1F9C940868D84108A075A17D4D2C6C9C55FF1F8517FA198AD8DA80437,"Retry publication -1 to 1, overwrite trapped = False, retry passed"
+workstation,Audit,9CB2C4E5A933F55597C7A508ABA4A108BE6102C18E0873BF41204FF40998C565,"Verified 192 compaction cases"
+workstation,Race,01654AA1B29EC9FE16A4BB5749B881CC8582658A334475DA3220FA8E8C48E291,"Retry publication -1 to 1, overwrite trapped = False, retry passed"

@@ -1,0 +1,16 @@
+policy,minPairedRounds,cells,subsetPct,allSameCellsPct
+B,1,119,0.000,0.000
+B,8,79,0.000,0.000
+B,16,23,0.000,0.000
+Exit2Split,1,108,-2.612,-1.136
+Exit2Split,8,39,-1.114,0.108
+Exit2Split,16,4,-0.842,-0.886
+Duo,1,103,-6.714,-3.449
+Duo,8,35,-3.135,-2.752
+Duo,16,5,-7.523,-7.012
+EarlyInline,1,108,-7.124,-4.135
+EarlyInline,8,31,-3.857,-4.330
+EarlyInline,16,3,-6.907,-6.686
+Package,1,106,-0.873,-3.950
+Package,8,39,-3.691,-3.978
+Package,16,5,-4.068,-3.790

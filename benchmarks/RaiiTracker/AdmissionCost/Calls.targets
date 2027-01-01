@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup><CallsGenerator>$(MSBuildThisFileDirectory)../LoopLayout/Calls.ps1</CallsGenerator></PropertyGroup>
+  <ItemGroup><Compile Include="$(IntermediateOutputPath)Calls.g.cs" /></ItemGroup>
+  <Target Name="GenerateDirect" BeforeTargets="CoreCompile" Inputs="$(CallsGenerator);$(MSBuildProjectDirectory)/../Policies.ps1;$(MSBuildThisFileDirectory)../Validation/Calls.ps1" Outputs="$(IntermediateOutputPath)Calls.g.cs">
+    <Exec Command="pwsh -NoProfile -File &quot;$(CallsGenerator)&quot; -Lab &quot;$(MSBuildProjectDirectory)/..&quot; -FilePath &quot;$(IntermediateOutputPath)Calls.g.cs&quot;" />
+  </Target>
+</Project>

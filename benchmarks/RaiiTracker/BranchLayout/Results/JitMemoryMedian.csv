@@ -1,0 +1,13 @@
+mode,id,heap,workingSet,privateBytes
+server-off,Before,240560,59289600,46751744
+server-off,Eager,240560,58558464,46655488
+server-off,Package,240568,58372096,46227456
+server-on,Before,240864,66478080,53739520
+server-on,Eager,240864,61640704,48799744
+server-on,Package,240872,62640128,50065408
+workstation-off,Before,240560,47986688,27650048
+workstation-off,Eager,240560,48064512,27785216
+workstation-off,Package,240568,47986688,27625472
+workstation-on,Before,240864,50610176,30042112
+workstation-on,Eager,240864,50380800,29839360
+workstation-on,Package,240872,50475008,29886464

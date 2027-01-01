@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net11.0</TargetFrameworks>
+    <TieredCompilation>false</TieredCompilation>
+    <!-- These prototypes deliberately share children across four trackers and time release manually. -->
+    <RunAnalyzers>false</RunAnalyzers>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/TedToolkit.Raii/TedToolkit.Raii.csproj" />
+    <Compile Include="obj/prototypes/*.cs" />
+  </ItemGroup>
+</Project>

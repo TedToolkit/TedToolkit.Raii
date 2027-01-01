@@ -1,0 +1,504 @@
+B80305A6078E3968DCDD65E3EBC8892C2F3879B1C366654DE2E16FFBFFC6A288
+Plain,Poly,L2,0,803645.996094,132152
+
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+ARR 4097
+(00007ff7`a00c7d70)   Native!__Array<S_P_CoreLib_System_Runtime_CompilerServices_GenericCache_2_Entry<S_P_CoreLib_System_Runtime_CachedInterfaceDispatch_Key__IntPtr>>::`vftable'   |  (00007ff7`a00c7df8)   Native!__Array<S_P_CoreLib_System_Collections_Generic_LowLevelDictionary_2_Entry<S_P_CoreLib_Internal_Runtime_CompilerServices_FunctionPointerOps_GenericMethodDescriptorInfo__IntPtr>>::`vftable'
+Exact matches:
+00007ff7`a00c7d70  e0020020 00000018
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf8c8 00007ff7`9ff8e8ff     Native!RhpNewArrayFast
+000000d4`7d3bf8d0 00007ff7`9ff8eb15     Native!S_P_CoreLib_System_Runtime_CompilerServices_GenericCache_2<S_P_CoreLib_System_Runtime_CachedInterfaceDispatch_Key__IntPtr>__CreateCacheTable+0x2f
+000000d4`7d3bf910 00007ff7`9ff4171a     Native!S_P_CoreLib_System_Runtime_CompilerServices_GenericCache_2<S_P_CoreLib_System_Runtime_CachedInterfaceDispatch_Key__IntPtr>__TrySet+0x155
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__UpdateDispatchCellCache+0x3a
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+000000d4`7d3bfbf0 00007ff7`9fed47a9     Native!Native_Shift__Run+0x39f
+000000d4`7d3bfca0 00007ff7`9ff9f179     Native!Native_Program___Main__+0x4a9
+000000d4`7d3bfd30 00007ff7`a004d4ef     Native!Native__Module___StartupCodeMain+0xf9
+(Inline Function) --------`--------     Native!invoke_main+0x22
+000000d4`7d3bfd80 00007ff9`2062dda7     Native!__scrt_common_main_seh+0x10f
+000000d4`7d3bfdc0 00007ff9`208f9c6c     KERNEL32!BaseThreadInitThunk+0x17
+000000d4`7d3bfdf0 00000000`00000000     ntdll!RtlUserThreadStart+0x2c
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+CID 00007ff7a0122ec0
+OBJ 00007ff7a00a2d00
+00007ff7`a00a2d00  50000000 00000020
+(00007ff7`a00a2d00)   Native!S_P_CoreLib_Internal_NativeFormat_NativeReader::`vftable'   |  (00007ff7`a00a2d38)   Native!Boxed_S_P_CoreLib_Internal_Runtime_TypeManagerHandle::`vftable'
+Exact matches:
+Child-SP          RetAddr               Call Site
+000000d4`7d3bf7a8 00007ff7`9ff4b3f0     Native!RhpNewFast
+000000d4`7d3bf7b0 00007ff7`9ff4b10e     Native!S_P_CoreLib_Internal_Runtime_Dispatch__GetDispatchCellInfo+0xb0
+000000d4`7d3bf860 00007ff7`9ff4b0bc     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveStaticInterfaceDispatch+0x3e
+000000d4`7d3bf8e0 00007ff7`9ff416b4     Native!S_P_CoreLib_Internal_Runtime_Dispatch__ResolveDispatch+0x17c
+000000d4`7d3bf980 00007ff7`9ffd0077     Native!S_P_CoreLib_System_Runtime_CachedInterfaceDispatch__RhpCidResolve_Worker+0x34
+000000d4`7d3bf9c0 00007ff7`9ff76411     Native!ReturnFromUniversalTransitionTailCall
+000000d4`7d3bfa40 00007ff7`9fef42ea     Native!Variants_TedToolkit_Raii_L2Tracker__TryTrackRangeCore+0x131
+000000d4`7d3bfac0 00007ff7`9fed5895     Native!Native_Calls__L2_Array0+0x5a
+000000d4`7d3bfb10 00007ff7`9fed555f     Native!Native_Shift___Run_g__Sample_6_2+0x195
+

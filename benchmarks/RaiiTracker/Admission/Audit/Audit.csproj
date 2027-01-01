@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net11.0</TargetFrameworks>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Sources>../../../../src/TedToolkit.Raii</Sources>
+    <RunAnalyzers>false</RunAnalyzers>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Sources)/*.cs" Exclude="$(Sources)/RaiiTracker.cs;$(Sources)/RaiiGuard.cs;$(Sources)/AsyncRaiiGuard.cs"/>
+    <Compile Include="../Cases.cs;../Variants/Probe.cs;../../Validation/Data.cs"/>
+    <PackageReference Include="TedToolkit.Annotations.Lifetime"/>
+  </ItemGroup>
+  <Import Project="../Calls.targets"/>
+  <Target Name="Instrument" BeforeTargets="CoreCompile">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/Instrument.ps1&quot; -Destination &quot;$(IntermediateOutputPath)matrix&quot;" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)matrix/B.g.cs;$(IntermediateOutputPath)matrix/Entry.g.cs;$(IntermediateOutputPath)matrix/*RaiiGuard.g.cs;$(IntermediateOutputPath)matrix/Admission/*.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net11.0</TargetFrameworks>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IlcGenerateMapFile>true</IlcGenerateMapFile>
+    <TrackerType Condition="'$(TrackerType)'==''">RaiiTracker</TrackerType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="TedToolkit.Raii.$(TrackerType)" Alias="Candidate" />
+    <ProjectReference Include="../Variants/Variants.csproj" Condition="'$(MeasuredVariants)'==''" />
+    <Reference Include="Variants" Condition="'$(MeasuredVariants)'!=''" HintPath="$(MeasuredVariants)" />
+  </ItemGroup>
+</Project>

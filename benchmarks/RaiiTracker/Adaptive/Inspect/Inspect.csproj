@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RunAnalyzers>false</RunAnalyzers></PropertyGroup>
+  <ItemGroup><Compile Include="../../Reuse/Inspect/Program.cs"/>
+    <Reference Include="Variants" Condition="'$(MeasuredRoot)'!=''" HintPath="$(MeasuredRoot)/bin/$(TargetFramework)/Variants.dll"/>
+    <ProjectReference Include="../Variants/Variants.csproj" Condition="'$(MeasuredRoot)'==''" />
+  </ItemGroup>
+</Project>

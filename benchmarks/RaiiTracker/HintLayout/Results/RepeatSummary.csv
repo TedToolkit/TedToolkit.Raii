@@ -1,0 +1,7 @@
+mode,warm,warmPlain,writers,writersPlain
+server-native,1.503,5.405,-0.023,-1.992
+server-off,1.158,2.804,0.994,-0.615
+server-on,2.592,-0.555,1.078,-0.277
+workstation-native,-1.928,2.714,-0.55,2.259
+workstation-off,0.382,-0.001,1.609,2.155
+workstation-on,1.146,-0.742,0.132,2.038

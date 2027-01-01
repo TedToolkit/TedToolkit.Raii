@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <DefineConstants>$(DefineConstants);NATIVE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Negative cases deliberately abandon and re-dispose guards. Keep Native AOT analyzers enabled. -->
+    <ProjectReference Include="../Variants/Variants.csproj"/>
+    <Compile Include="../*.cs" Exclude="../Bdn.cs;../ReflectionChecks.cs"/>
+  </ItemGroup>
+  <Import Project="../Calls.targets"/>
+  <Target Name="ExcludeLifetimeAnalyzerForNegativeProbes" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Analyzer.Filename)' == 'TedToolkit.Annotations.Lifetime.Analyzer'" />
+    </ItemGroup>
+  </Target>
+</Project>

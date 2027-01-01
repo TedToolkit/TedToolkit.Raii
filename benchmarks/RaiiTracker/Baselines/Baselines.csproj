@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Use the same guard sources as the current library and compile only one tracker. -->
+  <PropertyGroup>
+    <TargetFrameworks Condition="'$(LockExperiment)' == 'true'">net9.0;net10.0;net11.0</TargetFrameworks>
+    <OutputType>Library</OutputType>
+    <AssemblyName>TedToolkit.Raii</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TrackerSource Condition="'$(TrackerSource)' == ''">D3.cs</TrackerSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../src/TedToolkit.Raii/*.cs" Exclude="../../../src/TedToolkit.Raii/RaiiTracker.cs" />
+    <Compile Include="$(TrackerSource)" />
+    <PackageReference Include="TedToolkit.Annotations.Lifetime" />
+  </ItemGroup>
+</Project>

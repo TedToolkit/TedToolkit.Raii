@@ -1,0 +1,687 @@
+gc,mode,policy,warm,pc,method,kind,target,instruction,previous
+server,native,B,ABThenPair,00007ff6569c2b15,Measure,exact,70006500650044,"cmp     qword ptr [r14+0Ch],rcx","mov rcx,70006500650044h"
+server,native,B,ABThenPair,00007ff6569c3072,Measure,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff656a04280),"lea     rcx,[Native!S_P_CoreLib_System_Threading_Tasks_Task::vftable' (00007ff656b3c368)]"
+server,native,B,ABThenPair,00007ff6569c308c,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff656a6c960),"lea     r11,[Native!_DispatchCell_S_P_CoreLib_System_Threading_Tasks_Sources_IValueTaskSource__GetResult_Native_Program__Measure (00007ff656bb5be0)]"
+server,native,B,ABThenPair,00007ff6569c3100,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff656a6c960),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Native_Program__Measure (00007ff656bb5df0)]"
+server,native,B,ABThenPair,00007ff656a3460f,TryTrackRangeCore,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff656a04280),"lea     rcx,[Native!Variants_TedToolkit_Raii_RaiiGuard::vftable' (00007ff656b44ca8)]"
+server,native,B,ABThenPair,00007ff656a34624,TryTrackRangeCore,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff656a04280),"lea     rcx,[Native!Variants_TedToolkit_Raii_AsyncRaiiGuard::vftable' (00007ff656b44c30)]"
+server,native,B,ABThenPair,00007ff656a34660,TryTrackRangeCore,interface,,call    Native!RhpInterfaceDispatch (00007ff656a6c960),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Variants_TedToolkit_Raii_RaiiTracker__TryTrackRangeCore (00007ff656bb5e00)]"
+server,native,B,ABThenPair,00007ff656a34719,TryTrackRangeCore,end,,inc     dword ptr [rbx+18h],call    Native!Variants_TedToolkit_Raii_RaiiTracker_GuardEntries__AddOverflow (00007ff656a34ef0)
+server,native,Duo,ABThenPair,00007ff7864c2b15,Measure,exact,70006500650044,"cmp     qword ptr [r14+0Ch],rcx","mov rcx,70006500650044h"
+server,native,Duo,ABThenPair,00007ff7864c3060,Measure,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff786504260),"lea     rcx,[Native!S_P_CoreLib_System_Threading_Tasks_Task::vftable' (00007ff78663c380)]"
+server,native,Duo,ABThenPair,00007ff7864c307a,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff78656c960),"lea     r11,[Native!_DispatchCell_S_P_CoreLib_System_Threading_Tasks_Sources_IValueTaskSource__GetResult_Native_Program__Measure (00007ff7866b5be0)]"
+server,native,Duo,ABThenPair,00007ff7864c30ee,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff78656c960),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Native_Program__Measure (00007ff7866b5df0)]"
+server,native,Duo,ABThenPair,00007ff786534909,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff786504260),"lea     rcx,[Native!Variants_TedToolkit_Raii_RaiiGuard::vftable' (00007ff786644c50)]"
+server,native,Duo,ABThenPair,00007ff78653491d,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff786504260),"lea     rcx,[Native!Variants_TedToolkit_Raii_AsyncRaiiGuard::vftable' (00007ff786644bd8)]"
+server,native,Duo,ABThenPair,00007ff786534955,GenericRange,interface,,call    Native!RhpInterfaceDispatch (00007ff78656c960),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Variants_TedToolkit_Raii_DuoTracker__GenericRange (00007ff7866b5e00)]"
+server,native,Duo,ABThenPair,00007ff786534a07,GenericRange,end,,inc     dword ptr [rbx+18h],call    Native!Variants_TedToolkit_Raii_DuoTracker_GuardEntries__AddOverflow (00007ff786535350)
+server,native,Eager,ABThenPair,00007ff7af2c2b15,Measure,exact,70006500650044,"cmp     qword ptr [r14+0Ch],rcx","mov rcx,70006500650044h"
+server,native,Eager,ABThenPair,00007ff7af2c3060,Measure,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff7af304260),"lea     rcx,[Native!S_P_CoreLib_System_Threading_Tasks_Task::vftable' (00007ff7af43c390)]"
+server,native,Eager,ABThenPair,00007ff7af2c307a,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff7af36c9c0),"lea     r11,[Native!_DispatchCell_S_P_CoreLib_System_Threading_Tasks_Sources_IValueTaskSource__GetResult_Native_Program__Measure (00007ff7af4b5be0)]"
+server,native,Eager,ABThenPair,00007ff7af2c30ee,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff7af36c9c0),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Native_Program__Measure (00007ff7af4b5df0)]"
+server,native,Eager,ABThenPair,00007ff7af33490c,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff7af304260),"lea     rcx,[Native!Variants_TedToolkit_Raii_RaiiGuard::vftable' (00007ff7af444c60)]"
+server,native,Eager,ABThenPair,00007ff7af334920,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff7af304260),"lea     rcx,[Native!Variants_TedToolkit_Raii_AsyncRaiiGuard::vftable' (00007ff7af444be8)]"
+server,native,Eager,ABThenPair,00007ff7af33494e,GenericRange,interface,,call    Native!RhpInterfaceDispatch (00007ff7af36c9c0),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Variants_TedToolkit_Raii_EagerTracker__GenericRange (00007ff7af4b5e00)]"
+server,native,Eager,ABThenPair,00007ff7af334a0e,GenericRange,end,,"mov     dword ptr [rbx+18h],eax","lea     eax,[r12+1]"
+server,native,Package,ABThenPair,00007ff71a1f2b15,Measure,exact,70006500650044,"cmp     qword ptr [r14+0Ch],rcx","mov rcx,70006500650044h"
+server,native,Package,ABThenPair,00007ff71a1f3060,Measure,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff71a234260),"lea     rcx,[Native!S_P_CoreLib_System_Threading_Tasks_Task::vftable' (00007ff71a36c398)]"
+server,native,Package,ABThenPair,00007ff71a1f307a,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff71a29c9e0),"lea     r11,[Native!_DispatchCell_S_P_CoreLib_System_Threading_Tasks_Sources_IValueTaskSource__GetResult_Native_Program__Measure (00007ff71a3e5be0)]"
+server,native,Package,ABThenPair,00007ff71a1f30ee,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff71a29c9e0),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Native_Program__Measure (00007ff71a3e5df0)]"
+server,native,Package,ABThenPair,00007ff71a2649a9,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff71a234260),"lea     rcx,[Native!Variants_TedToolkit_Raii_RaiiGuard::vftable' (00007ff71a374c68)]"
+server,native,Package,ABThenPair,00007ff71a2649bd,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff71a234260),"lea     rcx,[Native!Variants_TedToolkit_Raii_AsyncRaiiGuard::vftable' (00007ff71a374bf0)]"
+server,native,Package,ABThenPair,00007ff71a2649e7,GenericRange,interface,,call    Native!RhpInterfaceDispatch (00007ff71a29c9e0),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Variants_TedToolkit_Raii_PackageTracker__GenericRange (00007ff71a3e5e00)]"
+server,native,Package,ABThenPair,00007ff71a264a40,GenericRange,end,,inc     dword ptr [rbx+18h],call    Native!Variants_TedToolkit_Raii_PackageTracker_GuardEntries__Add (00007ff71a2650c0)
+server,native,Prior,ABThenPair,00007ff7f4022b15,Measure,exact,70006500650044,"cmp     qword ptr [r14+0Ch],rcx","mov rcx,70006500650044h"
+server,native,Prior,ABThenPair,00007ff7f4023060,Measure,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff7f4064260),"lea     rcx,[Native!S_P_CoreLib_System_Threading_Tasks_Task::vftable' (00007ff7f419c388)]"
+server,native,Prior,ABThenPair,00007ff7f402307a,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff7f40cc9c0),"lea     r11,[Native!_DispatchCell_S_P_CoreLib_System_Threading_Tasks_Sources_IValueTaskSource__GetResult_Native_Program__Measure (00007ff7f4215be0)]"
+server,native,Prior,ABThenPair,00007ff7f40230ee,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff7f40cc9c0),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Native_Program__Measure (00007ff7f4215df0)]"
+server,native,Prior,ABThenPair,00007ff7f4094909,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff7f4064260),"lea     rcx,[Native!Variants_TedToolkit_Raii_RaiiGuard::vftable' (00007ff7f41a4c58)]"
+server,native,Prior,ABThenPair,00007ff7f409491d,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff7f4064260),"lea     rcx,[Native!Variants_TedToolkit_Raii_AsyncRaiiGuard::vftable' (00007ff7f41a4be0)]"
+server,native,Prior,ABThenPair,00007ff7f4094951,GenericRange,interface,,call    Native!RhpInterfaceDispatch (00007ff7f40cc9c0),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Variants_TedToolkit_Raii_PriorTracker__GenericRange (00007ff7f4215e00)]"
+server,native,Prior,ABThenPair,00007ff7f4094992,GenericRange,end,,inc     dword ptr [rbx+18h],call    Native!RhHandleSet (00007ff7f40cb7d0)
+server,native,Prior,ABThenPair,00007ff7f4094ac9,AppendCold,end,,inc     dword ptr [rbx+18h],call    Native!Variants_TedToolkit_Raii_PriorTracker_GuardEntries__Add (00007ff7f4094f40)
+server,native,Split,ABThenPair,00007ff692882b15,Measure,exact,70006500650044,"cmp     qword ptr [r14+0Ch],rcx","mov rcx,70006500650044h"
+server,native,Split,ABThenPair,00007ff692883027,Measure,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff6928c4220),"lea     rcx,[Native!S_P_CoreLib_System_Threading_Tasks_Task::vftable' (00007ff6929fc3c0)]"
+server,native,Split,ABThenPair,00007ff692883041,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff69292ca00),"lea     r11,[Native!_DispatchCell_S_P_CoreLib_System_Threading_Tasks_Sources_IValueTaskSource__GetResult_Native_Program__Measure (00007ff692a75be0)]"
+server,native,Split,ABThenPair,00007ff6928830b5,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff69292ca00),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Native_Program__Measure (00007ff692a75df0)]"
+server,native,Split,ABThenPair,00007ff6928f48cd,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff6928c4220),"lea     rcx,[Native!Variants_TedToolkit_Raii_RaiiGuard::vftable' (00007ff692a04c90)]"
+server,native,Split,ABThenPair,00007ff6928f48e1,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff6928c4220),"lea     rcx,[Native!Variants_TedToolkit_Raii_AsyncRaiiGuard::vftable' (00007ff692a04c18)]"
+server,native,Split,ABThenPair,00007ff6928f490f,GenericRange,interface,,call    Native!RhpInterfaceDispatch (00007ff69292ca00),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Variants_TedToolkit_Raii_SplitTracker__GenericRange (00007ff692a75e00)]"
+server,native,Split,ABThenPair,00007ff6928f49c2,GenericRange,end,,"mov     dword ptr [rbx+18h],eax","lea     eax,[r12+1]"
+server,off,B,ABThenPair,00007ff850419a7b,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E01D0h"
+server,off,B,ABThenPair,00007ff850419b24,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff8505ee568]
+server,off,B,ABThenPair,00007ff85041ce92,TryTrackRangeCore,classes,,call    00007ff8503f2ba0,"mov rcx,7FF85066DA00h"
+server,off,B,ABThenPair,00007ff85041ceaa,TryTrackRangeCore,classes,,call    00007ff8503f2ba0,"mov rcx,7FF85060E408h"
+server,off,B,ABThenPair,00007ff85041cee9,TryTrackRangeCore,interface,,call    qword ptr [r11],"mov r11,7FF8502E0268h"
+server,off,B,ABThenPair,00007ff85041cfa8,TryTrackRangeCore,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,off,Duo,ABThenPair,00007ff850439e0c,AppendLiveLocked,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff85060e028]
+server,off,Duo,ABThenPair,00007ff85043d1f7,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF850300268h"
+server,off,Duo,ABThenPair,00007ff85043d332,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,off,Duo,ABThenPair,00007ff85043d36b,OptimizedRange,exact,7FF8506AD670,"cmp     rcx,r10","mov r10,7FF8506AD670h"
+server,off,Duo,ABThenPair,00007ff85043d37e,OptimizedRange,exact,7FF8506ADB30,"cmp     rcx,r10","mov r10,7FF8506ADB30h"
+server,off,Duo,ABThenPair,00007ff85043d3b4,OptimizedRange,classes,,call    00007ff850412ba0,"mov rcx,7FF85068A848h"
+server,off,Duo,ABThenPair,00007ff85043d3cc,OptimizedRange,classes,,call    00007ff850412ba0,"mov rcx,7FF85062E380h"
+server,off,Duo,ABThenPair,00007ff85043f8db,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8503002A8h"
+server,off,Duo,ABThenPair,00007ff85043f984,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff85060e028]
+server,off,Duo,ABThenPair,00007ff850441d8c,RemainingLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,off,Duo,ABThenPair,00007ff850441dca,RemainingLocked,classes,,call    00007ff850412ba0,"mov rcx,7FF85068A848h"
+server,off,Duo,ABThenPair,00007ff850441de1,RemainingLocked,classes,,call    00007ff850412ba0,"mov rcx,7FF85062E380h"
+server,off,Duo,ABThenPair,00007ff850441e24,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF850300320h"
+server,off,Eager,ABThenPair,00007ff850449b7d,TryAppendLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+server,off,Eager,ABThenPair,00007ff85044cf59,OptimizedRange,classes,,call    00007ff850422ba0,"mov rcx,7FF85069D920h"
+server,off,Eager,ABThenPair,00007ff85044cf71,OptimizedRange,classes,,call    00007ff850422ba0,"mov rcx,7FF8506550B8h"
+server,off,Eager,ABThenPair,00007ff85044cfd9,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF850310260h"
+server,off,Eager,ABThenPair,00007ff85044d108,OptimizedRange,end,,"mov     dword ptr [rbx+18h],r10d",inc     r10d
+server,off,Eager,ABThenPair,00007ff85044d144,OptimizedRange,exact,7FF8506D50B8,"cmp     rcx,r10","mov r10,7FF8506D50B8h"
+server,off,Eager,ABThenPair,00007ff85044d157,OptimizedRange,exact,7FF8506D5560,"cmp     rcx,r10","mov r10,7FF8506D5560h"
+server,off,Eager,ABThenPair,00007ff850451273,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310318h"
+server,off,Eager,ABThenPair,00007ff85045130b,TryTrackLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+server,off,Eager,ABThenPair,00007ff850451b04,RemainingLocked,end,,"mov     dword ptr [rsi+18h],r13d",inc     r13d
+server,off,Eager,ABThenPair,00007ff850451b53,RemainingLocked,classes,,call    00007ff850422ba0,"mov rcx,7FF85069D920h"
+server,off,Eager,ABThenPair,00007ff850451b6a,RemainingLocked,classes,,call    00007ff850422ba0,"mov rcx,7FF8506550B8h"
+server,off,Eager,ABThenPair,00007ff850451b97,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310320h"
+server,off,Package,ABThenPair,00007ff850439cae,TryAppendLocked,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff85060e640]
+server,off,Package,ABThenPair,00007ff85043d039,OptimizedRange,classes,,call    00007ff850412ba0,"mov rcx,7FF85068D278h"
+server,off,Package,ABThenPair,00007ff85043d051,OptimizedRange,classes,,call    00007ff850412ba0,"mov rcx,7FF85062F800h"
+server,off,Package,ABThenPair,00007ff85043d0b9,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF850300260h"
+server,off,Package,ABThenPair,00007ff85043d179,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff85060e640]
+server,off,Package,ABThenPair,00007ff85043d1b4,OptimizedRange,exact,7FF8506C4728,"cmp     rcx,r10","mov r10,7FF8506C4728h"
+server,off,Package,ABThenPair,00007ff85043d1c7,OptimizedRange,exact,7FF8506C4C30,"cmp     rcx,r10","mov r10,7FF8506C4C30h"
+server,off,Package,ABThenPair,00007ff8504412db,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850300318h"
+server,off,Package,ABThenPair,00007ff850441334,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff85060e640]
+server,off,Package,ABThenPair,00007ff850441aea,RemainingLocked,end,,inc     dword ptr [rsi+18h],call    qword ptr [00007ff85060e640]
+server,off,Package,ABThenPair,00007ff850441b38,RemainingLocked,classes,,call    00007ff850412ba0,"mov rcx,7FF85068D278h"
+server,off,Package,ABThenPair,00007ff850441b4f,RemainingLocked,classes,,call    00007ff850412ba0,"mov rcx,7FF85062F800h"
+server,off,Package,ABThenPair,00007ff850441b7c,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF850300320h"
+server,off,Prior,ABThenPair,00007ff850419ed2,AppendLiveLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,off,Prior,ABThenPair,00007ff850419f4b,AppendCold,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff8505ee370]
+server,off,Prior,ABThenPair,00007ff85041d319,OptimizedRange,classes,,call    00007ff8503f2ba0,"mov rcx,7FF85066D940h"
+server,off,Prior,ABThenPair,00007ff85041d331,OptimizedRange,classes,,call    00007ff8503f2ba0,"mov rcx,7FF85060EB60h"
+server,off,Prior,ABThenPair,00007ff85041d3a3,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502E0268h"
+server,off,Prior,ABThenPair,00007ff85041d447,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,off,Prior,ABThenPair,00007ff85041d480,OptimizedRange,exact,7FF850698440,"cmp     rcx,r10","mov r10,7FF850698440h"
+server,off,Prior,ABThenPair,00007ff85041d493,OptimizedRange,exact,7FF85069D1B8,"cmp     rcx,r10","mov r10,7FF85069D1B8h"
+server,off,Prior,ABThenPair,00007ff850421abd,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0328h"
+server,off,Prior,ABThenPair,00007ff850421aef,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,off,Prior,ABThenPair,00007ff8504222e7,RemainingLocked,classes,,call    00007ff8503f2ba0,"mov rcx,7FF85066D940h"
+server,off,Prior,ABThenPair,00007ff8504222fe,RemainingLocked,classes,,call    00007ff8503f2ba0,"mov rcx,7FF85060EB60h"
+server,off,Prior,ABThenPair,00007ff85042232d,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0330h"
+server,off,Prior,ABThenPair,00007ff85042236f,RemainingLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,off,Split,ABThenPair,00007ff850439c31,TryAppendLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+server,off,Split,ABThenPair,00007ff85043d03e,OptimizedRange,classes,,call    00007ff850412ba0,"mov rcx,7FF85068C7D8h"
+server,off,Split,ABThenPair,00007ff85043d056,OptimizedRange,classes,,call    00007ff850412ba0,"mov rcx,7FF85062E778h"
+server,off,Split,ABThenPair,00007ff85043d0be,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF850300260h"
+server,off,Split,ABThenPair,00007ff85043d1d5,OptimizedRange,end,,"mov     dword ptr [rbx+18h],r10d",inc     r10d
+server,off,Split,ABThenPair,00007ff85043d211,OptimizedRange,exact,7FF8506AF8C8,"cmp     rcx,r10","mov r10,7FF8506AF8C8h"
+server,off,Split,ABThenPair,00007ff85043d224,OptimizedRange,exact,7FF8506AFD70,"cmp     rcx,r10","mov r10,7FF8506AFD70h"
+server,off,Split,ABThenPair,00007ff850441743,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850300318h"
+server,off,Split,ABThenPair,00007ff8504417cb,TryTrackLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+server,off,Split,ABThenPair,00007ff850441fc4,RemainingLocked,end,,"mov     dword ptr [rsi+18h],r13d",inc     r13d
+server,off,Split,ABThenPair,00007ff850442013,RemainingLocked,classes,,call    00007ff850412ba0,"mov rcx,7FF85068C7D8h"
+server,off,Split,ABThenPair,00007ff85044202a,RemainingLocked,classes,,call    00007ff850412ba0,"mov rcx,7FF85062E778h"
+server,off,Split,ABThenPair,00007ff850442057,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF850300320h"
+server,on,B,ABThenPair,00007ff850436ee4,TryTrackLocked,exact,7FF85068E938,"cmp     qword ptr [rsi],rcx","mov rcx,7FF85068E938h"
+server,on,B,ABThenPair,00007ff850436ef6,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0398h"
+server,on,B,ABThenPair,00007ff850436f40,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,B,ABThenPair,00007ff85043cc39,TrackRange,interface,,call    qword ptr [r11],"mov r11,7FF8502E0470h"
+server,on,B,ABThenPair,00007ff85043cc96,TrackRange,end,,inc     dword ptr [r13+18h],"mov     r13,qword ptr [rbp+10h]"
+server,on,B,ABThenPair,00007ff85043ccc0,TrackRange,exact,7FF850701860,"cmp     qword ptr [rax],rdx","mov rdx,7FF850701860h"
+server,on,B,ABThenPair,00007ff85043ccd7,TrackRange,exact,7FF850691F80,"cmp     qword ptr [rax],rdx","mov rdx,7FF850691F80h"
+server,on,B,ABThenPair,00007ff85043cd13,TrackRange,exact,7FF85068E938,"cmp     qword ptr [r15],r11","mov r11,7FF85068E938h"
+server,on,B,ABThenPair,00007ff85043cd39,TrackRange,classes,,call    00007ff8503f3b80,"mov rcx,7FF850681E50h"
+server,on,B,ABThenPair,00007ff85043cde8,TrackRange,classes,,call    00007ff8503f3b80,"mov rcx,7FF8506319C0h"
+server,on,B,ABThenPair,00007ff85043d060,TryTrackRange,interface,,call    qword ptr [r11],"mov r11,7FF8502E0478h"
+server,on,B,ABThenPair,00007ff85043d0b7,TryTrackRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,B,ABThenPair,00007ff85043d0e2,TryTrackRange,exact,7FF850701860,"cmp     qword ptr [rax],rdx","mov rdx,7FF850701860h"
+server,on,B,ABThenPair,00007ff85043d0f9,TryTrackRange,exact,7FF850691F80,"cmp     qword ptr [rax],rdx","mov rdx,7FF850691F80h"
+server,on,B,ABThenPair,00007ff85043d131,TryTrackRange,exact,7FF85068E938,"cmp     qword ptr [r12],rcx","mov rcx,7FF85068E938h"
+server,on,B,ABThenPair,00007ff85043d159,TryTrackRange,classes,,call    00007ff8503f3b80,"mov rcx,7FF850681E50h"
+server,on,B,ABThenPair,00007ff85043d214,TryTrackRange,classes,,call    00007ff8503f3b80,"mov rcx,7FF8506319C0h"
+server,on,B,ABThenPair,00007ff85043d486,TryTrackRangeCore,interface,,call    qword ptr [r11],"mov r11,7FF8502E0480h"
+server,on,B,ABThenPair,00007ff85043d4e4,TryTrackRangeCore,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,B,ABThenPair,00007ff85043d513,TryTrackRangeCore,exact,7FF850701860,"cmp     qword ptr [r8],rdx","mov rdx,7FF850701860h"
+server,on,B,ABThenPair,00007ff85043d52a,TryTrackRangeCore,exact,7FF850691F80,"cmp     qword ptr [r8],rdx","mov rdx,7FF850691F80h"
+server,on,B,ABThenPair,00007ff85043d562,TryTrackRangeCore,exact,7FF85068E938,"cmp     qword ptr [rax],rcx","mov rcx,7FF85068E938h"
+server,on,B,ABThenPair,00007ff85043d58b,TryTrackRangeCore,classes,,call    00007ff8503f3b80,"mov rcx,7FF850681E50h"
+server,on,B,ABThenPair,00007ff85043d651,TryTrackRangeCore,classes,,call    00007ff8503f3b80,"mov rcx,7FF8506319C0h"
+server,on,B,P16x1,00007ff850432df4,TryTrackLocked,exact,7FF8507013B0,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8507013B0h"
+server,on,B,P16x1,00007ff850432e3e,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,B,P16x1,00007ff850432e5c,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0338h"
+server,on,B,P16x1,00007ff8504391a3,TrackRange,exact,7FF8507013B0,"cmp     qword ptr [r13],r11","mov r11,7FF8507013B0h"
+server,on,B,P16x1,00007ff85043920e,TrackRange,end,,inc     dword ptr [r12+18h],"mov     r12,qword ptr [rbp+10h]"
+server,on,B,P16x1,00007ff85043923b,TrackRange,exact,7FF8507013B0,"cmp     qword ptr [rax],rdx","mov rdx,7FF8507013B0h"
+server,on,B,P16x1,00007ff850439251,TrackRange,classes,,call    00007ff8503f3fa0,"mov rcx,7FF850683008h"
+server,on,B,P16x1,00007ff850439268,TrackRange,interface,,call    qword ptr [r11],"mov r11,7FF8502E0470h"
+server,on,B,P16x1,00007ff850439325,TrackRange,classes,,call    00007ff8503f3fa0,"mov rcx,7FF8506332E0h"
+server,on,B,P16x1,00007ff8504395c6,TryTrackRange,exact,7FF8507013B0,"cmp     qword ptr [r12],rcx","mov rcx,7FF8507013B0h"
+server,on,B,P16x1,00007ff850439628,TryTrackRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,B,P16x1,00007ff850439653,TryTrackRange,exact,7FF8507013B0,"cmp     qword ptr [rax],rdx","mov rdx,7FF8507013B0h"
+server,on,B,P16x1,00007ff850439669,TryTrackRange,classes,,call    00007ff8503f3fa0,"mov rcx,7FF850683008h"
+server,on,B,P16x1,00007ff850439680,TryTrackRange,interface,,call    qword ptr [r11],"mov r11,7FF8502E0478h"
+server,on,B,P16x1,00007ff850439741,TryTrackRange,classes,,call    00007ff8503f3fa0,"mov rcx,7FF8506332E0h"
+server,on,B,P16x1,00007ff8504399e8,TryTrackRangeCore,exact,7FF8507013B0,"cmp     qword ptr [rax],rcx","mov rcx,7FF8507013B0h"
+server,on,B,P16x1,00007ff850439a4a,TryTrackRangeCore,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,B,P16x1,00007ff850439a79,TryTrackRangeCore,exact,7FF8507013B0,"cmp     qword ptr [r8],rdx","mov rdx,7FF8507013B0h"
+server,on,B,P16x1,00007ff850439a8f,TryTrackRangeCore,classes,,call    00007ff8503f3fa0,"mov rcx,7FF850683008h"
+server,on,B,P16x1,00007ff850439aad,TryTrackRangeCore,interface,,call    qword ptr [r11],"mov r11,7FF8502E0480h"
+server,on,B,P16x1,00007ff850439b73,TryTrackRangeCore,classes,,call    00007ff8503f3fa0,"mov rcx,7FF8506332E0h"
+server,on,Duo,ABThenPair,00007ff850434b75,AppendLiveLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Duo,ABThenPair,00007ff85043aba2,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Duo,ABThenPair,00007ff85043abe1,OptimizedRange,exact,7FF8506AB8F8,"cmp     r10,rcx","mov rcx,7FF8506AB8F8h"
+server,on,Duo,ABThenPair,00007ff85043abf4,OptimizedRange,exact,7FF8506ABDA0,"cmp     r10,rcx","mov rcx,7FF8506ABDA0h"
+server,on,Duo,ABThenPair,00007ff85043ac42,OptimizedRange,exact,7FF8506844B0,"cmp     qword ptr [rbp-68h],rcx","mov rcx,7FF8506844B0h"
+server,on,Duo,ABThenPair,00007ff85043ac59,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502E0430h"
+server,on,Duo,ABThenPair,00007ff85043ac7b,OptimizedRange,classes,,call    00007ff8503f3b80,"mov rcx,7FF850682D10h"
+server,on,Duo,ABThenPair,00007ff85043aceb,OptimizedRange,exact,7FF8506A8948,"cmp     qword ptr [r8],rdx","mov rdx,7FF8506A8948h"
+server,on,Duo,ABThenPair,00007ff85043ae4f,OptimizedRange,classes,,call    00007ff8503f3b80,"mov rcx,7FF850632AA8h"
+server,on,Duo,ABThenPair,00007ff85043d454,TryTrackLocked,exact,7FF850703878,"cmp     qword ptr [rsi],rcx","mov rcx,7FF850703878h"
+server,on,Duo,ABThenPair,00007ff85043d49a,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Duo,ABThenPair,00007ff85043d4b8,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0470h"
+server,on,Duo,ABThenPair,00007ff85043dd55,RemainingLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Duo,ABThenPair,00007ff85043dd93,RemainingLocked,exact,7FF8507037A8,"cmp     qword ptr [rax],rdx","mov rdx,7FF8507037A8h"
+server,on,Duo,ABThenPair,00007ff85043ddd3,RemainingLocked,exact,7FF850703878,"cmp     qword ptr [rsi],rcx","mov rcx,7FF850703878h"
+server,on,Duo,ABThenPair,00007ff85043dde9,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0478h"
+server,on,Duo,ABThenPair,00007ff85043dea7,RemainingLocked,classes,,call    00007ff8503f3b80,"mov rcx,7FF850682D10h"
+server,on,Duo,ABThenPair,00007ff85043ded4,RemainingLocked,classes,,call    00007ff8503f3b80,"mov rcx,7FF850632AA8h"
+server,on,Duo,P16x1,00007ff850465735,AppendLiveLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Duo,P16x1,00007ff8504662dd,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Duo,P16x1,00007ff85046631c,OptimizedRange,exact,7FF8506C2370,"cmp     r10,rcx","mov rcx,7FF8506C2370h"
+server,on,Duo,P16x1,00007ff85046632f,OptimizedRange,exact,7FF8506C2818,"cmp     r10,rcx","mov rcx,7FF8506C2818h"
+server,on,Duo,P16x1,00007ff850466378,OptimizedRange,exact,7FF85070AFD8,"cmp     qword ptr [rbp-68h],rcx","mov rcx,7FF85070AFD8h"
+server,on,Duo,P16x1,00007ff85046638f,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF850310390h"
+server,on,Duo,P16x1,00007ff8504663b6,OptimizedRange,classes,,call    00007ff850423fa0,"mov rcx,7FF8506B0868h"
+server,on,Duo,P16x1,00007ff850466562,OptimizedRange,classes,,call    00007ff850423fa0,"mov rcx,7FF850654B20h"
+server,on,Duo,P16x1,00007ff85046add4,TryTrackLocked,exact,7FF85070BAD0,"cmp     qword ptr [rsi],rcx","mov rcx,7FF85070BAD0h"
+server,on,Duo,P16x1,00007ff85046ae1a,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Duo,P16x1,00007ff85046ae38,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310470h"
+server,on,Duo,P16x1,00007ff85046b6d5,RemainingLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Duo,P16x1,00007ff85046b713,RemainingLocked,exact,7FF85070B248,"cmp     qword ptr [rax],rdx","mov rdx,7FF85070B248h"
+server,on,Duo,P16x1,00007ff85046b753,RemainingLocked,exact,7FF85070BAD0,"cmp     qword ptr [rsi],rcx","mov rcx,7FF85070BAD0h"
+server,on,Duo,P16x1,00007ff85046b769,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310478h"
+server,on,Duo,P16x1,00007ff85046b827,RemainingLocked,classes,,call    00007ff850423fa0,"mov rcx,7FF8506B0868h"
+server,on,Duo,P16x1,00007ff85046b854,RemainingLocked,classes,,call    00007ff850423fa0,"mov rcx,7FF850654B20h"
+server,on,Eager,ABThenPair,00007ff850463318,TryAppendLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+server,on,Eager,ABThenPair,00007ff85046a264,OptimizedRange,end,,"mov     dword ptr [rbx+18h],r10d",inc     r10d
+server,on,Eager,ABThenPair,00007ff85046a2a4,OptimizedRange,exact,7FF8506C53F8,"cmp     r10,rcx","mov rcx,7FF8506C53F8h"
+server,on,Eager,ABThenPair,00007ff85046a2b7,OptimizedRange,exact,7FF8506C6DF8,"cmp     r10,rcx","mov rcx,7FF8506C6DF8h"
+server,on,Eager,ABThenPair,00007ff85046a2fb,OptimizedRange,exact,7FF8506B3718,"cmp     qword ptr [rbp-68h],rcx","mov rcx,7FF8506B3718h"
+server,on,Eager,ABThenPair,00007ff85046a312,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF850310420h"
+server,on,Eager,ABThenPair,00007ff85046a338,OptimizedRange,classes,,call    00007ff850423900,"mov rcx,7FF8506B1BB8h"
+server,on,Eager,ABThenPair,00007ff85046a38f,OptimizedRange,exact,7FF8506C21A0,"cmp     qword ptr [r8],rdx","mov rdx,7FF8506C21A0h"
+server,on,Eager,ABThenPair,00007ff85046a490,OptimizedRange,classes,,call    00007ff850423900,"mov rcx,7FF850660AC8h"
+server,on,Eager,ABThenPair,00007ff85046c500,TryTrackLocked,exact,7FF85070FC80,"cmp     qword ptr [rsi],rcx","mov rcx,7FF85070FC80h"
+server,on,Eager,ABThenPair,00007ff85046c54f,TryTrackLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+server,on,Eager,ABThenPair,00007ff85046c56f,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310458h"
+server,on,Eager,ABThenPair,00007ff85046cdcd,RemainingLocked,exact,7FF85070FC80,"cmp     qword ptr [rbx],rcx","mov rcx,7FF85070FC80h"
+server,on,Eager,ABThenPair,00007ff85046ce2a,RemainingLocked,end,,"mov     dword ptr [rsi+18h],r13d",inc     r13d
+server,on,Eager,ABThenPair,00007ff85046ce7e,RemainingLocked,exact,7FF85070F7A8,"cmp     qword ptr [rax],rdx","mov rdx,7FF85070F7A8h"
+server,on,Eager,ABThenPair,00007ff85046ce94,RemainingLocked,classes,,call    00007ff850423900,"mov rcx,7FF8506B1BB8h"
+server,on,Eager,ABThenPair,00007ff85046ceab,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310460h"
+server,on,Eager,ABThenPair,00007ff85046cf14,RemainingLocked,classes,,call    00007ff850423900,"mov rcx,7FF850660AC8h"
+server,on,Eager,P16x1,00007ff850433048,TryAppendLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+server,on,Eager,P16x1,00007ff850433b4c,OptimizedRange,classes,,call    00007ff8503f3f60,"mov rcx,7FF8506819B8h"
+server,on,Eager,P16x1,00007ff850433c65,OptimizedRange,end,,"mov     dword ptr [rbx+18h],r10d",inc     r10d
+server,on,Eager,P16x1,00007ff850433ca5,OptimizedRange,exact,7FF850693448,"cmp     r10,rcx","mov rcx,7FF850693448h"
+server,on,Eager,P16x1,00007ff850433cb8,OptimizedRange,exact,7FF8506939E8,"cmp     r10,rcx","mov rcx,7FF8506939E8h"
+server,on,Eager,P16x1,00007ff850433cfb,OptimizedRange,exact,7FF8506DB768,"cmp     qword ptr [rbp-68h],rcx","mov rcx,7FF8506DB768h"
+server,on,Eager,P16x1,00007ff850433d12,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502E0320h"
+server,on,Eager,P16x1,00007ff850433dd2,OptimizedRange,classes,,call    00007ff8503f3f60,"mov rcx,7FF850621E58h"
+server,on,Eager,P16x1,00007ff850439400,TryTrackLocked,exact,7FF8506DC658,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506DC658h"
+server,on,Eager,P16x1,00007ff85043944f,TryTrackLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+server,on,Eager,P16x1,00007ff85043946f,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0438h"
+server,on,Eager,P16x1,00007ff850439ccd,RemainingLocked,exact,7FF8506DC658,"cmp     qword ptr [rbx],rcx","mov rcx,7FF8506DC658h"
+server,on,Eager,P16x1,00007ff850439d2a,RemainingLocked,end,,"mov     dword ptr [rsi+18h],r13d",inc     r13d
+server,on,Eager,P16x1,00007ff850439d7e,RemainingLocked,exact,7FF8506DC4A0,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506DC4A0h"
+server,on,Eager,P16x1,00007ff850439d94,RemainingLocked,classes,,call    00007ff8503f3f60,"mov rcx,7FF8506819B8h"
+server,on,Eager,P16x1,00007ff850439dab,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0440h"
+server,on,Eager,P16x1,00007ff850439e14,RemainingLocked,classes,,call    00007ff8503f3f60,"mov rcx,7FF850621E58h"
+server,on,Package,ABThenPair,00007ff850442de9,TryAppendLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Package,ABThenPair,00007ff850448ad6,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Package,ABThenPair,00007ff850448b15,OptimizedRange,exact,7FF8506BD2D8,"cmp     r10,rcx","mov rcx,7FF8506BD2D8h"
+server,on,Package,ABThenPair,00007ff850448b28,OptimizedRange,exact,7FF8506BD780,"cmp     r10,rcx","mov rcx,7FF8506BD780h"
+server,on,Package,ABThenPair,00007ff850448b6c,OptimizedRange,exact,7FF850712C18,"cmp     qword ptr [rbp-60h],rcx","mov rcx,7FF850712C18h"
+server,on,Package,ABThenPair,00007ff850448b83,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502F03D0h"
+server,on,Package,ABThenPair,00007ff850448ba9,OptimizedRange,classes,,call    00007ff850403900,"mov rcx,7FF8506949E0h"
+server,on,Package,ABThenPair,00007ff850448c08,OptimizedRange,exact,7FF8506B9A18,"cmp     qword ptr [r8],rdx","mov rdx,7FF8506B9A18h"
+server,on,Package,ABThenPair,00007ff850448ca8,OptimizedRange,classes,,call    00007ff850403900,"mov rcx,7FF8506436A8h"
+server,on,Package,ABThenPair,00007ff85044c6ac,TryTrackLocked,exact,7FF850713EE0,"cmp     qword ptr [rsi],rcx","mov rcx,7FF850713EE0h"
+server,on,Package,ABThenPair,00007ff85044c6e4,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Package,ABThenPair,00007ff85044c700,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F0438h"
+server,on,Package,ABThenPair,00007ff85044cf09,RemainingLocked,exact,7FF850713EE0,"cmp     qword ptr [rbx],rcx","mov rcx,7FF850713EE0h"
+server,on,Package,ABThenPair,00007ff85044cf51,RemainingLocked,end,,inc     dword ptr [rsi+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Package,ABThenPair,00007ff85044cfa4,RemainingLocked,exact,7FF850714220,"cmp     qword ptr [rax],rdx","mov rdx,7FF850714220h"
+server,on,Package,ABThenPair,00007ff85044cfba,RemainingLocked,classes,,call    00007ff850403900,"mov rcx,7FF8506949E0h"
+server,on,Package,ABThenPair,00007ff85044cfd1,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F0440h"
+server,on,Package,ABThenPair,00007ff85044d020,RemainingLocked,classes,,call    00007ff850403900,"mov rcx,7FF8506436A8h"
+server,on,Package,P16x1,00007ff8504323c9,TryAppendLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Package,P16x1,00007ff85043400c,OptimizedRange,classes,,call    00007ff8503f3900,"mov rcx,7FF8506804D8h"
+server,on,Package,P16x1,00007ff85043411d,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Package,P16x1,00007ff85043415c,OptimizedRange,exact,7FF8506920D0,"cmp     r10,rcx","mov rcx,7FF8506920D0h"
+server,on,Package,P16x1,00007ff85043416f,OptimizedRange,exact,7FF850692578,"cmp     r10,rcx","mov rcx,7FF850692578h"
+server,on,Package,P16x1,00007ff8504341b2,OptimizedRange,exact,7FF8506DA800,"cmp     qword ptr [rbp-60h],rcx","mov rcx,7FF8506DA800h"
+server,on,Package,P16x1,00007ff8504341c9,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502E0320h"
+server,on,Package,P16x1,00007ff850434246,OptimizedRange,classes,,call    00007ff8503f3900,"mov rcx,7FF8506215F0h"
+server,on,Package,P16x1,00007ff850439b9c,TryTrackLocked,exact,7FF8506DB650,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506DB650h"
+server,on,Package,P16x1,00007ff850439bd4,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Package,P16x1,00007ff850439bf0,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0438h"
+server,on,Package,P16x1,00007ff85043a449,RemainingLocked,exact,7FF8506DB650,"cmp     qword ptr [rbx],rcx","mov rcx,7FF8506DB650h"
+server,on,Package,P16x1,00007ff85043a491,RemainingLocked,end,,inc     dword ptr [rsi+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Package,P16x1,00007ff85043a4e4,RemainingLocked,exact,7FF8506DC118,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506DC118h"
+server,on,Package,P16x1,00007ff85043a4fa,RemainingLocked,classes,,call    00007ff8503f3900,"mov rcx,7FF8506804D8h"
+server,on,Package,P16x1,00007ff85043a511,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0440h"
+server,on,Package,P16x1,00007ff85043a560,RemainingLocked,classes,,call    00007ff8503f3900,"mov rcx,7FF8506215F0h"
+server,on,Prior,ABThenPair,00007ff8504549d4,AppendLiveLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Prior,ABThenPair,00007ff85045a743,OptimizedRange,classes,,call    00007ff850413b40,"mov rcx,7FF8506A31F0h"
+server,on,Prior,ABThenPair,00007ff85045a79a,OptimizedRange,exact,7FF8506B4EC8,"cmp     qword ptr [r8],rdx","mov rdx,7FF8506B4EC8h"
+server,on,Prior,ABThenPair,00007ff85045a7d1,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF850300430h"
+server,on,Prior,ABThenPair,00007ff85045a891,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Prior,ABThenPair,00007ff85045a8d0,OptimizedRange,exact,7FF8506CC990,"cmp     r10,rcx","mov rcx,7FF8506CC990h"
+server,on,Prior,ABThenPair,00007ff85045a8e3,OptimizedRange,exact,7FF8506CCE38,"cmp     r10,rcx","mov rcx,7FF8506CCE38h"
+server,on,Prior,ABThenPair,00007ff85045a935,OptimizedRange,exact,7FF850722B88,"cmp     qword ptr [rbp-60h],rcx","mov rcx,7FF850722B88h"
+server,on,Prior,ABThenPair,00007ff85045a9c3,OptimizedRange,classes,,call    00007ff850413b40,"mov rcx,7FF850650F98h"
+server,on,Prior,ABThenPair,00007ff85045ab46,AppendCold,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff85061e610]
+server,on,Prior,ABThenPair,00007ff85045cf8e,TryTrackLocked,exact,7FF850723E78,"cmp     qword ptr [rsi],rcx","mov rcx,7FF850723E78h"
+server,on,Prior,ABThenPair,00007ff85045cfc6,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Prior,ABThenPair,00007ff85045cfe2,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850300470h"
+server,on,Prior,ABThenPair,00007ff85045d7b3,RemainingLocked,exact,7FF850723E78,"cmp     qword ptr [rsi],rcx","mov rcx,7FF850723E78h"
+server,on,Prior,ABThenPair,00007ff85045d7fb,RemainingLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Prior,ABThenPair,00007ff85045d841,RemainingLocked,exact,7FF850723E78,"cmp     qword ptr [rax],rdx","mov rdx,7FF850723E78h"
+server,on,Prior,ABThenPair,00007ff85045d857,RemainingLocked,classes,,call    00007ff850413b40,"mov rcx,7FF8506A31F0h"
+server,on,Prior,ABThenPair,00007ff85045d86e,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF850300478h"
+server,on,Prior,ABThenPair,00007ff85045d8ba,RemainingLocked,classes,,call    00007ff850413b40,"mov rcx,7FF850650F98h"
+server,on,Prior,P16x1,00007ff850436204,AppendLiveLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Prior,P16x1,00007ff850436fec,OptimizedRange,classes,,call    00007ff8503f3b80,"mov rcx,7FF850681D80h"
+server,on,Prior,P16x1,00007ff8504370ef,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Prior,P16x1,00007ff85043712e,OptimizedRange,exact,7FF8506A1360,"cmp     r10,rcx","mov rcx,7FF8506A1360h"
+server,on,Prior,P16x1,00007ff850437141,OptimizedRange,exact,7FF8506A2020,"cmp     r10,rcx","mov rcx,7FF8506A2020h"
+server,on,Prior,P16x1,00007ff85043718e,OptimizedRange,exact,7FF8506DE020,"cmp     qword ptr [rbp-60h],rcx","mov rcx,7FF8506DE020h"
+server,on,Prior,P16x1,00007ff8504371a5,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502E0390h"
+server,on,Prior,P16x1,00007ff850437244,OptimizedRange,classes,,call    00007ff8503f3b80,"mov rcx,7FF8506308E0h"
+server,on,Prior,P16x1,00007ff850437406,AppendCold,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff8505ee058]
+server,on,Prior,P16x1,00007ff85043afee,TryTrackLocked,exact,7FF8506DF2E8,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506DF2E8h"
+server,on,Prior,P16x1,00007ff85043b026,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Prior,P16x1,00007ff85043b042,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0470h"
+server,on,Prior,P16x1,00007ff85043b813,RemainingLocked,exact,7FF8506DF2E8,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506DF2E8h"
+server,on,Prior,P16x1,00007ff85043b85b,RemainingLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+server,on,Prior,P16x1,00007ff85043b8a1,RemainingLocked,exact,7FF8506DF628,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506DF628h"
+server,on,Prior,P16x1,00007ff85043b8b7,RemainingLocked,classes,,call    00007ff8503f3b80,"mov rcx,7FF850681D80h"
+server,on,Prior,P16x1,00007ff85043b8ce,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0478h"
+server,on,Prior,P16x1,00007ff85043b91a,RemainingLocked,classes,,call    00007ff8503f3b80,"mov rcx,7FF8506308E0h"
+server,on,Split,ABThenPair,00007ff850466918,TryAppendLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+server,on,Split,ABThenPair,00007ff85046a5c6,OptimizedRange,classes,,call    00007ff850423900,"mov rcx,7FF8506B27C0h"
+server,on,Split,ABThenPair,00007ff85046a61d,OptimizedRange,exact,7FF8506D8E58,"cmp     qword ptr [r8],rdx","mov rdx,7FF8506D8E58h"
+server,on,Split,ABThenPair,00007ff85046a711,OptimizedRange,end,,"mov     dword ptr [rbx+18h],r10d",inc     r10d
+server,on,Split,ABThenPair,00007ff85046a751,OptimizedRange,exact,7FF8506DC160,"cmp     r10,rcx","mov rcx,7FF8506DC160h"
+server,on,Split,ABThenPair,00007ff85046a764,OptimizedRange,exact,7FF8506DC608,"cmp     r10,rcx","mov rcx,7FF8506DC608h"
+server,on,Split,ABThenPair,00007ff85046a7ac,OptimizedRange,exact,7FF8506B3F60,"cmp     qword ptr [rbp-60h],rcx","mov rcx,7FF8506B3F60h"
+server,on,Split,ABThenPair,00007ff85046a7c3,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF850310420h"
+server,on,Split,ABThenPair,00007ff85046a85d,OptimizedRange,classes,,call    00007ff850423900,"mov rcx,7FF8506606A8h"
+server,on,Split,ABThenPair,00007ff85046ccb0,TryTrackLocked,exact,7FF8507334F8,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8507334F8h"
+server,on,Split,ABThenPair,00007ff85046ccff,TryTrackLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+server,on,Split,ABThenPair,00007ff85046cd1f,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310458h"
+server,on,Split,ABThenPair,00007ff85046d56d,RemainingLocked,exact,7FF8507334F8,"cmp     qword ptr [rbx],rcx","mov rcx,7FF8507334F8h"
+server,on,Split,ABThenPair,00007ff85046d5c5,RemainingLocked,end,,"mov     dword ptr [rsi+18h],r13d",inc     r13d
+server,on,Split,ABThenPair,00007ff85046d619,RemainingLocked,exact,7FF850734580,"cmp     qword ptr [rax],rdx","mov rdx,7FF850734580h"
+server,on,Split,ABThenPair,00007ff85046d62f,RemainingLocked,classes,,call    00007ff850423900,"mov rcx,7FF8506B27C0h"
+server,on,Split,ABThenPair,00007ff85046d646,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310460h"
+server,on,Split,ABThenPair,00007ff85046d6a9,RemainingLocked,classes,,call    00007ff850423900,"mov rcx,7FF8506606A8h"
+server,on,Split,P16x1,00007ff850442138,TryAppendLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+server,on,Split,P16x1,00007ff850443f14,OptimizedRange,end,,"mov     dword ptr [rbx+18h],r10d",inc     r10d
+server,on,Split,P16x1,00007ff850443f54,OptimizedRange,exact,7FF85069F408,"cmp     r10,rcx","mov rcx,7FF85069F408h"
+server,on,Split,P16x1,00007ff850443f67,OptimizedRange,exact,7FF85069F8B0,"cmp     r10,rcx","mov rcx,7FF85069F8B0h"
+server,on,Split,P16x1,00007ff850443fa6,OptimizedRange,exact,7FF8506EBBB8,"cmp     qword ptr [rbp-60h],rcx","mov rcx,7FF8506EBBB8h"
+server,on,Split,P16x1,00007ff850443fbd,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502F0320h"
+server,on,Split,P16x1,00007ff850443fe8,OptimizedRange,classes,,call    00007ff8504043e0,"mov rcx,7FF85067C8E0h"
+server,on,Split,P16x1,00007ff8504440dd,OptimizedRange,classes,,call    00007ff8504043e0,"mov rcx,7FF85061AFC8h"
+server,on,Split,P16x1,00007ff85044a340,TryTrackLocked,exact,7FF8506ED418,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506ED418h"
+server,on,Split,P16x1,00007ff85044a38f,TryTrackLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+server,on,Split,P16x1,00007ff85044a3af,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F0458h"
+server,on,Split,P16x1,00007ff85044abed,RemainingLocked,exact,7FF8506ED418,"cmp     qword ptr [rbx],rcx","mov rcx,7FF8506ED418h"
+server,on,Split,P16x1,00007ff85044ac45,RemainingLocked,end,,"mov     dword ptr [rsi+18h],r13d",inc     r13d
+server,on,Split,P16x1,00007ff85044ac99,RemainingLocked,exact,7FF8506ED278,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506ED278h"
+server,on,Split,P16x1,00007ff85044acaf,RemainingLocked,classes,,call    00007ff8504043e0,"mov rcx,7FF85067C8E0h"
+server,on,Split,P16x1,00007ff85044acc6,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F0460h"
+server,on,Split,P16x1,00007ff85044ad29,RemainingLocked,classes,,call    00007ff8504043e0,"mov rcx,7FF85061AFC8h"
+workstation,native,B,ABThenPair,00007ff743432b15,Measure,exact,70006500650044,"cmp     qword ptr [r14+0Ch],rcx","mov rcx,70006500650044h"
+workstation,native,B,ABThenPair,00007ff743433072,Measure,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff743474280),"lea     rcx,[Native!S_P_CoreLib_System_Threading_Tasks_Task::vftable' (00007ff74356f268)]"
+workstation,native,B,ABThenPair,00007ff74343308c,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff7434dc820),"lea     r11,[Native!_DispatchCell_S_P_CoreLib_System_Threading_Tasks_Sources_IValueTaskSource__GetResult_Native_Program__Measure (00007ff7435e43c0)]"
+workstation,native,B,ABThenPair,00007ff743433100,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff7434dc820),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Native_Program__Measure (00007ff7435e45d0)]"
+workstation,native,B,ABThenPair,00007ff7434a460f,TryTrackRangeCore,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff743474280),"lea     rcx,[Native!Variants_TedToolkit_Raii_RaiiGuard::vftable' (00007ff743577ba8)]"
+workstation,native,B,ABThenPair,00007ff7434a4624,TryTrackRangeCore,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff743474280),"lea     rcx,[Native!Variants_TedToolkit_Raii_AsyncRaiiGuard::vftable' (00007ff743577b30)]"
+workstation,native,B,ABThenPair,00007ff7434a4660,TryTrackRangeCore,interface,,call    Native!RhpInterfaceDispatch (00007ff7434dc820),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Variants_TedToolkit_Raii_RaiiTracker__TryTrackRangeCore (00007ff7435e45e0)]"
+workstation,native,B,ABThenPair,00007ff7434a4719,TryTrackRangeCore,end,,inc     dword ptr [rbx+18h],call    Native!Variants_TedToolkit_Raii_RaiiTracker_GuardEntries__AddOverflow (00007ff7434a4ef0)
+workstation,native,Duo,ABThenPair,00007ff6d3822b15,Measure,exact,70006500650044,"cmp     qword ptr [r14+0Ch],rcx","mov rcx,70006500650044h"
+workstation,native,Duo,ABThenPair,00007ff6d3823060,Measure,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff6d3864260),"lea     rcx,[Native!S_P_CoreLib_System_Threading_Tasks_Task::vftable' (00007ff6d395f280)]"
+workstation,native,Duo,ABThenPair,00007ff6d382307a,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff6d38cc820),"lea     r11,[Native!_DispatchCell_S_P_CoreLib_System_Threading_Tasks_Sources_IValueTaskSource__GetResult_Native_Program__Measure (00007ff6d39d43c0)]"
+workstation,native,Duo,ABThenPair,00007ff6d38230ee,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff6d38cc820),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Native_Program__Measure (00007ff6d39d45d0)]"
+workstation,native,Duo,ABThenPair,00007ff6d3894909,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff6d3864260),"lea     rcx,[Native!Variants_TedToolkit_Raii_RaiiGuard::vftable' (00007ff6d3967b50)]"
+workstation,native,Duo,ABThenPair,00007ff6d389491d,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff6d3864260),"lea     rcx,[Native!Variants_TedToolkit_Raii_AsyncRaiiGuard::vftable' (00007ff6d3967ad8)]"
+workstation,native,Duo,ABThenPair,00007ff6d3894955,GenericRange,interface,,call    Native!RhpInterfaceDispatch (00007ff6d38cc820),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Variants_TedToolkit_Raii_DuoTracker__GenericRange (00007ff6d39d45e0)]"
+workstation,native,Duo,ABThenPair,00007ff6d3894a07,GenericRange,end,,inc     dword ptr [rbx+18h],call    Native!Variants_TedToolkit_Raii_DuoTracker_GuardEntries__AddOverflow (00007ff6d3895350)
+workstation,native,Eager,ABThenPair,00007ff690542b15,Measure,exact,70006500650044,"cmp     qword ptr [r14+0Ch],rcx","mov rcx,70006500650044h"
+workstation,native,Eager,ABThenPair,00007ff690543060,Measure,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff690584260),"lea     rcx,[Native!S_P_CoreLib_System_Threading_Tasks_Task::vftable' (00007ff69067f290)]"
+workstation,native,Eager,ABThenPair,00007ff69054307a,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff6905ec880),"lea     r11,[Native!_DispatchCell_S_P_CoreLib_System_Threading_Tasks_Sources_IValueTaskSource__GetResult_Native_Program__Measure (00007ff6906f43c0)]"
+workstation,native,Eager,ABThenPair,00007ff6905430ee,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff6905ec880),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Native_Program__Measure (00007ff6906f45d0)]"
+workstation,native,Eager,ABThenPair,00007ff6905b490c,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff690584260),"lea     rcx,[Native!Variants_TedToolkit_Raii_RaiiGuard::vftable' (00007ff690687b60)]"
+workstation,native,Eager,ABThenPair,00007ff6905b4920,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff690584260),"lea     rcx,[Native!Variants_TedToolkit_Raii_AsyncRaiiGuard::vftable' (00007ff690687ae8)]"
+workstation,native,Eager,ABThenPair,00007ff6905b494e,GenericRange,interface,,call    Native!RhpInterfaceDispatch (00007ff6905ec880),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Variants_TedToolkit_Raii_EagerTracker__GenericRange (00007ff6906f45e0)]"
+workstation,native,Eager,ABThenPair,00007ff6905b4a0e,GenericRange,end,,"mov     dword ptr [rbx+18h],eax","lea     eax,[r12+1]"
+workstation,native,Package,ABThenPair,00007ff67e6c2b15,Measure,exact,70006500650044,"cmp     qword ptr [r14+0Ch],rcx","mov rcx,70006500650044h"
+workstation,native,Package,ABThenPair,00007ff67e6c3060,Measure,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff67e704260),"lea     rcx,[Native!S_P_CoreLib_System_Threading_Tasks_Task::vftable' (00007ff67e7ff298)]"
+workstation,native,Package,ABThenPair,00007ff67e6c307a,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff67e76c8a0),"lea     r11,[Native!_DispatchCell_S_P_CoreLib_System_Threading_Tasks_Sources_IValueTaskSource__GetResult_Native_Program__Measure (00007ff67e8743c0)]"
+workstation,native,Package,ABThenPair,00007ff67e6c30ee,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff67e76c8a0),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Native_Program__Measure (00007ff67e8745d0)]"
+workstation,native,Package,ABThenPair,00007ff67e7349a9,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff67e704260),"lea     rcx,[Native!Variants_TedToolkit_Raii_RaiiGuard::vftable' (00007ff67e807b68)]"
+workstation,native,Package,ABThenPair,00007ff67e7349bd,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff67e704260),"lea     rcx,[Native!Variants_TedToolkit_Raii_AsyncRaiiGuard::vftable' (00007ff67e807af0)]"
+workstation,native,Package,ABThenPair,00007ff67e7349e7,GenericRange,interface,,call    Native!RhpInterfaceDispatch (00007ff67e76c8a0),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Variants_TedToolkit_Raii_PackageTracker__GenericRange (00007ff67e8745e0)]"
+workstation,native,Package,ABThenPair,00007ff67e734a40,GenericRange,end,,inc     dword ptr [rbx+18h],call    Native!Variants_TedToolkit_Raii_PackageTracker_GuardEntries__Add (00007ff67e7350c0)
+workstation,native,Prior,ABThenPair,00007ff7ae8c2b15,Measure,exact,70006500650044,"cmp     qword ptr [r14+0Ch],rcx","mov rcx,70006500650044h"
+workstation,native,Prior,ABThenPair,00007ff7ae8c3060,Measure,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff7ae904260),"lea     rcx,[Native!S_P_CoreLib_System_Threading_Tasks_Task::vftable' (00007ff7ae9ff288)]"
+workstation,native,Prior,ABThenPair,00007ff7ae8c307a,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff7ae96c880),"lea     r11,[Native!_DispatchCell_S_P_CoreLib_System_Threading_Tasks_Sources_IValueTaskSource__GetResult_Native_Program__Measure (00007ff7aea743c0)]"
+workstation,native,Prior,ABThenPair,00007ff7ae8c30ee,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff7ae96c880),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Native_Program__Measure (00007ff7aea745d0)]"
+workstation,native,Prior,ABThenPair,00007ff7ae934909,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff7ae904260),"lea     rcx,[Native!Variants_TedToolkit_Raii_RaiiGuard::vftable' (00007ff7aea07b58)]"
+workstation,native,Prior,ABThenPair,00007ff7ae93491d,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff7ae904260),"lea     rcx,[Native!Variants_TedToolkit_Raii_AsyncRaiiGuard::vftable' (00007ff7aea07ae0)]"
+workstation,native,Prior,ABThenPair,00007ff7ae934951,GenericRange,interface,,call    Native!RhpInterfaceDispatch (00007ff7ae96c880),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Variants_TedToolkit_Raii_PriorTracker__GenericRange (00007ff7aea745e0)]"
+workstation,native,Prior,ABThenPair,00007ff7ae934992,GenericRange,end,,inc     dword ptr [rbx+18h],call    Native!RhHandleSet (00007ff7ae96b690)
+workstation,native,Prior,ABThenPair,00007ff7ae934ac9,AppendCold,end,,inc     dword ptr [rbx+18h],call    Native!Variants_TedToolkit_Raii_PriorTracker_GuardEntries__Add (00007ff7ae934f40)
+workstation,native,Split,ABThenPair,00007ff709f12b15,Measure,exact,70006500650044,"cmp     qword ptr [r14+0Ch],rcx","mov rcx,70006500650044h"
+workstation,native,Split,ABThenPair,00007ff709f13027,Measure,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff709f54220),"lea     rcx,[Native!S_P_CoreLib_System_Threading_Tasks_Task::vftable' (00007ff70a04f2c0)]"
+workstation,native,Split,ABThenPair,00007ff709f13041,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff709fbc8c0),"lea     r11,[Native!_DispatchCell_S_P_CoreLib_System_Threading_Tasks_Sources_IValueTaskSource__GetResult_Native_Program__Measure (00007ff70a0c43c0)]"
+workstation,native,Split,ABThenPair,00007ff709f130b5,Measure,interface,,call    Native!RhpInterfaceDispatch (00007ff709fbc8c0),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Native_Program__Measure (00007ff70a0c45d0)]"
+workstation,native,Split,ABThenPair,00007ff709f848cd,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff709f54220),"lea     rcx,[Native!Variants_TedToolkit_Raii_RaiiGuard::vftable' (00007ff70a057b90)]"
+workstation,native,Split,ABThenPair,00007ff709f848e1,GenericRange,classes,,call    Native!S_P_CoreLib_System_Runtime_TypeCast__IsInstanceOfClass (00007ff709f54220),"lea     rcx,[Native!Variants_TedToolkit_Raii_AsyncRaiiGuard::vftable' (00007ff70a057b18)]"
+workstation,native,Split,ABThenPair,00007ff709f8490f,GenericRange,interface,,call    Native!RhpInterfaceDispatch (00007ff709fbc8c0),"lea     r11,[Native!_DispatchCell_Variants_TedToolkit_Raii_IRaiiGuard__get_IsDisposed_Variants_TedToolkit_Raii_SplitTracker__GenericRange (00007ff70a0c45e0)]"
+workstation,native,Split,ABThenPair,00007ff709f849c2,GenericRange,end,,"mov     dword ptr [rbx+18h],eax","lea     eax,[r12+1]"
+workstation,off,B,ABThenPair,00007ff8504299fb,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F01D0h"
+workstation,off,B,ABThenPair,00007ff850429aa4,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff8505fdfb0]
+workstation,off,B,ABThenPair,00007ff85042cdf2,TryTrackRangeCore,classes,,call    00007ff850402ba0,"mov rcx,7FF85067C7E0h"
+workstation,off,B,ABThenPair,00007ff85042ce0a,TryTrackRangeCore,classes,,call    00007ff850402ba0,"mov rcx,7FF85061EB18h"
+workstation,off,B,ABThenPair,00007ff85042ce49,TryTrackRangeCore,interface,,call    qword ptr [r11],"mov r11,7FF8502F0268h"
+workstation,off,B,ABThenPair,00007ff85042cf08,TryTrackRangeCore,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,off,Duo,ABThenPair,00007ff850419dec,AppendLiveLocked,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff8505ee550]
+workstation,off,Duo,ABThenPair,00007ff85041d1d7,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502E0268h"
+workstation,off,Duo,ABThenPair,00007ff85041d312,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,off,Duo,ABThenPair,00007ff85041d34b,OptimizedRange,exact,7FF8506A3E28,"cmp     rcx,r10","mov r10,7FF8506A3E28h"
+workstation,off,Duo,ABThenPair,00007ff85041d35e,OptimizedRange,exact,7FF8506A42D0,"cmp     rcx,r10","mov r10,7FF8506A42D0h"
+workstation,off,Duo,ABThenPair,00007ff85041d394,OptimizedRange,classes,,call    00007ff8503f2ba0,"mov rcx,7FF85066CBF0h"
+workstation,off,Duo,ABThenPair,00007ff85041d3ac,OptimizedRange,classes,,call    00007ff8503f2ba0,"mov rcx,7FF8506223A0h"
+workstation,off,Duo,ABThenPair,00007ff8504216ab,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0328h"
+workstation,off,Duo,ABThenPair,00007ff850421754,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff8505ee550]
+workstation,off,Duo,ABThenPair,00007ff850421fac,RemainingLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,off,Duo,ABThenPair,00007ff850421fea,RemainingLocked,classes,,call    00007ff8503f2ba0,"mov rcx,7FF85066CBF0h"
+workstation,off,Duo,ABThenPair,00007ff850422001,RemainingLocked,classes,,call    00007ff8503f2ba0,"mov rcx,7FF8506223A0h"
+workstation,off,Duo,ABThenPair,00007ff850422044,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0330h"
+workstation,off,Eager,ABThenPair,00007ff850429b7d,TryAppendLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+workstation,off,Eager,ABThenPair,00007ff85042cf59,OptimizedRange,classes,,call    00007ff850402ba0,"mov rcx,7FF850679800h"
+workstation,off,Eager,ABThenPair,00007ff85042cf71,OptimizedRange,classes,,call    00007ff850402ba0,"mov rcx,7FF850619B20h"
+workstation,off,Eager,ABThenPair,00007ff85042cfd9,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502F0260h"
+workstation,off,Eager,ABThenPair,00007ff85042d108,OptimizedRange,end,,"mov     dword ptr [rbx+18h],r10d",inc     r10d
+workstation,off,Eager,ABThenPair,00007ff85042d144,OptimizedRange,exact,7FF8506C1F30,"cmp     rcx,r10","mov r10,7FF8506C1F30h"
+workstation,off,Eager,ABThenPair,00007ff85042d157,OptimizedRange,exact,7FF8506C23D8,"cmp     rcx,r10","mov r10,7FF8506C23D8h"
+workstation,off,Eager,ABThenPair,00007ff85042f483,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F0298h"
+workstation,off,Eager,ABThenPair,00007ff85042f51b,TryTrackLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+workstation,off,Eager,ABThenPair,00007ff85042fd04,RemainingLocked,end,,"mov     dword ptr [rsi+18h],r13d",inc     r13d
+workstation,off,Eager,ABThenPair,00007ff85042fd53,RemainingLocked,classes,,call    00007ff850402ba0,"mov rcx,7FF850679800h"
+workstation,off,Eager,ABThenPair,00007ff85042fd6a,RemainingLocked,classes,,call    00007ff850402ba0,"mov rcx,7FF850619B20h"
+workstation,off,Eager,ABThenPair,00007ff85042fd97,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F02A0h"
+workstation,off,Package,ABThenPair,00007ff850439c4e,TryAppendLocked,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff85060dbc0]
+workstation,off,Package,ABThenPair,00007ff85043cfd9,OptimizedRange,classes,,call    00007ff850412ba0,"mov rcx,7FF850689A40h"
+workstation,off,Package,ABThenPair,00007ff85043cff1,OptimizedRange,classes,,call    00007ff850412ba0,"mov rcx,7FF850629E50h"
+workstation,off,Package,ABThenPair,00007ff85043d059,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF850300260h"
+workstation,off,Package,ABThenPair,00007ff85043d119,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff85060dbc0]
+workstation,off,Package,ABThenPair,00007ff85043d154,OptimizedRange,exact,7FF8506AB378,"cmp     rcx,r10","mov r10,7FF8506AB378h"
+workstation,off,Package,ABThenPair,00007ff85043d167,OptimizedRange,exact,7FF8506AB820,"cmp     rcx,r10","mov r10,7FF8506AB820h"
+workstation,off,Package,ABThenPair,00007ff85043f4db,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850300298h"
+workstation,off,Package,ABThenPair,00007ff85043f534,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff85060dbc0]
+workstation,off,Package,ABThenPair,00007ff85043fcea,RemainingLocked,end,,inc     dword ptr [rsi+18h],call    qword ptr [00007ff85060dbc0]
+workstation,off,Package,ABThenPair,00007ff85043fd38,RemainingLocked,classes,,call    00007ff850412ba0,"mov rcx,7FF850689A40h"
+workstation,off,Package,ABThenPair,00007ff85043fd4f,RemainingLocked,classes,,call    00007ff850412ba0,"mov rcx,7FF850629E50h"
+workstation,off,Package,ABThenPair,00007ff85043fd7c,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8503002A0h"
+workstation,off,Prior,ABThenPair,00007ff850449ed2,AppendLiveLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,off,Prior,ABThenPair,00007ff850449f4b,AppendCold,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff85061e688]
+workstation,off,Prior,ABThenPair,00007ff85044d299,OptimizedRange,classes,,call    00007ff850422ba0,"mov rcx,7FF85069DC88h"
+workstation,off,Prior,ABThenPair,00007ff85044d2b1,OptimizedRange,classes,,call    00007ff850422ba0,"mov rcx,7FF85065F608h"
+workstation,off,Prior,ABThenPair,00007ff85044d323,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF850310268h"
+workstation,off,Prior,ABThenPair,00007ff85044d3c7,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,off,Prior,ABThenPair,00007ff85044d400,OptimizedRange,exact,7FF8506D5F38,"cmp     rcx,r10","mov r10,7FF8506D5F38h"
+workstation,off,Prior,ABThenPair,00007ff85044d413,OptimizedRange,exact,7FF8506D63E0,"cmp     rcx,r10","mov r10,7FF8506D63E0h"
+workstation,off,Prior,ABThenPair,00007ff850451a9d,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310328h"
+workstation,off,Prior,ABThenPair,00007ff850451acf,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,off,Prior,ABThenPair,00007ff8504522c7,RemainingLocked,classes,,call    00007ff850422ba0,"mov rcx,7FF85069DC88h"
+workstation,off,Prior,ABThenPair,00007ff8504522de,RemainingLocked,classes,,call    00007ff850422ba0,"mov rcx,7FF85065F608h"
+workstation,off,Prior,ABThenPair,00007ff85045230d,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310330h"
+workstation,off,Prior,ABThenPair,00007ff85045234f,RemainingLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,off,Split,ABThenPair,00007ff850449bf1,TryAppendLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+workstation,off,Split,ABThenPair,00007ff85044cf7e,OptimizedRange,classes,,call    00007ff850422ba0,"mov rcx,7FF850684B70h"
+workstation,off,Split,ABThenPair,00007ff85044cf96,OptimizedRange,classes,,call    00007ff850422ba0,"mov rcx,7FF850645250h"
+workstation,off,Split,ABThenPair,00007ff85044cffe,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF850310260h"
+workstation,off,Split,ABThenPair,00007ff85044d115,OptimizedRange,end,,"mov     dword ptr [rbx+18h],r10d",inc     r10d
+workstation,off,Split,ABThenPair,00007ff85044d151,OptimizedRange,exact,7FF8506B7BA8,"cmp     rcx,r10","mov r10,7FF8506B7BA8h"
+workstation,off,Split,ABThenPair,00007ff85044d164,OptimizedRange,exact,7FF8506B8050,"cmp     rcx,r10","mov r10,7FF8506B8050h"
+workstation,off,Split,ABThenPair,00007ff85044f543,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310298h"
+workstation,off,Split,ABThenPair,00007ff85044f5cb,TryTrackLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+workstation,off,Split,ABThenPair,00007ff85044fdc4,RemainingLocked,end,,"mov     dword ptr [rsi+18h],r13d",inc     r13d
+workstation,off,Split,ABThenPair,00007ff85044fe13,RemainingLocked,classes,,call    00007ff850422ba0,"mov rcx,7FF850684B70h"
+workstation,off,Split,ABThenPair,00007ff85044fe2a,RemainingLocked,classes,,call    00007ff850422ba0,"mov rcx,7FF850645250h"
+workstation,off,Split,ABThenPair,00007ff85044fe57,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8503102A0h"
+workstation,on,B,ABThenPair,00007ff850455474,TryTrackLocked,exact,7FF8506FFA30,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506FFA30h"
+workstation,on,B,ABThenPair,00007ff8504554ba,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,B,ABThenPair,00007ff8504554d8,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850300388h"
+workstation,on,B,ABThenPair,00007ff85045c73d,TryTrackRange,exact,7FF8506FFA30,"cmp     qword ptr [r12],rcx","mov rcx,7FF8506FFA30h"
+workstation,on,B,ABThenPair,00007ff85045c79f,TryTrackRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,B,ABThenPair,00007ff85045c7ca,TryTrackRange,exact,7FF8506ADF60,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506ADF60h"
+workstation,on,B,ABThenPair,00007ff85045c7dc,TryTrackRange,classes,,call    00007ff850413fa0,"mov rcx,7FF8506A1060h"
+workstation,on,B,ABThenPair,00007ff85045c7f7,TryTrackRange,exact,7FF8506B1258,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506B1258h"
+workstation,on,B,ABThenPair,00007ff85045c81b,TryTrackRange,interface,,call    qword ptr [r11],"mov r11,7FF850300498h"
+workstation,on,B,ABThenPair,00007ff85045c8df,TryTrackRange,classes,,call    00007ff850413fa0,"mov rcx,7FF8506415F0h"
+workstation,on,B,ABThenPair,00007ff85045cb4b,TryTrackRangeCore,exact,7FF8506B1258,"cmp     qword ptr [r8],rdx","mov rdx,7FF8506B1258h"
+workstation,on,B,ABThenPair,00007ff85045cb83,TryTrackRangeCore,exact,7FF8506FFA30,"cmp     qword ptr [rax],rcx","mov rcx,7FF8506FFA30h"
+workstation,on,B,ABThenPair,00007ff85045cbe5,TryTrackRangeCore,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,B,ABThenPair,00007ff85045cc14,TryTrackRangeCore,exact,7FF8506ADF60,"cmp     qword ptr [r8],rdx","mov rdx,7FF8506ADF60h"
+workstation,on,B,ABThenPair,00007ff85045cc2a,TryTrackRangeCore,classes,,call    00007ff850413fa0,"mov rcx,7FF8506A1060h"
+workstation,on,B,ABThenPair,00007ff85045cc48,TryTrackRangeCore,interface,,call    qword ptr [r11],"mov r11,7FF8503004A0h"
+workstation,on,B,ABThenPair,00007ff85045cd0e,TryTrackRangeCore,classes,,call    00007ff850413fa0,"mov rcx,7FF8506415F0h"
+workstation,on,B,ABThenPair,00007ff85045df9e,TrackRange,exact,7FF8506B1258,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506B1258h"
+workstation,on,B,ABThenPair,00007ff85045dfda,TrackRange,exact,7FF8506FFA30,"cmp     qword ptr [r15],r11","mov r11,7FF8506FFA30h"
+workstation,on,B,ABThenPair,00007ff85045e040,TrackRange,end,,inc     dword ptr [r13+18h],"mov     r13,qword ptr [rbp+10h]"
+workstation,on,B,ABThenPair,00007ff85045e06a,TrackRange,exact,7FF8506ADF60,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506ADF60h"
+workstation,on,B,ABThenPair,00007ff85045e080,TrackRange,classes,,call    00007ff850413fa0,"mov rcx,7FF8506A1060h"
+workstation,on,B,ABThenPair,00007ff85045e097,TrackRange,interface,,call    qword ptr [r11],"mov r11,7FF8503004A8h"
+workstation,on,B,ABThenPair,00007ff85045e14c,TrackRange,classes,,call    00007ff850413fa0,"mov rcx,7FF8506415F0h"
+workstation,on,B,P16x1,00007ff850452ea4,TryTrackLocked,exact,7FF8506FECD8,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506FECD8h"
+workstation,on,B,P16x1,00007ff850452eee,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,B,P16x1,00007ff850452f0c,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850300338h"
+workstation,on,B,P16x1,00007ff850457163,TrackRange,exact,7FF8506FECD8,"cmp     qword ptr [r13],r11","mov r11,7FF8506FECD8h"
+workstation,on,B,P16x1,00007ff8504571ce,TrackRange,end,,inc     dword ptr [r12+18h],"mov     r12,qword ptr [rbp+10h]"
+workstation,on,B,P16x1,00007ff8504571fb,TrackRange,exact,7FF8506FFD68,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506FFD68h"
+workstation,on,B,P16x1,00007ff850457211,TrackRange,classes,,call    00007ff85041b160,"mov rcx,7FF8506A2C40h"
+workstation,on,B,P16x1,00007ff850457228,TrackRange,interface,,call    qword ptr [r11],"mov r11,7FF850300410h"
+workstation,on,B,P16x1,00007ff8504572e5,TrackRange,classes,,call    00007ff85041b160,"mov rcx,7FF8506508F0h"
+workstation,on,B,P16x1,00007ff850457586,TryTrackRange,exact,7FF8506FECD8,"cmp     qword ptr [r12],rcx","mov rcx,7FF8506FECD8h"
+workstation,on,B,P16x1,00007ff8504575e8,TryTrackRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,B,P16x1,00007ff850457613,TryTrackRange,exact,7FF8506FFD68,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506FFD68h"
+workstation,on,B,P16x1,00007ff850457629,TryTrackRange,classes,,call    00007ff85041b160,"mov rcx,7FF8506A2C40h"
+workstation,on,B,P16x1,00007ff850457640,TryTrackRange,interface,,call    qword ptr [r11],"mov r11,7FF850300418h"
+workstation,on,B,P16x1,00007ff850457701,TryTrackRange,classes,,call    00007ff85041b160,"mov rcx,7FF8506508F0h"
+workstation,on,B,P16x1,00007ff8504579a8,TryTrackRangeCore,exact,7FF8506FECD8,"cmp     qword ptr [rax],rcx","mov rcx,7FF8506FECD8h"
+workstation,on,B,P16x1,00007ff850457a0a,TryTrackRangeCore,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,B,P16x1,00007ff850457a39,TryTrackRangeCore,exact,7FF8506FFD68,"cmp     qword ptr [r8],rdx","mov rdx,7FF8506FFD68h"
+workstation,on,B,P16x1,00007ff850457a4f,TryTrackRangeCore,classes,,call    00007ff85041b160,"mov rcx,7FF8506A2C40h"
+workstation,on,B,P16x1,00007ff850457a6d,TryTrackRangeCore,interface,,call    qword ptr [r11],"mov r11,7FF850300420h"
+workstation,on,B,P16x1,00007ff850457b33,TryTrackRangeCore,classes,,call    00007ff85041b160,"mov rcx,7FF8506508F0h"
+workstation,on,Duo,ABThenPair,00007ff8504528a5,AppendLiveLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Duo,ABThenPair,00007ff85045763c,OptimizedRange,classes,,call    00007ff850413fc0,"mov rcx,7FF8506A1B60h"
+workstation,on,Duo,ABThenPair,00007ff8504576a4,OptimizedRange,exact,7FF8506B3D38,"cmp     qword ptr [r8],rdx","mov rdx,7FF8506B3D38h"
+workstation,on,Duo,ABThenPair,00007ff8504577a7,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Duo,ABThenPair,00007ff8504577e6,OptimizedRange,exact,7FF8506C8F88,"cmp     r10,rcx","mov rcx,7FF8506C8F88h"
+workstation,on,Duo,ABThenPair,00007ff8504577f9,OptimizedRange,exact,7FF8506C9430,"cmp     r10,rcx","mov rcx,7FF8506C9430h"
+workstation,on,Duo,ABThenPair,00007ff85045784b,OptimizedRange,exact,7FF8506FF138,"cmp     qword ptr [rbp-68h],rcx","mov rcx,7FF8506FF138h"
+workstation,on,Duo,ABThenPair,00007ff850457862,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8503003E8h"
+workstation,on,Duo,ABThenPair,00007ff8504579a8,OptimizedRange,classes,,call    00007ff850413fc0,"mov rcx,7FF85062CB90h"
+workstation,on,Duo,ABThenPair,00007ff85045d9e4,TryTrackLocked,exact,7FF8506FFCD8,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506FFCD8h"
+workstation,on,Duo,ABThenPair,00007ff85045da2a,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Duo,ABThenPair,00007ff85045da48,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850300498h"
+workstation,on,Duo,ABThenPair,00007ff85045e2f5,RemainingLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Duo,ABThenPair,00007ff85045e333,RemainingLocked,exact,7FF8507203A8,"cmp     qword ptr [rax],rdx","mov rdx,7FF8507203A8h"
+workstation,on,Duo,ABThenPair,00007ff85045e373,RemainingLocked,exact,7FF8506FFCD8,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506FFCD8h"
+workstation,on,Duo,ABThenPair,00007ff85045e389,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8503004A0h"
+workstation,on,Duo,ABThenPair,00007ff85045e447,RemainingLocked,classes,,call    00007ff850413fc0,"mov rcx,7FF8506A1B60h"
+workstation,on,Duo,ABThenPair,00007ff85045e474,RemainingLocked,classes,,call    00007ff850413fc0,"mov rcx,7FF85062CB90h"
+workstation,on,Duo,P16x1,00007ff850421ef5,AppendLiveLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Duo,P16x1,00007ff8504232e5,OptimizedRange,classes,,call    00007ff8503e3b40,"mov rcx,7FF850671EE0h"
+workstation,on,Duo,P16x1,00007ff850423414,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Duo,P16x1,00007ff850423453,OptimizedRange,exact,7FF850683318,"cmp     r10,rcx","mov rcx,7FF850683318h"
+workstation,on,Duo,P16x1,00007ff850423466,OptimizedRange,exact,7FF8506837C0,"cmp     r10,rcx","mov rcx,7FF8506837C0h"
+workstation,on,Duo,P16x1,00007ff8504234b3,OptimizedRange,exact,7FF8506CC170,"cmp     qword ptr [rbp-68h],rcx","mov rcx,7FF8506CC170h"
+workstation,on,Duo,P16x1,00007ff8504234ca,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502D0388h"
+workstation,on,Duo,P16x1,00007ff85042362d,OptimizedRange,classes,,call    00007ff8503e3b40,"mov rcx,7FF85061F328h"
+workstation,on,Duo,P16x1,00007ff85042b644,TryTrackLocked,exact,7FF8506CD2A0,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506CD2A0h"
+workstation,on,Duo,P16x1,00007ff85042b68a,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Duo,P16x1,00007ff85042b6a8,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502D0498h"
+workstation,on,Duo,P16x1,00007ff85042bf55,RemainingLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Duo,P16x1,00007ff85042bf93,RemainingLocked,exact,7FF8506CCBD0,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506CCBD0h"
+workstation,on,Duo,P16x1,00007ff85042bfd3,RemainingLocked,exact,7FF8506CD2A0,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506CD2A0h"
+workstation,on,Duo,P16x1,00007ff85042bfe9,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502D04A0h"
+workstation,on,Duo,P16x1,00007ff85042c0a7,RemainingLocked,classes,,call    00007ff8503e3b40,"mov rcx,7FF850671EE0h"
+workstation,on,Duo,P16x1,00007ff85042c0d4,RemainingLocked,classes,,call    00007ff8503e3b40,"mov rcx,7FF85061F328h"
+workstation,on,Eager,ABThenPair,00007ff850442c78,TryAppendLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+workstation,on,Eager,ABThenPair,00007ff850446a3c,OptimizedRange,exact,7FF85069B908,"cmp     qword ptr [r8],rdx","mov rdx,7FF85069B908h"
+workstation,on,Eager,ABThenPair,00007ff850446b3e,OptimizedRange,end,,"mov     dword ptr [rbx+18h],r10d",inc     r10d
+workstation,on,Eager,ABThenPair,00007ff850446b7e,OptimizedRange,exact,7FF85069C720,"cmp     r10,rcx","mov rcx,7FF85069C720h"
+workstation,on,Eager,ABThenPair,00007ff850446b91,OptimizedRange,exact,7FF85069CBC8,"cmp     r10,rcx","mov rcx,7FF85069CBC8h"
+workstation,on,Eager,ABThenPair,00007ff850446bd5,OptimizedRange,exact,7FF85068A7F8,"cmp     qword ptr [rbp-68h],rcx","mov rcx,7FF85068A7F8h"
+workstation,on,Eager,ABThenPair,00007ff850446bec,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502F03C0h"
+workstation,on,Eager,ABThenPair,00007ff850446c12,OptimizedRange,classes,,call    00007ff8504108e0,"mov rcx,7FF850684020h"
+workstation,on,Eager,ABThenPair,00007ff850446cf6,OptimizedRange,classes,,call    00007ff8504108e0,"mov rcx,7FF850627668h"
+workstation,on,Eager,ABThenPair,00007ff85044c290,TryTrackLocked,exact,7FF8506E4378,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506E4378h"
+workstation,on,Eager,ABThenPair,00007ff85044c2df,TryTrackLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+workstation,on,Eager,ABThenPair,00007ff85044c2ff,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F0458h"
+workstation,on,Eager,ABThenPair,00007ff85044cb6d,RemainingLocked,exact,7FF8506E4378,"cmp     qword ptr [rbx],rcx","mov rcx,7FF8506E4378h"
+workstation,on,Eager,ABThenPair,00007ff85044cbca,RemainingLocked,end,,"mov     dword ptr [rsi+18h],r13d",inc     r13d
+workstation,on,Eager,ABThenPair,00007ff85044cc1e,RemainingLocked,exact,7FF8506E4858,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506E4858h"
+workstation,on,Eager,ABThenPair,00007ff85044cc34,RemainingLocked,classes,,call    00007ff8504108e0,"mov rcx,7FF850684020h"
+workstation,on,Eager,ABThenPair,00007ff85044cc4b,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F0460h"
+workstation,on,Eager,ABThenPair,00007ff85044ccb4,RemainingLocked,classes,,call    00007ff8504108e0,"mov rcx,7FF850627668h"
+workstation,on,Eager,P16x1,00007ff850431fd8,TryAppendLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+workstation,on,Eager,P16x1,00007ff85043318c,OptimizedRange,classes,,call    00007ff8503f3fa0,"mov rcx,7FF85066E068h"
+workstation,on,Eager,P16x1,00007ff8504332c1,OptimizedRange,end,,"mov     dword ptr [rbx+18h],r10d",inc     r10d
+workstation,on,Eager,P16x1,00007ff850433301,OptimizedRange,exact,7FF85068FA18,"cmp     r10,rcx","mov rcx,7FF85068FA18h"
+workstation,on,Eager,P16x1,00007ff850433314,OptimizedRange,exact,7FF85068FEC0,"cmp     r10,rcx","mov rcx,7FF85068FEC0h"
+workstation,on,Eager,P16x1,00007ff850433357,OptimizedRange,exact,7FF8506D8CD8,"cmp     qword ptr [rbp-68h],rcx","mov rcx,7FF8506D8CD8h"
+workstation,on,Eager,P16x1,00007ff85043336e,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502E0388h"
+workstation,on,Eager,P16x1,00007ff85043340f,OptimizedRange,classes,,call    00007ff8503f3fa0,"mov rcx,7FF850621A48h"
+workstation,on,Eager,P16x1,00007ff850437de0,TryTrackLocked,exact,7FF8506DA638,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506DA638h"
+workstation,on,Eager,P16x1,00007ff850437e2f,TryTrackLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+workstation,on,Eager,P16x1,00007ff850437e4f,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0408h"
+workstation,on,Eager,P16x1,00007ff8504386ad,RemainingLocked,exact,7FF8506DA638,"cmp     qword ptr [rbx],rcx","mov rcx,7FF8506DA638h"
+workstation,on,Eager,P16x1,00007ff85043870a,RemainingLocked,end,,"mov     dword ptr [rsi+18h],r13d",inc     r13d
+workstation,on,Eager,P16x1,00007ff85043875e,RemainingLocked,exact,7FF8506D9868,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506D9868h"
+workstation,on,Eager,P16x1,00007ff850438774,RemainingLocked,classes,,call    00007ff8503f3fa0,"mov rcx,7FF85066E068h"
+workstation,on,Eager,P16x1,00007ff85043878b,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502E0410h"
+workstation,on,Eager,P16x1,00007ff8504387f4,RemainingLocked,classes,,call    00007ff8503f3fa0,"mov rcx,7FF850621A48h"
+workstation,on,Package,ABThenPair,00007ff8504529a9,TryAppendLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Package,ABThenPair,00007ff850457103,OptimizedRange,classes,,call    00007ff850413b80,"mov rcx,7FF8506A2040h"
+workstation,on,Package,ABThenPair,00007ff85045715a,OptimizedRange,exact,7FF8506B21F8,"cmp     qword ptr [r8],rdx","mov rdx,7FF8506B21F8h"
+workstation,on,Package,ABThenPair,00007ff850457218,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Package,ABThenPair,00007ff850457257,OptimizedRange,exact,7FF8506C96C8,"cmp     r10,rcx","mov rcx,7FF8506C96C8h"
+workstation,on,Package,ABThenPair,00007ff85045726a,OptimizedRange,exact,7FF8506C9B70,"cmp     r10,rcx","mov rcx,7FF8506C9B70h"
+workstation,on,Package,ABThenPair,00007ff8504572b2,OptimizedRange,exact,7FF8506FF068,"cmp     qword ptr [rbp-60h],rcx","mov rcx,7FF8506FF068h"
+workstation,on,Package,ABThenPair,00007ff8504572c9,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8503003C0h"
+workstation,on,Package,ABThenPair,00007ff850457364,OptimizedRange,classes,,call    00007ff850413b80,"mov rcx,7FF850652A98h"
+workstation,on,Package,ABThenPair,00007ff85045cecc,TryTrackLocked,exact,7FF8506FF138,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506FF138h"
+workstation,on,Package,ABThenPair,00007ff85045cf04,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Package,ABThenPair,00007ff85045cf20,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850300458h"
+workstation,on,Package,ABThenPair,00007ff85045d729,RemainingLocked,exact,7FF8506FF138,"cmp     qword ptr [rbx],rcx","mov rcx,7FF8506FF138h"
+workstation,on,Package,ABThenPair,00007ff85045d771,RemainingLocked,end,,inc     dword ptr [rsi+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Package,ABThenPair,00007ff85045d7c4,RemainingLocked,exact,7FF850720208,"cmp     qword ptr [rax],rdx","mov rdx,7FF850720208h"
+workstation,on,Package,ABThenPair,00007ff85045d7da,RemainingLocked,classes,,call    00007ff850413b80,"mov rcx,7FF8506A2040h"
+workstation,on,Package,ABThenPair,00007ff85045d7f1,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF850300460h"
+workstation,on,Package,ABThenPair,00007ff85045d840,RemainingLocked,classes,,call    00007ff850413b80,"mov rcx,7FF850652A98h"
+workstation,on,Package,P16x1,00007ff850461929,TryAppendLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Package,P16x1,00007ff8504640a7,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Package,P16x1,00007ff8504640e6,OptimizedRange,exact,7FF8506C2888,"cmp     r10,rcx","mov rcx,7FF8506C2888h"
+workstation,on,Package,P16x1,00007ff8504640f9,OptimizedRange,exact,7FF8506C2D30,"cmp     r10,rcx","mov rcx,7FF8506C2D30h"
+workstation,on,Package,P16x1,00007ff850464138,OptimizedRange,exact,7FF85070A8D0,"cmp     qword ptr [rbp-60h],rcx","mov rcx,7FF85070A8D0h"
+workstation,on,Package,P16x1,00007ff85046414f,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF850310320h"
+workstation,on,Package,P16x1,00007ff85046417a,OptimizedRange,classes,,call    00007ff850423900,"mov rcx,7FF8506B1000h"
+workstation,on,Package,P16x1,00007ff850464265,OptimizedRange,classes,,call    00007ff850423900,"mov rcx,7FF850651B68h"
+workstation,on,Package,P16x1,00007ff85046a78c,TryTrackLocked,exact,7FF85070B758,"cmp     qword ptr [rsi],rcx","mov rcx,7FF85070B758h"
+workstation,on,Package,P16x1,00007ff85046a7c4,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Package,P16x1,00007ff85046a7e0,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310458h"
+workstation,on,Package,P16x1,00007ff85046afe9,RemainingLocked,exact,7FF85070B758,"cmp     qword ptr [rbx],rcx","mov rcx,7FF85070B758h"
+workstation,on,Package,P16x1,00007ff85046b031,RemainingLocked,end,,inc     dword ptr [rsi+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Package,P16x1,00007ff85046b084,RemainingLocked,exact,7FF85070C3E8,"cmp     qword ptr [rax],rdx","mov rdx,7FF85070C3E8h"
+workstation,on,Package,P16x1,00007ff85046b09a,RemainingLocked,classes,,call    00007ff850423900,"mov rcx,7FF8506B1000h"
+workstation,on,Package,P16x1,00007ff85046b0b1,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310460h"
+workstation,on,Package,P16x1,00007ff85046b100,RemainingLocked,classes,,call    00007ff850423900,"mov rcx,7FF850651B68h"
+workstation,on,Prior,ABThenPair,00007ff850463894,AppendLiveLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Prior,ABThenPair,00007ff850469d83,OptimizedRange,classes,,call    00007ff850423900,"mov rcx,7FF8506B31B0h"
+workstation,on,Prior,ABThenPair,00007ff850469dda,OptimizedRange,exact,7FF8506C50F0,"cmp     qword ptr [r8],rdx","mov rdx,7FF8506C50F0h"
+workstation,on,Prior,ABThenPair,00007ff850469ea6,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Prior,ABThenPair,00007ff850469ee5,OptimizedRange,exact,7FF8506DA5C0,"cmp     r10,rcx","mov rcx,7FF8506DA5C0h"
+workstation,on,Prior,ABThenPair,00007ff850469ef8,OptimizedRange,exact,7FF8506DAA68,"cmp     r10,rcx","mov rcx,7FF8506DAA68h"
+workstation,on,Prior,ABThenPair,00007ff850469f4a,OptimizedRange,exact,7FF8506B4950,"cmp     qword ptr [rbp-60h],rcx","mov rcx,7FF8506B4950h"
+workstation,on,Prior,ABThenPair,00007ff850469f61,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF850310410h"
+workstation,on,Prior,ABThenPair,00007ff850469fff,OptimizedRange,classes,,call    00007ff850423900,"mov rcx,7FF850663BC8h"
+workstation,on,Prior,ABThenPair,00007ff85046a186,AppendCold,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff85062e460]
+workstation,on,Prior,ABThenPair,00007ff85046d2ee,TryTrackLocked,exact,7FF850730690,"cmp     qword ptr [rsi],rcx","mov rcx,7FF850730690h"
+workstation,on,Prior,ABThenPair,00007ff85046d326,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Prior,ABThenPair,00007ff85046d342,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310470h"
+workstation,on,Prior,ABThenPair,00007ff85046db13,RemainingLocked,exact,7FF850730690,"cmp     qword ptr [rsi],rcx","mov rcx,7FF850730690h"
+workstation,on,Prior,ABThenPair,00007ff85046db5b,RemainingLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Prior,ABThenPair,00007ff85046dba1,RemainingLocked,exact,7FF8507305C0,"cmp     qword ptr [rax],rdx","mov rdx,7FF8507305C0h"
+workstation,on,Prior,ABThenPair,00007ff85046dbb7,RemainingLocked,classes,,call    00007ff850423900,"mov rcx,7FF8506B31B0h"
+workstation,on,Prior,ABThenPair,00007ff85046dbce,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF850310478h"
+workstation,on,Prior,ABThenPair,00007ff85046dc0b,RemainingLocked,classes,,call    00007ff850423900,"mov rcx,7FF850663BC8h"
+workstation,on,Prior,P16x1,00007ff8504423b4,AppendLiveLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Prior,P16x1,00007ff850442406,AppendCold,end,,inc     dword ptr [rbx+18h],call    qword ptr [00007ff8505fdbd8]
+workstation,on,Prior,P16x1,00007ff8504436cc,OptimizedRange,classes,,call    00007ff850403f60,"mov rcx,7FF850691E60h"
+workstation,on,Prior,P16x1,00007ff8504437cf,OptimizedRange,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Prior,P16x1,00007ff85044380e,OptimizedRange,exact,7FF8506A2F50,"cmp     r10,rcx","mov rcx,7FF8506A2F50h"
+workstation,on,Prior,P16x1,00007ff850443821,OptimizedRange,exact,7FF8506A33F8,"cmp     r10,rcx","mov rcx,7FF8506A33F8h"
+workstation,on,Prior,P16x1,00007ff85044386e,OptimizedRange,exact,7FF8506EBA18,"cmp     qword ptr [rbp-60h],rcx","mov rcx,7FF8506EBA18h"
+workstation,on,Prior,P16x1,00007ff850443885,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502F0398h"
+workstation,on,Prior,P16x1,00007ff850443924,OptimizedRange,classes,,call    00007ff850403f60,"mov rcx,7FF8506422F8h"
+workstation,on,Prior,P16x1,00007ff85044b292,TryTrackLocked,exact,7FF8506ECA28,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506ECA28h"
+workstation,on,Prior,P16x1,00007ff85044b2ca,TryTrackLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Prior,P16x1,00007ff85044b2e6,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F0488h"
+workstation,on,Prior,P16x1,00007ff85044bad3,RemainingLocked,exact,7FF8506ECA28,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506ECA28h"
+workstation,on,Prior,P16x1,00007ff85044bb1b,RemainingLocked,end,,inc     dword ptr [rbx+18h],call    coreclr!coreclr_execute_assembly+0x3a40 (00007ff8aff7e600)
+workstation,on,Prior,P16x1,00007ff85044bb61,RemainingLocked,exact,7FF8506EC7B8,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506EC7B8h"
+workstation,on,Prior,P16x1,00007ff85044bb77,RemainingLocked,classes,,call    00007ff850403f60,"mov rcx,7FF850691E60h"
+workstation,on,Prior,P16x1,00007ff85044bb8e,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F0490h"
+workstation,on,Prior,P16x1,00007ff85044bbcb,RemainingLocked,classes,,call    00007ff850403f60,"mov rcx,7FF8506422F8h"
+workstation,on,Split,ABThenPair,00007ff850442ff8,TryAppendLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+workstation,on,Split,ABThenPair,00007ff850449f86,OptimizedRange,classes,,call    00007ff8504042e0,"mov rcx,7FF85066CCC8h"
+workstation,on,Split,ABThenPair,00007ff850449fdd,OptimizedRange,exact,7FF8506986A8,"cmp     qword ptr [r8],rdx","mov rdx,7FF8506986A8h"
+workstation,on,Split,ABThenPair,00007ff85044a0b1,OptimizedRange,end,,"mov     dword ptr [rbx+18h],r10d",inc     r10d
+workstation,on,Split,ABThenPair,00007ff85044a0f1,OptimizedRange,exact,7FF85069BD80,"cmp     r10,rcx","mov rcx,7FF85069BD80h"
+workstation,on,Split,ABThenPair,00007ff85044a104,OptimizedRange,exact,7FF85069C228,"cmp     r10,rcx","mov rcx,7FF85069C228h"
+workstation,on,Split,ABThenPair,00007ff85044a14c,OptimizedRange,exact,7FF8506F0740,"cmp     qword ptr [rbp-60h],rcx","mov rcx,7FF8506F0740h"
+workstation,on,Split,ABThenPair,00007ff85044a163,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502F0420h"
+workstation,on,Split,ABThenPair,00007ff85044a21c,OptimizedRange,classes,,call    00007ff8504042e0,"mov rcx,7FF85062A5E0h"
+workstation,on,Split,ABThenPair,00007ff85044c670,TryTrackLocked,exact,7FF8506F1A98,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506F1A98h"
+workstation,on,Split,ABThenPair,00007ff85044c6bf,TryTrackLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+workstation,on,Split,ABThenPair,00007ff85044c6df,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F0458h"
+workstation,on,Split,ABThenPair,00007ff85044cf2d,RemainingLocked,exact,7FF8506F1A98,"cmp     qword ptr [rbx],rcx","mov rcx,7FF8506F1A98h"
+workstation,on,Split,ABThenPair,00007ff85044cf85,RemainingLocked,end,,"mov     dword ptr [rsi+18h],r13d",inc     r13d
+workstation,on,Split,ABThenPair,00007ff85044cfd9,RemainingLocked,exact,7FF8506F1348,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506F1348h"
+workstation,on,Split,ABThenPair,00007ff85044cfef,RemainingLocked,classes,,call    00007ff8504042e0,"mov rcx,7FF85066CCC8h"
+workstation,on,Split,ABThenPair,00007ff85044d006,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F0460h"
+workstation,on,Split,ABThenPair,00007ff85044d069,RemainingLocked,classes,,call    00007ff8504042e0,"mov rcx,7FF85062A5E0h"
+workstation,on,Split,P16x1,00007ff8504416d8,TryAppendLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+workstation,on,Split,P16x1,00007ff8504435c0,OptimizedRange,end,,"mov     dword ptr [rbx+18h],r10d",inc     r10d
+workstation,on,Split,P16x1,00007ff850443600,OptimizedRange,exact,7FF85069F4E0,"cmp     r10,rcx","mov rcx,7FF85069F4E0h"
+workstation,on,Split,P16x1,00007ff850443613,OptimizedRange,exact,7FF85069F988,"cmp     r10,rcx","mov rcx,7FF85069F988h"
+workstation,on,Split,P16x1,00007ff850443652,OptimizedRange,exact,7FF8506EA6A8,"cmp     qword ptr [rbp-60h],rcx","mov rcx,7FF8506EA6A8h"
+workstation,on,Split,P16x1,00007ff850443669,OptimizedRange,interface,,call    qword ptr [r11],"mov r11,7FF8502F0388h"
+workstation,on,Split,P16x1,00007ff850443694,OptimizedRange,classes,,call    00007ff85040c7c0,"mov rcx,7FF85067D3A0h"
+workstation,on,Split,P16x1,00007ff85044377e,OptimizedRange,classes,,call    00007ff85040c7c0,"mov rcx,7FF850631CF0h"
+workstation,on,Split,P16x1,00007ff850448480,TryTrackLocked,exact,7FF8506EB1E8,"cmp     qword ptr [rsi],rcx","mov rcx,7FF8506EB1E8h"
+workstation,on,Split,P16x1,00007ff8504484cf,TryTrackLocked,end,,"mov     dword ptr [rbx+18h],edi",inc     edi
+workstation,on,Split,P16x1,00007ff8504484ef,TryTrackLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F0410h"
+workstation,on,Split,P16x1,00007ff85044b28d,RemainingLocked,exact,7FF8506EB1E8,"cmp     qword ptr [rbx],rcx","mov rcx,7FF8506EB1E8h"
+workstation,on,Split,P16x1,00007ff85044b2e5,RemainingLocked,end,,"mov     dword ptr [rsi+18h],r13d",inc     r13d
+workstation,on,Split,P16x1,00007ff85044b339,RemainingLocked,exact,7FF8506EA7B0,"cmp     qword ptr [rax],rdx","mov rdx,7FF8506EA7B0h"
+workstation,on,Split,P16x1,00007ff85044b34f,RemainingLocked,classes,,call    00007ff85040c7c0,"mov rcx,7FF85067D3A0h"
+workstation,on,Split,P16x1,00007ff85044b366,RemainingLocked,interface,,call    qword ptr [r11],"mov r11,7FF8502F0488h"
+workstation,on,Split,P16x1,00007ff85044b3c9,RemainingLocked,classes,,call    00007ff85040c7c0,"mov rcx,7FF850631CF0h"

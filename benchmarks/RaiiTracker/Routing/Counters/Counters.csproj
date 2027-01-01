@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net11.0</TargetFrameworks>
+    <RunAnalyzers>false</RunAnalyzers>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks><Sources>../../../../src/TedToolkit.Raii</Sources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Sources)/*.cs" Exclude="$(Sources)/RaiiTracker.cs;$(Sources)/RaiiGuard.cs;$(Sources)/AsyncRaiiGuard.cs"/>
+    <Compile Include="../../Reuse/Depth.cs;../Patterns.cs"/>
+    <PackageReference Include="TedToolkit.Annotations.Lifetime" />
+  </ItemGroup>
+  <Target Name="Instrument" BeforeTargets="CoreCompile">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/Generate.ps1&quot; -Destination &quot;$(IntermediateOutputPath)matrix&quot;" />
+    <ItemGroup><Compile Include="$(IntermediateOutputPath)matrix/count/*.cs"/></ItemGroup>
+  </Target>
+</Project>
+

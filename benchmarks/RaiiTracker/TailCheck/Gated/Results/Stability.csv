@@ -1,0 +1,7 @@
+policy,wins,orderFlips,worstGC,worstMode,worstInput,worstPct,worstTrainGC,worstApi,warm,input,worstMismatchPct,matchedPct,ratioShift
+B,0,0,workstation,off,Plain,0.000,workstation,Track,Plain,DeepPair,0.000,0.000,0.000
+Duo,6,73,workstation,on,Cross4,42.424,workstation,Count,DeepPair,AsyncRestart,149.510,,
+X3,6,84,workstation,on,Cross3,40.884,workstation,Discard,DeepPair,AsyncRestart,155.529,,
+X8,6,79,workstation,on,Cross4,40.000,workstation,Track,DeepPair,AsyncRestart,146.552,,
+Y1,4,46,workstation,native,Mix8,45.361,workstation,Count,DeepPair,AsyncRestart,122.848,,
+Package,4,47,workstation,native,Mix8,45.553,workstation,Count,DeepPair,AsyncRestart,124.874,,

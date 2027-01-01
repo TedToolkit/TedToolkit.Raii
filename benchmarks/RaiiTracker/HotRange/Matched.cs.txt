@@ -1,0 +1,68 @@
+using TedToolkit.Raii;
+using static System.Diagnostics.Stopwatch;
+
+internal static partial class Program
+{
+    // Rotate all three APIs through the same timing site, with identical setup and verification.
+    static void Hot(string dir, Subject[] subjects, int rounds)
+    {
+        using var file = File.CreateText(Path.Combine(dir, "hot.csv"));
+        file.WriteLine("shape,api,id,round,ns,bytes");
+        foreach (var s in subjects)
+        {
+            var policy = Enum.Parse<Policy>(s.Id);
+            Entry[] calls = [Dispatch.Select(policy, Api.Track), Dispatch.Select(policy, Api.Discard), Dispatch.Select(policy, Api.Count)];
+            var masks = new uint[128];
+            var random = new Random(3517);
+            for (int i = 0; i < masks.Length; i++) masks[i] = (uint)random.NextInt64(1L << 32);
+            var data = new Data("Plain", 32);
+            foreach (string shape in new[] { "Plain", "Sync", "Async", "Reverse", "Random", "P16x32", "Period3", "ABThenPair", "FirstSync", "FirstAsync", "Tail31" })
+            {
+                var input = new Cases.Input(shape);
+                int n = shape switch { "FirstSync" or "FirstAsync" => 1, "Tail31" => 31, _ => 32 };
+                var items = n == 32 ? data.Items : new IRaiiGuard[n];
+                var head = new IRaiiGuard[1];
+                for (int round = -6; round < rounds; round++)
+                for (int position = 0; position < 3; position++)
+                {
+                    int api = ((round + 6) / 2 + (round % 2 == 0 ? position : 2 - position)) % 3;
+                    var call = calls[api];
+                    long ticks = 0, bytes = 0;
+                    int reps = n == 1 ? 192 : 64;
+                    for (int i = 0; i < reps; i++)
+                    {
+                        if (shape is "P16x32" or "Period3" or "ABThenPair") input.Fill(data);
+                        else
+                        {
+                            uint mask = shape switch
+                            {
+                                "Sync" or "FirstSync" => 0,
+                                "Async" or "FirstAsync" => uint.MaxValue,
+                                "Reverse" or "Tail31" => 0x55555555u,
+                                "Random" => masks[i],
+                                _ => 0xAAAAAAAAu
+                            };
+                            for (int j = 0; j < n; j++)
+                                items[j] = ((mask >> j) & 1) == 0 ? RaiiGuard.Defer(static () => {}) : AsyncRaiiGuard.Defer(static () => default);
+                        }
+                        var owner = s.Create();
+                        if (n == 31)
+                        {
+                            head[0] = RaiiGuard.Defer(static () => {});
+                            if (calls[2](owner,head) != 1) throw new Exception("Prefix");
+                        }
+                        long a = GC.GetAllocatedBytesForCurrentThread();
+                        long start = GetTimestamp();
+                        int done = call(owner, items);
+                        ticks += GetTimestamp() - start;
+                        bytes += GC.GetAllocatedBytesForCurrentThread() - a;
+                        owner.DisposeAsync().GetAwaiter().GetResult();
+                        if (done != (api == 2 ? n : 32) || (n == 31 && !head[0].IsDisposed)) throw new Exception("Count");
+                        foreach (var item in items) if (!item.IsDisposed) throw new Exception("Order");
+                    }
+                    if (round >= 0) file.WriteLine($"{shape},{(Api)api},{s.Id},{round},{ticks*Ns/reps:F4},{bytes/(double)reps:F4}");
+                }
+            }
+        }
+    }
+}

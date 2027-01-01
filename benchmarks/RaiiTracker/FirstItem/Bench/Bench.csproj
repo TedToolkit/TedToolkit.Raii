@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup Condition="'$(RAII_SUFFIX)'=='1'">
+    <DefineConstants>$(DefineConstants);SCAN_DISPATCH</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RAII_BULK)'=='1'">
+    <DefineConstants>$(DefineConstants);BULK_PAIR</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RAII_BULK)'=='1'">
+    <Compile Include="../../BulkScan/BulkPairs.cs" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(RAII_PARTIAL_CONTROL)'=='1'">
+    <DefineConstants>$(DefineConstants);PARTIAL_CONTROL</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup><Compile Include="../../LifetimeCost/Bench/Program.cs" /></ItemGroup>
+  <Import Project="../../LifetimeCost/Bench/Bench.csproj" />
+</Project>

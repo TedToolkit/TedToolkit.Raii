@@ -4,6 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="TedToolkit.Annotations.Lifetime" Version="2026.12.22.1" />
+    <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="TUnit" Version="1.94.0" />
   </ItemGroup>
 </Project>

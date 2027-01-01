@@ -1,0 +1,40 @@
+    // Compiled only in Audit. Neither the field nor the overwrite trap is linked into a timed image.
+    private static int _checked;
+
+    private static void CheckSlots()
+    {
+        int cases = 0;
+        foreach (int size in new[] { 32, 64, 128 })
+        foreach (int stride in new[] { 1, 2, 3, 7, 31, 32, 33, size + 1 })
+        foreach (int offset in new[] { 0, 1, size / 2, size - 1 })
+        foreach (bool reenter in new[] { false, true })
+        {
+            var owner = new RaiiTracker(false);
+            var probe = new ScanProbe();
+            var nested = new ScanProbe();
+            var items = new IRaiiGuard[size];
+            for (int i = 0; i < size; i++) items[i] = new ScanProbe();
+            if (reenter) items[^1] = probe;
+            owner.TrackRange(items);
+            for (int i = offset; i < size; i += stride)
+                if (!ReferenceEquals(items[i], probe)) ((ScanProbe)items[i]).Dispose();
+            probe.Read = () => { probe.Read = null; owner.TrackRange(nested); };
+            var suffix = new IRaiiGuard[65];
+            for (int i = 0; i < suffix.Length; i++) suffix[i] = new ScanProbe();
+            if (!owner.TryTrackRange(suffix, out int count) || count != suffix.Length) throw new Exception("Progress");
+            owner.DisposeAsync().GetAwaiter().GetResult();
+            foreach (var guard in items) if (!guard.IsDisposed) throw new Exception("Lost prefix");
+            foreach (var guard in suffix) if (!guard.IsDisposed) throw new Exception("Lost suffix");
+            if (reenter && !nested.IsDisposed) throw new Exception("Lost reentrant registration");
+            if (!reenter) { nested.Dispose(); probe.Dispose(); }
+            cases++;
+        }
+        Console.WriteLine($"Verified {cases} compaction cases");
+    }
+
+    private sealed class ScanProbe : RaiiGuard, IRaiiGuard
+    {
+        public Action? Read;
+        bool IRaiiGuard.IsDisposed { get { Read?.Invoke(); return IsDisposed; } }
+        protected override void Exit() { }
+    }

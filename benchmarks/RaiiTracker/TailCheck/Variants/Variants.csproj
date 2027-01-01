@@ -1,0 +1,4 @@
+<Project>
+  <PropertyGroup><VariantGroup>TailCheck</VariantGroup></PropertyGroup>
+  <Import Project="../../AdmissionCost/Variants/Variants.csproj" />
+</Project>

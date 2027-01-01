@@ -1,0 +1,36 @@
+        if ((uint)index < (uint)_compactionThreshold && _entries.TryReuse(index, guard))
+        {
+            _count++;
+            return true;
+        }
+
+        return AppendCold(index, guard);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private bool AppendCold(int index, IRaiiGuard guard)
+    {
+        if (index < 0)
+        {
+            return false;
+        }
+
+        if (index >= _compactionThreshold)
+        {
+            if (!CompactLocked())
+            {
+                return false;
+            }
+
+            index = _count;
+            if (_entries.TryReuse(index, guard))
+            {
+                _count++;
+                return true;
+            }
+        }
+
+        _entries.Add(index, guard);
+        _count++;
+        return true;
+    }

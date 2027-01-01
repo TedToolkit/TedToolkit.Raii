@@ -1,0 +1,39 @@
+<Project>
+  <PropertyGroup Condition="'$(RAII_SUFFIX)'=='1'">
+    <DefineConstants>$(DefineConstants);SCAN_DISPATCH</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RAII_SUFFIX)'=='1'">
+    <Compile Include="../../ScanDispatch/Changes.cs" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(RAII_BULK)'=='1'">
+    <DefineConstants>$(DefineConstants);BULK_SCAN</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RAII_TOUCH)'=='1'">
+    <StartupObject>FirstTouch</StartupObject>
+    <DefineConstants Condition="'$(RAII_OBSERVE_JIT)'=='1'">$(DefineConstants);OBSERVE_JIT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RAII_TOUCH)'=='1'">
+    <Compile Include="../../BranchLayout/FirstTouch.cs" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(RAII_BRANCH)'=='1'">
+    <DefineConstants>$(DefineConstants);BRANCH_LAYOUT</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RAII_ROTATE)'=='1' and '$(RAII_BRANCH)'=='1' and '$(RAII_FIRST_SINGLE)'==''">
+    <DefineConstants>$(DefineConstants);BRANCH_ROTATE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RAII_BRANCH)'=='1'">
+    <Compile Include="../../BranchLayout/Pulse.cs" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(RAII_SPILL)'=='1'">
+    <DefineConstants>$(DefineConstants);SPILL</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RAII_HOT)'=='1'">
+    <DefineConstants>$(DefineConstants);HOT_RANGE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup><DefineConstants>$(DefineConstants);HINT_LAYOUT;FIRST_ITEM</DefineConstants></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../LifetimeCost/Native/*.cs" />
+    <Compile Include="../../HintLayout/Native/Matrix.cs" />
+  </ItemGroup>
+  <Import Project="../../LifetimeCost/Native/Native.csproj" />
+</Project>

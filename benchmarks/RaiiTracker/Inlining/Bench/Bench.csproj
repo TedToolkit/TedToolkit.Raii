@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RunAnalyzers>false</RunAnalyzers>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Variants/Variants.csproj"/>
+    <PackageReference Include="BenchmarkDotNet"/>
+    <Compile Include="../Patterns.cs;../Shift.cs;../Schedules.cs;../../HotPath/Diagnostics.cs;../../HotPath/Bench/CodeWorkload.cs;../../HotPath/Bench/MethodSizes.cs;../../Validation/Data.cs" />
+  </ItemGroup>
+  <Import Project="../Calls.targets" />
+</Project>
