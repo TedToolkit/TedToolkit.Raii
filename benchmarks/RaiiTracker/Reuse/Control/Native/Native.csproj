@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net11.0</TargetFrameworks>
+    <Sources>../../../../../src/TedToolkit.Raii</Sources>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IlcGenerateMapFile>true</IlcGenerateMapFile>
+    <IsAotCompatible Condition="&apos;$(PublishAot)&apos;==&apos;true&apos;">true</IsAotCompatible>
+    <DefineConstants Condition="'$(PublishAot)'=='true'">$(DefineConstants);NATIVE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Sources)/*.cs" Exclude="$(Sources)/RaiiTracker.cs;$(Sources)/RaiiGuard.cs;$(Sources)/AsyncRaiiGuard.cs" />
+    <PackageReference Include="TedToolkit.Annotations.Lifetime" />
+    <Compile Include="../../Variants/Walk.cs;../../Sweep.cs;../../Depth.cs;../../../Joined/Writers/Native/GetterChecks.cs;../../../Inlining/Patterns.cs;../../../Inlining/MatrixChecks.cs;../../../Inlining/Shift.cs;../../../Inlining/Schedules.cs;../../../HotPath/Diagnostics.cs;../../../Fallback/Boundaries.cs;../../../Validation/Checks.cs;../../../Validation/Data.cs"/>
+
+  </ItemGroup>
+  <ItemGroup Condition="'$(ServerGarbageCollection)'=='true'">
+    <RuntimeHostConfigurationOption Include="System.GC.HeapCount" Value="4"/>
+    <RuntimeHostConfigurationOption Include="System.GC.DynamicAdaptationMode" Value="0"/>
+  </ItemGroup>
+  <Target Name="Confirm" BeforeTargets="CoreCompile">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/../Generate.ps1&quot; -Destination &quot;$(IntermediateOutputPath)confirm&quot;" />
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Analyzer.Filename)'=='TedToolkit.Annotations.Lifetime.Analyzer'"/>
+      <Compile Include="$(IntermediateOutputPath)confirm/chosen/*.cs" />
+    </ItemGroup>
+  </Target>
+</Project>
+
+
+

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Variants/Variants.csproj" />
+    <ProjectReference Include="../Plugin/Plugin.csproj" />
+    <PackageReference Include="TUnit" />
+    <!-- The generated negative tests intentionally access previously released guards. -->
+    <PackageReference Include="TedToolkit.Annotations.Lifetime" ExcludeAssets="analyzers" />
+    <Suite Include="../../../../tests/TedToolkit.Raii.Tests/*.cs" />
+  </ItemGroup>
+  <Target Name="AdaptSuite" BeforeTargets="CoreCompile">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/Adapt.ps1&quot; -Destination &quot;$(IntermediateOutputPath)matrix&quot;" />
+    <ItemGroup><Compile Include="$(IntermediateOutputPath)matrix/*.g.cs" /></ItemGroup>
+  </Target>
+</Project>

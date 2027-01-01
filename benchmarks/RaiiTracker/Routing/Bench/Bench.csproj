@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);REUSE_STUDY;ADAPTIVE</DefineConstants>
+    <RunAnalyzers>false</RunAnalyzers>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Variants" Condition="'$(MeasuredRoot)'!=''" HintPath="$(MeasuredRoot)/bin/$(TargetFramework)/Variants.dll"/>
+    <ProjectReference Include="../Variants/Variants.csproj" Condition="'$(MeasuredRoot)'==''"/>
+    <PackageReference Include="BenchmarkDotNet"/>
+    <Compile Include="../../Reuse/Depth.cs;../Patterns.cs;../../Inlining/Bench/Program.cs;../../Inlining/Patterns.cs;../../Inlining/Shift.cs;../../Inlining/Schedules.cs;../../HotPath/Diagnostics.cs;../../HotPath/Bench/CodeWorkload.cs;../../HotPath/Bench/MethodSizes.cs;../../Validation/Data.cs" />
+  </ItemGroup>
+  <Import Project="../Calls.targets" />
+</Project>

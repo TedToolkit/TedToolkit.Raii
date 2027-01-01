@@ -1,0 +1,10 @@
+mode,shape,beforeNs,candidateNs,ratioPct,lowPct,highPct,beforeBytes,candidateBytes,minIterationMs
+server-off,Count_Plain,578.801,563.330,-0.649,-26.341,1.975,571.500,571.500,219.120
+server-off,Discard_ABCCCC,648.238,651.746,0.260,-28.419,34.877,571.500,571.500,170.026
+server-off,Discard_P16x32,1096.920,1090.283,0.090,-21.083,23.410,571.500,571.500,199.277
+server-off,Discard_Period3,630.782,645.479,0.206,-26.844,44.190,571.500,571.500,172.488
+server-off,Discard_Plain,595.691,581.710,0.268,-19.782,0.934,571.500,571.500,222.256
+server-off,Partial_P16x4,660.929,682.487,-0.012,-0.876,58.681,224.000,224.000,109.739
+server-off,Track_Plain,580.831,600.598,0.295,-25.116,28.658,571.500,571.500,217.712
+server-off,all,,,0.065,,,,,
+all,all,,,0.065,,,,,

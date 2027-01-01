@@ -1,0 +1,7 @@
+gc,id,entry,mod16,mod32,mod64,methodLines64,cross16,cross32,cross64,shortBranches,longBranches,stackReferences
+server,FuseTailInline,E040,0,0,0,9,24,12,5,13,18,7
+workstation,FuseTailInline,E040,0,0,0,9,24,12,5,13,18,7
+server,Mix52,E040,0,0,0,10,27,14,5,14,21,7
+workstation,Mix52,E040,0,0,0,10,27,14,5,14,21,7
+server,Package,E040,0,0,0,9,24,12,5,13,18,7
+workstation,Package,E040,0,0,0,9,24,12,5,13,18,7

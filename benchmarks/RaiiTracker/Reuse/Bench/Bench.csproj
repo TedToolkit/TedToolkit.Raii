@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);REUSE_STUDY</DefineConstants>
+    <RunAnalyzers>false</RunAnalyzers>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Variants/Variants.csproj"/>
+    <PackageReference Include="BenchmarkDotNet"/>
+    <Compile Include="../Depth.cs;../../Inlining/Bench/Program.cs;../../Inlining/Patterns.cs;../../Inlining/Shift.cs;../../Inlining/Schedules.cs;../../HotPath/Diagnostics.cs;../../HotPath/Bench/CodeWorkload.cs;../../HotPath/Bench/MethodSizes.cs;../../Validation/Data.cs" />
+  </ItemGroup>
+  <Import Project="../Calls.targets" />
+</Project>
+

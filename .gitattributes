@@ -1,0 +1,3 @@
+# Keep generated measurements reviewable separately from the implementation.
+benchmarks/**/Results/**/*.csv linguist-generated=true
+benchmarks/**/Results/**/*.html linguist-generated=true

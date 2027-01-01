@@ -1,0 +1,83 @@
+    private bool GenericRange(ReadOnlySpan<IRaiiGuard> guards, out int processedCount)
+    {
+        // Native AOT can discard OptimizedRange and avoids creating RuntimeType objects.
+        processedCount = 0;
+        while (!guards.IsEmpty)
+        {
+            var chunk = guards[..Math.Min(guards.Length, 32)];
+            lock (_entries)
+            {
+                for (var i = 0; i < chunk.Length; i++, processedCount++)
+                {
+                    var guard = chunk[i];
+                    ArgumentNullException.ThrowIfNull(guard, nameof(guards));
+                    bool skip;
+                    if (guard is RaiiGuard.DeferredGuard<Action> sync)
+                    {
+                        if (State != RaiiGuardState.Active)
+                        {
+                            return false;
+                        }
+
+                        skip = sync.IsDisposed;
+                    }
+                    else if (guard is AsyncRaiiGuard.DeferredGuard<Func<ValueTask>> asyncGuard)
+                    {
+                        if (State != RaiiGuardState.Active)
+                        {
+                            return false;
+                        }
+
+                        skip = asyncGuard.IsDisposed;
+                    }
+                    else
+                    {
+                        // Only an asynchronous guard can be this tracker.
+                        if (guard is not RaiiGuard)
+                        {
+                            if (guard is not AsyncRaiiGuard)
+                            {
+                                ThrowUnsupportedGuard(nameof(guards));
+                            }
+
+                            if (ReferenceEquals(guard, this))
+                            {
+                                if (State != RaiiGuardState.Active)
+                                {
+                                    return false;
+                                }
+
+                                continue;
+                            }
+                        }
+
+                        if (State != RaiiGuardState.Active)
+                        {
+                            return false;
+                        }
+
+                        skip = guard.IsDisposed;
+                    }
+
+                    if (!skip)
+                    {
+                        // The getter may have reentered the tracker. Only reuse a live
+                        // slot below the scan threshold. Keep all misses on the checked path.
+                        var count = Volatile.Read(ref _count);
+                        if ((uint)count < (uint)_compactionThreshold && _entries.TryReuse(count, guard))
+                        {
+                            _count++;
+                        }
+                        else if (!TryAppendLocked(guard, chunk.Length, i))
+                        {
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            guards = guards[chunk.Length..];
+        }
+
+        return true;
+    }

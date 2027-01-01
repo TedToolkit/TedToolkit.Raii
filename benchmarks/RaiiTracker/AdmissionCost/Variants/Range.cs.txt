@@ -1,0 +1,71 @@
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private bool OptimizedRange(ReadOnlySpan<IRaiiGuard> guards, out int processedCount)
+    {
+        processedCount = 0;
+        while (!guards.IsEmpty)
+        {
+            var chunk = guards[..Math.Min(guards.Length, 32)];
+            lock (_entries)
+            {
+                Type? first = null, second = null;
+                bool conflict = false;
+                int index = 0;
+                while (index < chunk.Length)
+                {
+                    var guard = chunk[index++];
+                    ArgumentNullException.ThrowIfNull(guard, nameof(guards));
+                    if (RaiiGuard.Plain(guard) is { } sync)
+                    {
+                        if (State != RaiiGuardState.Active || _count < 0) return false;
+                        if (sync.IsDisposed) goto Accepted;
+                        goto Live;
+                    }
+                    if (AsyncRaiiGuard.PlainAsync(guard) is { } asyncGuard)
+                    {
+                        if (State != RaiiGuardState.Active || _count < 0) return false;
+                        if (asyncGuard.IsDisposed) goto Accepted;
+                        goto Live;
+                    }
+
+                    Type key = guard.GetType();
+                    if (!ReferenceEquals(key, first) && !ReferenceEquals(key, second))
+                    {
+/* admission */
+                    }
+
+                    if (State != RaiiGuardState.Active || _count < 0) return false;
+                    if (ReferenceEquals(guard, this) || guard.IsDisposed) goto Accepted;
+                Live:
+                    AppendLiveLocked(guard);
+                Accepted:
+                    processedCount++;
+                    continue;
+
+                Finish:
+                    if (!RemainingLocked(guard, chunk[index..], ref processedCount)) return false;
+                    break;
+                }
+            }
+
+            guards = guards[chunk.Length..];
+        }
+
+        return true;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private bool RemainingLocked(IRaiiGuard current, ReadOnlySpan<IRaiiGuard> rest, ref int processedCount)
+    {
+        // The handoff item is validated but has not been queried or counted.
+        if (!TryTrackLocked(current)) return false;
+        processedCount++;
+        foreach (var guard in rest)
+        {
+            ArgumentNullException.ThrowIfNull(guard, "guards");
+            if (guard is not RaiiGuard and not AsyncRaiiGuard) Reject();
+            if (!TryTrackLocked(guard)) return false;
+            processedCount++;
+        }
+
+        return true;
+    }

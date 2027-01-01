@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Variants/Variants.csproj"/>
+    <Compile Include="../../Validation/Data.cs" />
+  </ItemGroup>
+  <Import Project="../Calls.targets"/>
+</Project>

@@ -1,0 +1,5 @@
+core,mode,pairedKiB,medianAbsAAKiB,medianAbsBBKiB,larger,blocks
+E,server,-25,788,716,11,22
+E,workstation,11,26,42,14,22
+P,server,172,1034,532,14,22
+P,workstation,-3,34,34,9,22

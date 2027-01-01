@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+    <!-- Lifetime is intentionally split across benchmark setup, workers and cleanup. -->
+    <NoWarn>$(NoWarn);TAL004;TAL006;TAL012</NoWarn>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+    <ProjectReference Include="../../src/TedToolkit.Raii/TedToolkit.Raii.csproj" />
+  </ItemGroup>
+</Project>

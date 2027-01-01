@@ -1,0 +1,3 @@
+id,reference,plain,first,period,uniformOrShuffle,tail,poly,other,spill,scan,size,shared4,score,worstPlain
+B3,FuseTailInline,1.275,0.034,0.495,1.674,-1.063,1.287,0.779,-0.825,0.403,2.210,-0.321,0.608,3.498
+Package,FuseTailInline,-1.846,-2.823,-1.083,-0.664,-0.583,-0.797,-0.858,-0.901,2.031,6.228,0.444,-0.777,0.891

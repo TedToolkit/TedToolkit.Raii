@@ -1,0 +1,24 @@
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool ReuseAt(int index, IRaiiGuard guard)
+        {
+#if NET10_0_OR_GREATER
+            var handles = _handles;
+            if ((uint)index >= (uint)handles.Length)
+            {
+                return false;
+            }
+
+            // A local copy lets Native AOT use the same handle for the check and
+            // target update. Ownership and disposal stay with the array slot.
+            var handle = handles[index];
+            if (!handle.IsAllocated)
+            {
+                return false;
+            }
+
+            handle.SetTarget(guard);
+            return true;
+#else
+            return TryReuse(index, guard);
+#endif
+        }

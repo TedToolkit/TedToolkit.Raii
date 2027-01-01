@@ -1,0 +1,7 @@
+mode,id,ownerBytes,heap,workingSet,privateBytes,rangeBytes,trackerBytes
+workstation-native,Package,72,67384,31029248,23459840,622,4194
+workstation-native,Before,72,67380,31066112,23490560,622,4194
+workstation-native,Legacy,72,67384,31098880,23578624,460,4032
+server-native,Package,72,67536,48814080,48703488,622,4194
+server-native,Before,72,67528,48764928,48752640,622,4194
+server-native,Legacy,72,67536,49713152,49377280,460,4032

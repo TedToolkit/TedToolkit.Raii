@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Variants/Variants.csproj" />
+    <PackageReference Include="TUnit" />
+    <!-- The generated fixtures deliberately access and release disposed guards in negative tests. -->
+    <PackageReference Include="TedToolkit.Annotations.Lifetime" ExcludeAssets="analyzers" />
+    <Suite Include="../../../../tests/TedToolkit.Raii.Tests/*.cs" />
+    <Compile Include="@(Suite->'$(IntermediateOutputPath)matrix/D3.%(Filename).g.cs')" />
+    <Compile Include="@(Suite->'$(IntermediateOutputPath)matrix/D4.%(Filename).g.cs')" />
+  </ItemGroup>
+  <Target Name="AdaptSuite" BeforeTargets="CoreCompile" Inputs="@(Suite);Adapt.ps1"
+          Outputs="@(Suite->'$(IntermediateOutputPath)matrix/D3.%(Filename).g.cs');@(Suite->'$(IntermediateOutputPath)matrix/D4.%(Filename).g.cs')">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/Adapt.ps1&quot; -Destination &quot;$(IntermediateOutputPath)matrix&quot;" />
+  </Target>
+</Project>

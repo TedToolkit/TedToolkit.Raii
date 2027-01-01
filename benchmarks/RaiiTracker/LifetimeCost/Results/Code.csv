@@ -1,0 +1,13 @@
+mode,policy,methods,bodyBytes
+workstation-off,Package,23,4962
+workstation-off,Before,22,4802
+workstation-on,Package,23,8349
+workstation-on,Before,22,8060
+workstation-native,Package,19,4066
+workstation-native,Before,18,3796
+server-off,Package,23,4962
+server-off,Before,22,4802
+server-on,Package,23,8349
+server-on,Before,22,8060
+server-native,Package,19,4066
+server-native,Before,18,3796

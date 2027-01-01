@@ -1,0 +1,9 @@
+core,mode,id,reference,plain,first,period,uniformOrShuffle,tail,poly,other,spill,scan,size,shared4,score,plainWins,blocks,absAA,absBB
+E,server,Package,FuseTailInline,-1.842,-4.342,4.645,0.890,,-4.255,-7.823,,,,,-0.234,4,6,1.84,2.14
+E,workstation,Package,FuseTailInline,-1.828,-2.846,2.038,0.772,,0.927,-2.000,,,,,-0.212,5,6,2.21,2.04
+P,server,Package,FuseTailInline,1.777,-3.020,1.794,1.009,,-5.238,0.952,,,,,1.303,2,6,3.42,3.56
+P,workstation,Package,FuseTailInline,-4.474,-1.901,-1.454,-0.341,,-1.005,-0.974,,,,,-2.728,6,6,0.90,1.79
+E,server,Package,Mix52,0.117,-0.734,5.601,2.781,,-3.214,1.600,,,,,1.299,2,6,2.72,2.14
+E,workstation,Package,Mix52,0.003,0.099,-0.566,-2.722,,2.912,-2.321,,,,,-0.665,3,6,0.91,2.04
+P,server,Package,Mix52,-0.719,2.269,-0.725,-1.816,,-2.808,-0.483,,,,,-1.113,5,6,3.95,3.56
+P,workstation,Package,Mix52,-1.303,2.618,-2.238,-1.071,,4.872,0.712,,,,,-1.174,6,6,3.31,1.79

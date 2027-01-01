@@ -1,0 +1,13 @@
+mode,id,firstUs,steadyNs
+server-off,Before,2283.1000000000004,64.1115
+server-off,Eager,2597.8,74.829
+server-off,Package,2313.7,67.334
+server-on,Before,2258.75,61.56
+server-on,Eager,3015,63.4155
+server-on,Package,2541.6,61.950500000000005
+workstation-off,Before,2153.8,79.492
+workstation-off,Eager,2870.05,64.95349999999999
+workstation-off,Package,2351.8,67.82249999999999
+workstation-on,Before,2300.8999999999996,62.5975
+workstation-on,Eager,2914.25,64.5265
+workstation-on,Package,2344.55,63.525499999999994

@@ -1,0 +1,4 @@
+<Project>
+  <PropertyGroup><DefineConstants>$(DefineConstants);RECOVERY</DefineConstants></PropertyGroup>
+  <Import Project="../../AdmissionCost/Native/Native.csproj" />
+</Project>

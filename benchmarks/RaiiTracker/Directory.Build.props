@@ -1,0 +1,11 @@
+<Project>
+  <Import Project="../../Directory.Build.props" />
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Probes deliberately abandon, transfer and externally dispose tracked resources. -->
+    <RunAnalyzers Condition="'$(MSBuildProjectName)' == 'Layout' or '$(MSBuildProjectName)' == 'Stress' or '$(MSBuildProjectName)' == 'Probe'">false</RunAnalyzers>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+</Project>

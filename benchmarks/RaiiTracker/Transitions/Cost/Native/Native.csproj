@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net11.0</TargetFrameworks>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Variants/Variants.csproj" Condition="'$(MeasuredVariants)'==''"/>
+    <Reference Include="Variants" HintPath="$(MeasuredVariants)" Condition="'$(MeasuredVariants)'!=''"/>
+  </ItemGroup>
+  <ItemGroup Condition="'$(ServerGarbageCollection)'=='true'">
+    <RuntimeHostConfigurationOption Include="System.GC.HeapCount" Value="4"/>
+    <RuntimeHostConfigurationOption Include="System.GC.DynamicAdaptationMode" Value="0"/>
+  </ItemGroup>
+  <Target Name="Shapes" BeforeTargets="CoreCompile">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/Shapes.ps1&quot; &quot;$(IntermediateOutputPath)Types.g.cs&quot;" />
+    <ItemGroup><Compile Include="$(IntermediateOutputPath)Types.g.cs"/></ItemGroup>
+  </Target>
+</Project>

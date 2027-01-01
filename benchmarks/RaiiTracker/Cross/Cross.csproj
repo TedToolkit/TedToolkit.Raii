@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/TedToolkit.Raii/TedToolkit.Raii.csproj" />
+    <Compile Include="../../../tests/TedToolkit.Raii.Tests/*.cs;../../../tests/TedToolkit.Raii.Tests/Recovery/*.cs" />
+    <PackageReference Include="TUnit" />
+  </ItemGroup>
+</Project>

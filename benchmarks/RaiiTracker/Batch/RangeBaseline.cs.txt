@@ -1,0 +1,73 @@
+    public bool TryTrackRange(ReadOnlySpan<IRaiiGuard> guards, out int processedCount)
+    {
+        return TryTrackRangeCore(guards, out processedCount, 32);
+    }
+
+    private bool TryTrackRangeCore(ReadOnlySpan<IRaiiGuard> guards, out int processedCount, int chunkSize)
+    {
+        processedCount = 0;
+        while (!guards.IsEmpty)
+        {
+            var chunk = guards[..Math.Min(guards.Length, chunkSize)];
+            lock (_entries)
+            {
+                foreach (var guard in chunk)
+                {
+                    ArgumentNullException.ThrowIfNull(guard, nameof(guards));
+                    if (guard is not RaiiGuard and not AsyncRaiiGuard)
+                    {
+                        throw new ArgumentException("Each element must derive from RaiiGuard or AsyncRaiiGuard.", nameof(guards));
+                    }
+
+                    // Disposal publishes its state before it waits for this monitor.
+                    if (!TryTrackLocked(guard))
+                    {
+                        return false;
+                    }
+
+                    processedCount++;
+                }
+            }
+
+            guards = guards[chunk.Length..];
+        }
+
+        return true;
+    }
+
+#pragma warning restore RCS1231
+
+    private bool TryTrackCore(IRaiiGuard guard)
+    {
+        ArgumentNullException.ThrowIfNull(guard);
+
+        lock (_entries)
+        {
+            return TryTrackLocked(guard);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private bool TryTrackLocked(IRaiiGuard guard)
+    {
+        if (State != RaiiGuardState.Active || _count < 0)
+        {
+            return false;
+        }
+
+        if (ReferenceEquals(guard, this) || guard.IsDisposed)
+        {
+            return true;
+        }
+
+        if (_count >= _compactionThreshold)
+        {
+            _entries.Compact(ref _count);
+            var doubled = _count <= int.MaxValue / 2 ? _count * 2 : int.MaxValue;
+            _compactionThreshold = Math.Max(INITIAL_COMPACTION_THRESHOLD, doubled);
+        }
+
+        _entries.Add(_count, guard);
+        _count++;
+        return true;
+    }

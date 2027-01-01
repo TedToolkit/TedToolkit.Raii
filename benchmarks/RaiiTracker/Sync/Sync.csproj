@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>TedToolkit.Raii</AssemblyName>
+    <OutputType>Library</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);$(Strategy)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(GeneratedDir)/*.cs" />
+    <Compile Include="Registration.cs" />
+    <PackageReference Include="TedToolkit.Annotations.Lifetime" />
+  </ItemGroup>
+  <Target Name="CheckExperiment" BeforeTargets="CoreCompile">
+    <Error Condition="('$(Strategy)' != 'CAS_C' and '$(Strategy)' != 'D4') or '$(GeneratedDir)' == ''"
+           Text="Use Sync/Run.ps1 to generate the isolated experimental sources." />
+  </Target>
+</Project>
