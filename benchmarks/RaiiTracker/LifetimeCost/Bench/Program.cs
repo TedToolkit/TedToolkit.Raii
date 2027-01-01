@@ -15,6 +15,7 @@ if (GCSettings.IsServerGC != (args[1] == "server") ||
 Paired.Candidate = args[3];
 #if PARTIAL_CONTROL
 Paired.Reference = args[4];
+if (args.Length > 5) Paired.Shapes[0] = args[5];
 #endif
 var job = Job.Default.WithToolchain(InProcessEmitToolchain.Instance).DontEnforcePowerPlan()
     .WithStrategy(RunStrategy.Monitoring).WithInvocationCount(1).WithUnrollFactor(1)

@@ -14,8 +14,9 @@ internal static class RecoveryChecks
         await FillBeforeScan(64);
         foreach (int n in new[] { 8, 0, 31, 32, 33, 1, 63, 64, 65, 129 })
             await Mixed(n);
-        foreach (int kept in new[] { 0, 1, 31, 32, 33, 64 })
-            await Refill(kept);
+        foreach (int threshold in new[] { 64, 128 })
+        foreach (int kept in new[] { 0, 1, 31, 32, 33, 36, 37, 64, 65, 128 })
+            if (kept <= threshold) await Refill(threshold, kept);
         foreach (var n in new[] { 0, 1, 2, 15, 31, 32, 33, 63 })
             await DeferredPrefix(n);
         using var first = new Probe();
@@ -63,24 +64,24 @@ internal static class RecoveryChecks
         GC.KeepAlive(items);
     }
 
-    private static async Task Refill(int kept)
+    private static async Task Refill(int threshold, int kept)
     {
-        int next = 129;
+        int next = threshold + 65;
         var items = new IRaiiGuard[next];
         for (int i = 0; i < items.Length; i++)
-            items[i] = i < 64 - kept ? RaiiGuard.Defer(static () => { }) :
+            items[i] = i < threshold - kept ? RaiiGuard.Defer(static () => { }) :
                 RaiiGuard.Defer(i, index =>
                 {
                     if (--next != index) throw new Exception("Wrong order after compaction");
                 });
         await using (var owner = new RaiiTracker(false))
         {
-            owner.TrackRange(items.AsSpan(0, 64));
-            for (int i = 0; i < 64 - kept; i++) ((RaiiGuard)items[i]).Dispose();
-            if (!owner.TryTrackRange(items.AsSpan(64), out int count) || count != 65)
+            owner.TrackRange(items.AsSpan(0, threshold));
+            for (int i = 0; i < threshold - kept; i++) ((RaiiGuard)items[i]).Dispose();
+            if (!owner.TryTrackRange(items.AsSpan(threshold), out int count) || count != 65)
                 throw new Exception("Wrong progress after refilling primary slots");
         }
-        if (next != 64 - kept) throw new Exception("Lost a live handle");
+        if (next != threshold - kept) throw new Exception("Lost a live handle");
         GC.KeepAlive(items);
     }
 

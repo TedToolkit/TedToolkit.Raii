@@ -5,14 +5,29 @@ $loop=Segment $l2 '    private bool GenericRange(' '    [MethodImpl(MethodImplOp
 $frozen=(Get-Content "$PSScriptRoot/M4.cs.txt" -Raw).TrimEnd()
 $m4=(Swap $l2 $loop ($frozen+$lf+$lf)).Replace('const int PRIMARY_CAPACITY = 32;', 'const int PRIMARY_CAPACITY = INITIAL_COMPACTION_THRESHOLD;')
 $spill=$env:RAII_SPILL -eq '1'
+$foot=$env:RAII_FOOTPRINT -eq '1'
+$study="$PSScriptRoot/../Footprint"
+$mix48=(Get-Content "$study/Mix48.cs.txt" -Raw).ReplaceLineEndings("$lf")
 $range=Segment $m4 '    private bool GenericRange(' '    [MethodImpl(MethodImplOptions.NoInlining)]'
 $split=Swap $m4 $range ((Get-Content "$PSScriptRoot/../Spill/SplitLocal.cs.txt" -Raw).TrimEnd()+$lf+$lf)
 $clear='        public void Clear(int index)'
 $split=Swap $split $clear ((Get-Content "$PSScriptRoot/../Spill/ReuseAt.cs.txt" -Raw).TrimEnd()+$lf+$lf+$clear)
 # Keep the duplicate control in screening and the dedicated A/A run reproducible.
 $production=if($spill -and !$env:RAII_FIRST_SCREEN -and !$env:RAII_SPILL_AA){
-    (Get-Content "$PSScriptRoot/../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw).ReplaceLineEndings("$lf")
-}else{$split}
+    if($foot){(Get-Content "$PSScriptRoot/../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw).ReplaceLineEndings("$lf")}else{$mix48}
+}elseif($foot){$mix48}else{$split}
+# Replay Mix52 before the JIT cold-registration follow-up.
+if($foot -and $env:RAII_SPLIT_CALL -eq '1' -and !$env:RAII_FIRST_SCREEN -and !$env:RAII_SPILL_AA){
+    $writer=Segment $production '            // Inline the write into this JIT miss path.' '            if (index == 0 && _handles.Length == 0)'
+    $production=Swap $production $writer (@"
+            AddPrimary(index, guard, remaining);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public void AddPrimary(int index, IRaiiGuard guard, int remaining)
+        {
+"@+$lf)
+}
 if($spill -and $env:RAII_SPILL_UNIFIED -eq '1' -and !$env:RAII_FIRST_SCREEN -and !$env:RAII_SPILL_AA){
     # Retain the first Mix48 experiment where JIT and Native AOT both split the scan.
     $production=Swap $production '(RuntimeFeature.IsDynamicCodeSupported ? count : Math.Min(count, INITIAL_COMPACTION_THRESHOLD))' 'Math.Min(count, INITIAL_COMPACTION_THRESHOLD)'
@@ -24,11 +39,16 @@ $ids=@('Before','L2','G5','Legacy','Package')
 if($spill){
     $ids+='M4'
     Copy-Item "$PSScriptRoot/../Spill/Measure.cs.txt" "$dir/Spill.g.cs"
-    if($env:RAII_FIRST_SCREEN){$ids+=@(& "$PSScriptRoot/../Spill/Policies.ps1")}
+    if($foot){
+        $ids+='SplitLocal'
+        if($env:RAII_FIRST_SCREEN){$ids+=@(& "$study/Policies.ps1")}
+        if($env:RAII_PAD){& "$study/Layout.ps1" $dir ([int]$env:RAII_PAD)}
+    }elseif($env:RAII_FIRST_SCREEN){$ids+=@(& "$PSScriptRoot/../Spill/Policies.ps1")}
 }elseif($env:RAII_FIRST_SCREEN){$ids+=@(& "$PSScriptRoot/Policies.ps1")+@('Slice','LocalHead','LocalSlice')}
 function Get-HotTracker([string]$key){
     switch($key -replace '^Copy_',''){
-        Before {if($spill){return $split};return $m4}
+        Before {if($foot){return $mix48};if($spill){return $split};return $m4}
+        SplitLocal {return $split}
         M4 {return $m4}
         L2 {return $l2}
         G5 {return $g5}
@@ -53,6 +73,7 @@ function Get-HotTracker([string]$key){
             return Swap $body '    private bool GenericRange(' ($probe+$lf+'    private bool GenericRange(')
         }
         default {
+            if($foot){return & "$study/Variant.ps1" ($key -replace '^Copy_','')}
             if($spill){return & "$PSScriptRoot/../Spill/Variant.ps1" ($key -replace '^Copy_','')}
             return & "$PSScriptRoot/Variant.ps1" ($key -replace '^Copy_','')
         }

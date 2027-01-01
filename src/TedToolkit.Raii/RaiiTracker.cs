@@ -291,7 +291,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                             }
                             else
                             {
-                                _entries.Add(index, guard, chunk.Length - i);
+                                _entries.AddPrimary(index, guard, chunk.Length - i);
                             }
                         }
 
@@ -523,56 +523,36 @@ public sealed class RaiiTracker : AsyncRaiiGuard
         _compactionThreshold = int.MaxValue;
         try
         {
-            // Keep one profiled loop on JIT. Native AOT folds the runtime checks
-            // and scans each array separately, avoiding a branch per live read.
             var holes = false;
-            for (var i = 0; i < (RuntimeFeature.IsDynamicCodeSupported ? count : Math.Min(count, INITIAL_COMPACTION_THRESHOLD)); i++)
+            if (RuntimeFeature.IsDynamicCodeSupported)
             {
-                var guard = RuntimeFeature.IsDynamicCodeSupported
-                    ? _entries.GetTarget(i)
-                    : _entries.ReadSlot(i, primary: true);
-                if (guard is null)
+                // Keep the profiled JIT scan in one loop.
+                for (var i = 0; i < count; i++)
                 {
-                    holes = true;
-                    continue;
-                }
+                    var guard = _entries.GetTarget(i);
+                    if (guard is null)
+                    {
+                        holes = true;
+                        continue;
+                    }
 
-                var disposed = guard.IsDisposed;
-                if (Volatile.Read(ref _compactionThreshold) != int.MaxValue)
-                {
-                    // A reentrant disposal took ownership, even if it later failed.
-                    return false;
-                }
+                    var disposed = guard.IsDisposed;
+                    if (Volatile.Read(ref _compactionThreshold) != int.MaxValue)
+                    {
+                        // A reentrant disposal took ownership, even if it later failed.
+                        return false;
+                    }
 
-                if (disposed)
-                {
-                    _entries.Clear(i);
-                    holes = true;
+                    if (disposed)
+                    {
+                        _entries.Clear(i);
+                        holes = true;
+                    }
                 }
             }
-
-            // A getter can grow the overflow array, so reacquire it on every iteration.
-            for (var i = INITIAL_COMPACTION_THRESHOLD; !RuntimeFeature.IsDynamicCodeSupported && i < count; i++)
+            else if (!_entries.Scan(count, ref _compactionThreshold, ref holes))
             {
-                var guard = _entries.ReadSlot(i, primary: false);
-                if (guard is null)
-                {
-                    holes = true;
-                    continue;
-                }
-
-                var disposed = guard.IsDisposed;
-                if (Volatile.Read(ref _compactionThreshold) != int.MaxValue)
-                {
-                    // A reentrant disposal took ownership, even if it later failed.
-                    return false;
-                }
-
-                if (disposed)
-                {
-                    _entries.Clear(i);
-                    holes = true;
-                }
+                return false;
             }
 
             if (holes)
@@ -649,6 +629,27 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                 return;
             }
 
+            // Inline the write into this JIT miss path. Native AOT shares the
+            // out-of-line primary writer with the direct range entry.
+            if (RuntimeFeature.IsDynamicCodeSupported)
+            {
+                WritePrimary(index, guard, remaining);
+            }
+            else
+            {
+                AddPrimary(index, guard, remaining);
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public void AddPrimary(int index, IRaiiGuard guard, int remaining)
+        {
+            WritePrimary(index, guard, remaining);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void WritePrimary(int index, IRaiiGuard guard, int remaining)
+        {
             if (index == 0 && _handles.Length == 0)
             {
                 _cache ??= new();
@@ -699,30 +700,54 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 #endif
         }
 
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private void Grow(int index)
+        public bool Scan(int count, ref int threshold, ref bool holes)
         {
-            // Allow a short spill before growing total capacity to 64, 128, 256, ...
-            var capacity = index switch
-            {
-                0 => INITIAL_OVERFLOW_CAPACITY,
-                < PRIMARY_CAPACITY => PRIMARY_CAPACITY,
-                _ => (int)Math.Min((2L * index) + PRIMARY_CAPACITY, int.MaxValue - PRIMARY_CAPACITY),
-            };
-            Array.Resize(ref _overflow, capacity);
+            // Native AOT shares one loop for both arrays. Preserve the original scan limit.
+            return ScanPart(ref _handles, Math.Min(count, PRIMARY_CAPACITY), ref threshold, ref holes)
+                && (count <= PRIMARY_CAPACITY || ScanPart(ref _overflow, count - PRIMARY_CAPACITY, ref threshold, ref holes));
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public IRaiiGuard? ReadSlot(int index, bool primary)
-        {
-            ref var slot = ref (primary ? ref _handles[index] : ref _overflow[index - PRIMARY_CAPACITY]);
+        [MethodImpl(MethodImplOptions.NoInlining)]
 #if NET10_0_OR_GREATER
-            slot.TryGetTarget(out var guard);
+        private bool ScanPart(ref WeakGCHandle<IRaiiGuard>[] slots, int length, ref int threshold, ref bool holes)
 #else
-            var guard = (IRaiiGuard?)slot.Target;
+        private bool ScanPart(ref GCHandle[] slots, int length, ref int threshold, ref bool holes)
 #endif
-            GC.KeepAlive(this);
-            return guard;
+        {
+            // A getter can replace the overflow array. Keep a reference to the field
+            // and reacquire the slot after each callback.
+            for (var i = 0; i < length; i++)
+            {
+#if NET10_0_OR_GREATER
+                slots[i].TryGetTarget(out var guard);
+#else
+                var guard = (IRaiiGuard?)slots[i].Target;
+#endif
+                GC.KeepAlive(this);
+                if (guard is null)
+                {
+                    holes = true;
+                    continue;
+                }
+
+                var disposed = guard.IsDisposed;
+                if (Volatile.Read(ref threshold) != int.MaxValue)
+                {
+                    return false;
+                }
+
+                if (disposed)
+                {
+#if NET10_0_OR_GREATER
+                    slots[i].SetTarget(null!);
+#else
+                    slots[i].Target = null;
+#endif
+                    holes = true;
+                }
+            }
+
+            return true;
         }
 
         public void Clear(int index)
@@ -870,7 +895,14 @@ public sealed class RaiiTracker : AsyncRaiiGuard
         {
             if (index == _overflow.Length)
             {
-                Grow(index);
+                // Allow a short spill before growing total capacity to 64, 128, 256, ...
+                var capacity = index switch
+                {
+                    0 => INITIAL_OVERFLOW_CAPACITY,
+                    < PRIMARY_CAPACITY => PRIMARY_CAPACITY,
+                    _ => (int)Math.Min((2L * index) + PRIMARY_CAPACITY, int.MaxValue - PRIMARY_CAPACITY),
+                };
+                Array.Resize(ref _overflow, capacity);
             }
 
 #if NET10_0_OR_GREATER

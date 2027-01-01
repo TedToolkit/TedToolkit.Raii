@@ -98,6 +98,15 @@ public sealed class TrackerRecoveryTests
     [Arguments(64, 32)]
     [Arguments(64, 33)]
     [Arguments(64, 64)]
+    [Arguments(128, 0)]
+    [Arguments(128, 31)]
+    [Arguments(128, 32)]
+    [Arguments(128, 33)]
+    [Arguments(128, 36)]
+    [Arguments(128, 37)]
+    [Arguments(128, 64)]
+    [Arguments(128, 65)]
+    [Arguments(128, 128)]
     public async Task Refill_After_Compaction_Preserves_The_Live_Tail(int threshold, int kept)
     {
         var log = new List<int>();

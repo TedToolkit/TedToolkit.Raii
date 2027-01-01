@@ -18,6 +18,9 @@ try{
     if($env:RAII_SPILL -eq '1'){
         $ids=@('Before','M4','L2','G5','Legacy','Package')+@(& "$PSScriptRoot/../Spill/Policies.ps1")
         $steps='check,hot,sift'
+        if($env:RAII_FOOTPRINT -eq '1'){
+            $ids=@('Before','SplitLocal','M4','L2','G5','Legacy','Package')+@(& "$PSScriptRoot/../Footprint/Policies.ps1")
+        }
     }
     $env:DOTNET_TieredCompilation='1'
     $env:DOTNET_TC_CallCountingDelayMs='0'

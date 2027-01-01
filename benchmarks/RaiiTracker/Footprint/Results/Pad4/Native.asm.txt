@@ -1,0 +1,4192 @@
+; server A2 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053130h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F58E0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1F0328h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[21D4E8h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[1D2038h]
++140  call 0000000000078640h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[1D1FA0h]
++154  call 0000000000078640h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[28F1C0h]
++182  call 00000000000F6990h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 0000000000010270h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010730h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[287F60h]
++1E3  call 00000000000212C0h
++1E8  int 3
++1E9  lea rcx,[287F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053240h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3D0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053240h
++25C  nop
++25D  add rsp,28h
++261  ret
+; workstation A2 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053130h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F57A0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1B4228h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[1E13E8h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[195F38h]
++140  call 0000000000078640h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[195EA0h]
++154  call 0000000000078640h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[24F9E0h]
++182  call 00000000000F6850h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 0000000000010270h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010730h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[248F60h]
++1E3  call 00000000000212C0h
++1E8  int 3
++1E9  lea rcx,[248F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053240h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3D0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053240h
++25C  nop
++25D  add rsp,28h
++261  ret
+; server B3 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053130h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F58E0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1F0358h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[21D518h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[1D2068h]
++140  call 0000000000078640h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[1D1FD0h]
++154  call 0000000000078640h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[28F1C0h]
++182  call 00000000000F6990h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 00000000000101B0h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010770h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[287F60h]
++1E3  call 00000000000212C0h
++1E8  int 3
++1E9  lea rcx,[287F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053240h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3D0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053240h
++25C  nop
++25D  add rsp,28h
++261  ret
+; workstation B3 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053130h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F57A0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1B4258h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[1E1418h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[195F68h]
++140  call 0000000000078640h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[195ED0h]
++154  call 0000000000078640h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[24F9E0h]
++182  call 00000000000F6850h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 00000000000101B0h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010770h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[248F60h]
++1E3  call 00000000000212C0h
++1E8  int 3
++1E9  lea rcx,[248F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053240h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3D0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053240h
++25C  nop
++25D  add rsp,28h
++261  ret
+; server B6 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053110h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F58C0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1F0318h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[21D4D8h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[1D2028h]
++140  call 0000000000078620h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[1D1F90h]
++154  call 0000000000078620h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[28F1C0h]
++182  call 00000000000F6970h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 0000000000010230h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010750h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[287F60h]
++1E3  call 00000000000212A0h
++1E8  int 3
++1E9  lea rcx,[287F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053220h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3B0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053220h
++25C  nop
++25D  add rsp,28h
++261  ret
+; workstation B6 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053110h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F5780h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1B4218h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[1E13D8h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[195F28h]
++140  call 0000000000078620h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[195E90h]
++154  call 0000000000078620h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[24F9E0h]
++182  call 00000000000F6830h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 0000000000010230h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010750h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[248F60h]
++1E3  call 00000000000212A0h
++1E8  int 3
++1E9  lea rcx,[248F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053220h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3B0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053220h
++25C  nop
++25D  add rsp,28h
++261  ret
+; server Mix48 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053130h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F58E0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1F0318h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[21D4D8h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[1D2028h]
++140  call 0000000000078640h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[1D1F90h]
++154  call 0000000000078640h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[28F1C0h]
++182  call 00000000000F6990h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 0000000000010250h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010770h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[287F60h]
++1E3  call 00000000000212C0h
++1E8  int 3
++1E9  lea rcx,[287F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053240h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3D0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053240h
++25C  nop
++25D  add rsp,28h
++261  ret
+; workstation Mix48 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053130h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F57A0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1B4218h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[1E13D8h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[195F28h]
++140  call 0000000000078640h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[195E90h]
++154  call 0000000000078640h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[24F9E0h]
++182  call 00000000000F6850h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 0000000000010250h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010770h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[248F60h]
++1E3  call 00000000000212C0h
++1E8  int 3
++1E9  lea rcx,[248F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053240h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3D0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053240h
++25C  nop
++25D  add rsp,28h
++261  ret
+; server C2 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053130h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  jne short 000000000000D284h
++0AD  jmp short 000000000000D2BBh
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F58E0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1F0318h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[21D4D8h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[1D2028h]
++140  call 0000000000078640h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[1D1F90h]
++154  call 0000000000078640h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[28F1C0h]
++182  call 00000000000F6990h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 0000000000010250h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010770h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[287F60h]
++1E3  call 00000000000212C0h
++1E8  int 3
++1E9  lea rcx,[287F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053240h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3D0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053240h
++25C  nop
++25D  add rsp,28h
++261  ret
+; workstation C2 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053130h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  jne short 000000000000D284h
++0AD  jmp short 000000000000D2BBh
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F57A0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1B4218h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[1E13D8h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[195F28h]
++140  call 0000000000078640h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[195E90h]
++154  call 0000000000078640h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[24F9E0h]
++182  call 00000000000F6850h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 0000000000010250h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010770h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[248F60h]
++1E3  call 00000000000212C0h
++1E8  int 3
++1E9  lea rcx,[248F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053240h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3D0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053240h
++25C  nop
++25D  add rsp,28h
++261  ret
+; server D3 RVA D1C0 length 600
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3CAh
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D3F9h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 00000000000530D0h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jge near ptr 000000000000D3ACh
++072  mov r12,[rdi+r13*8]
++076  test r12,r12
++079  je near ptr 000000000000D392h
++07F  mov rdx,[r12]
++083  lea rcx,[1F02F8h]
++08A  cmp rdx,rcx
++08D  je near ptr 000000000000D2F6h
++093  lea rcx,[21D4B8h]
++09A  cmp rdx,rcx
++09D  je short 000000000000D2C8h
++09F  mov rdx,r12
++0A2  lea rcx,[1D2008h]
++0A9  call 00000000000785E0h
++0AE  test rax,rax
++0B1  jne short 000000000000D290h
++0B3  mov rdx,r12
++0B6  lea rcx,[1D1F70h]
++0BD  call 00000000000785E0h
++0C2  test rax,rax
++0C5  je near ptr 000000000000D39Fh
++0CB  cmp r12,rbx
++0CE  je short 000000000000D2B6h
++0D0  mov rcx,[rbx+8]
++0D4  test rcx,rcx
++0D7  jne near ptr 000000000000D3E0h
++0DD  mov rcx,r12
++0E0  lea r11,[28F1C0h]
++0E7  call 00000000000F6930h
++0EC  test eax,eax
++0EE  jne near ptr 000000000000D382h
++0F4  jmp short 000000000000D30Bh
++0F6  mov rcx,[rbx+8]
++0FA  test rcx,rcx
++0FD  je near ptr 000000000000D382h
++103  jmp near ptr 000000000000D3E0h
++108  mov rcx,[rbx+8]
++10C  test rcx,rcx
++10F  jne near ptr 000000000000D3E0h
++115  mov rcx,[r12+8]
++11A  test rcx,rcx
++11D  je short 000000000000D30Bh
++11F  mov ecx,[rcx+34h]
++122  and ecx,1600000h
++128  cmp ecx,1000000h
++12E  je near ptr 000000000000D382h
++134  jmp short 000000000000D30Bh
++136  mov rcx,[rbx+8]
++13A  test rcx,rcx
++13D  jne near ptr 000000000000D3E0h
++143  cmp dword ptr [r12+10h],2
++149  je short 000000000000D382h
++14B  mov edx,[rbx+18h]
++14E  mov rcx,[rbx+10h]
++152  mov rcx,[rcx+8]
++156  mov eax,[rcx+8]
++159  cmp eax,edx
++15B  jbe short 000000000000D333h
++15D  mov eax,edx
++15F  mov rcx,[rcx+rax*8+10h]
++164  test rcx,rcx
++167  je short 000000000000D333h
++169  mov rdx,r12
++16C  call 00000000000F5880h
++171  jmp short 000000000000D37Fh
++173  cmp edx,[rbx+1Ch]
++176  jb short 000000000000D353h
++178  test edx,edx
++17A  jl near ptr 000000000000D3E0h
++180  mov rcx,rbx
++183  call 000000000000D560h
++188  test eax,eax
++18A  je near ptr 000000000000D3E0h
++190  mov edx,[rbx+18h]
++193  cmp edx,20h
++196  jge short 000000000000D36Eh
++198  mov r9d,r15d
++19B  sub r9d,r13d
++19E  mov rcx,[rbx+10h]
++1A2  mov r8,r12
++1A5  cmp [rcx],ecx
++1A7  call 00000000000101F0h
++1AC  jmp short 000000000000D37Fh
++1AE  mov rcx,[rbx+10h]
++1B2  add edx,0FFFFFFE0h
++1B5  mov r8,r12
++1B8  cmp [rcx],ecx
++1BA  call 0000000000010710h
++1BF  inc dword ptr [rbx+18h]
++1C2  inc r13d
++1C5  inc dword ptr [rsi]
++1C7  cmp r13d,r15d
++1CA  jl near ptr 000000000000D232h
++1D0  jmp short 000000000000D3ACh
++1D2  lea rcx,[287F60h]
++1D9  call 0000000000021260h
++1DE  int 3
++1DF  lea rcx,[287F60h]
++1E6  call 000000000000D420h
++1EB  int 3
++1EC  mov rcx,[rbp-48h]
++1F0  call 00000000000531E0h
++1F5  cmp r15d,r14d
++1F8  jg short 000000000000D3F9h
++1FA  mov ecx,r15d
++1FD  lea rdi,[rdi+rcx*8]
++201  sub r14d,r15d
++204  jne near ptr 000000000000D1EFh
++20A  mov eax,1
++20F  add rsp,38h
++213  pop rbx
++214  pop rsi
++215  pop rdi
++216  pop r12
++218  pop r13
++21A  pop r14
++21C  pop r15
++21E  pop rbp
++21F  ret
++220  call 000000000000D3FFh
++225  nop
++226  xor eax,eax
++228  add rsp,38h
++22C  pop rbx
++22D  pop rsi
++22E  pop rdi
++22F  pop r12
++231  pop r13
++233  pop r14
++235  pop r15
++237  pop rbp
++238  ret
++239  call 000000000002A370h
++23E  int 3
++23F  sub rsp,28h
++243  cmp dword ptr [rbp-3Ch],0
++247  je short 000000000000D412h
++249  mov rcx,[rbp-48h]
++24D  call 00000000000531E0h
++252  nop
++253  add rsp,28h
++257  ret
+; workstation D3 RVA D1C0 length 600
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3CAh
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D3F9h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 00000000000530D0h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jge near ptr 000000000000D3ACh
++072  mov r12,[rdi+r13*8]
++076  test r12,r12
++079  je near ptr 000000000000D392h
++07F  mov rdx,[r12]
++083  lea rcx,[1B41F8h]
++08A  cmp rdx,rcx
++08D  je near ptr 000000000000D2F6h
++093  lea rcx,[1E13B8h]
++09A  cmp rdx,rcx
++09D  je short 000000000000D2C8h
++09F  mov rdx,r12
++0A2  lea rcx,[195F08h]
++0A9  call 00000000000785E0h
++0AE  test rax,rax
++0B1  jne short 000000000000D290h
++0B3  mov rdx,r12
++0B6  lea rcx,[195E70h]
++0BD  call 00000000000785E0h
++0C2  test rax,rax
++0C5  je near ptr 000000000000D39Fh
++0CB  cmp r12,rbx
++0CE  je short 000000000000D2B6h
++0D0  mov rcx,[rbx+8]
++0D4  test rcx,rcx
++0D7  jne near ptr 000000000000D3E0h
++0DD  mov rcx,r12
++0E0  lea r11,[24F9E0h]
++0E7  call 00000000000F67F0h
++0EC  test eax,eax
++0EE  jne near ptr 000000000000D382h
++0F4  jmp short 000000000000D30Bh
++0F6  mov rcx,[rbx+8]
++0FA  test rcx,rcx
++0FD  je near ptr 000000000000D382h
++103  jmp near ptr 000000000000D3E0h
++108  mov rcx,[rbx+8]
++10C  test rcx,rcx
++10F  jne near ptr 000000000000D3E0h
++115  mov rcx,[r12+8]
++11A  test rcx,rcx
++11D  je short 000000000000D30Bh
++11F  mov ecx,[rcx+34h]
++122  and ecx,1600000h
++128  cmp ecx,1000000h
++12E  je near ptr 000000000000D382h
++134  jmp short 000000000000D30Bh
++136  mov rcx,[rbx+8]
++13A  test rcx,rcx
++13D  jne near ptr 000000000000D3E0h
++143  cmp dword ptr [r12+10h],2
++149  je short 000000000000D382h
++14B  mov edx,[rbx+18h]
++14E  mov rcx,[rbx+10h]
++152  mov rcx,[rcx+8]
++156  mov eax,[rcx+8]
++159  cmp eax,edx
++15B  jbe short 000000000000D333h
++15D  mov eax,edx
++15F  mov rcx,[rcx+rax*8+10h]
++164  test rcx,rcx
++167  je short 000000000000D333h
++169  mov rdx,r12
++16C  call 00000000000F5740h
++171  jmp short 000000000000D37Fh
++173  cmp edx,[rbx+1Ch]
++176  jb short 000000000000D353h
++178  test edx,edx
++17A  jl near ptr 000000000000D3E0h
++180  mov rcx,rbx
++183  call 000000000000D560h
++188  test eax,eax
++18A  je near ptr 000000000000D3E0h
++190  mov edx,[rbx+18h]
++193  cmp edx,20h
++196  jge short 000000000000D36Eh
++198  mov r9d,r15d
++19B  sub r9d,r13d
++19E  mov rcx,[rbx+10h]
++1A2  mov r8,r12
++1A5  cmp [rcx],ecx
++1A7  call 00000000000101F0h
++1AC  jmp short 000000000000D37Fh
++1AE  mov rcx,[rbx+10h]
++1B2  add edx,0FFFFFFE0h
++1B5  mov r8,r12
++1B8  cmp [rcx],ecx
++1BA  call 0000000000010710h
++1BF  inc dword ptr [rbx+18h]
++1C2  inc r13d
++1C5  inc dword ptr [rsi]
++1C7  cmp r13d,r15d
++1CA  jl near ptr 000000000000D232h
++1D0  jmp short 000000000000D3ACh
++1D2  lea rcx,[248F60h]
++1D9  call 0000000000021260h
++1DE  int 3
++1DF  lea rcx,[248F60h]
++1E6  call 000000000000D420h
++1EB  int 3
++1EC  mov rcx,[rbp-48h]
++1F0  call 00000000000531E0h
++1F5  cmp r15d,r14d
++1F8  jg short 000000000000D3F9h
++1FA  mov ecx,r15d
++1FD  lea rdi,[rdi+rcx*8]
++201  sub r14d,r15d
++204  jne near ptr 000000000000D1EFh
++20A  mov eax,1
++20F  add rsp,38h
++213  pop rbx
++214  pop rsi
++215  pop rdi
++216  pop r12
++218  pop r13
++21A  pop r14
++21C  pop r15
++21E  pop rbp
++21F  ret
++220  call 000000000000D3FFh
++225  nop
++226  xor eax,eax
++228  add rsp,38h
++22C  pop rbx
++22D  pop rsi
++22E  pop rdi
++22F  pop r12
++231  pop r13
++233  pop r14
++235  pop r15
++237  pop rbp
++238  ret
++239  call 000000000002A370h
++23E  int 3
++23F  sub rsp,28h
++243  cmp dword ptr [rbp-3Ch],0
++247  je short 000000000000D412h
++249  mov rcx,[rbp-48h]
++24D  call 00000000000531E0h
++252  nop
++253  add rsp,28h
++257  ret
+; server Mix52 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053130h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F58E0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1F0368h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[21D528h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[1D2078h]
++140  call 0000000000078640h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[1D1FE0h]
++154  call 0000000000078640h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[28F1C0h]
++182  call 00000000000F6990h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 00000000000101D0h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010730h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[287F60h]
++1E3  call 00000000000212C0h
++1E8  int 3
++1E9  lea rcx,[287F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053240h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3D0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053240h
++25C  nop
++25D  add rsp,28h
++261  ret
+; workstation Mix52 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053130h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F57A0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1B4268h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[1E1428h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[195F78h]
++140  call 0000000000078640h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[195EE0h]
++154  call 0000000000078640h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[24F9E0h]
++182  call 00000000000F6850h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 00000000000101D0h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010730h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[248F60h]
++1E3  call 00000000000212C0h
++1E8  int 3
++1E9  lea rcx,[248F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053240h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3D0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053240h
++25C  nop
++25D  add rsp,28h
++261  ret
+; server Mix54 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053170h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F5920h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1F1380h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[21E540h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[1D3090h]
++140  call 0000000000078680h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[1D2FF8h]
++154  call 0000000000078680h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[2901C0h]
++182  call 00000000000F69D0h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 0000000000010170h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010770h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[288F60h]
++1E3  call 0000000000021300h
++1E8  int 3
++1E9  lea rcx,[288F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053280h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A410h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053280h
++25C  nop
++25D  add rsp,28h
++261  ret
+; workstation Mix54 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053170h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F57E0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1B4280h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[1E1440h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[195F90h]
++140  call 0000000000078680h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[195EF8h]
++154  call 0000000000078680h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[24F9E0h]
++182  call 00000000000F6890h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 0000000000010170h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010770h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[248F60h]
++1E3  call 0000000000021300h
++1E8  int 3
++1E9  lea rcx,[248F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053280h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A410h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053280h
++25C  nop
++25D  add rsp,28h
++261  ret
+; server Mix55 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053110h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F58C0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1F0328h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[21D4E8h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[1D2038h]
++140  call 0000000000078620h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[1D1FA0h]
++154  call 0000000000078620h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[28F1C0h]
++182  call 00000000000F6970h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 0000000000010250h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010710h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[287F60h]
++1E3  call 00000000000212A0h
++1E8  int 3
++1E9  lea rcx,[287F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053220h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3B0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053220h
++25C  nop
++25D  add rsp,28h
++261  ret
+; workstation Mix55 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053110h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F5780h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1B4228h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[1E13E8h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[195F38h]
++140  call 0000000000078620h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[195EA0h]
++154  call 0000000000078620h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[24F9E0h]
++182  call 00000000000F6830h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 0000000000010250h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010710h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[248F60h]
++1E3  call 00000000000212A0h
++1E8  int 3
++1E9  lea rcx,[248F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053220h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3B0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053220h
++25C  nop
++25D  add rsp,28h
++261  ret
+; server Mix58 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053130h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  jne short 000000000000D284h
++0AD  jmp short 000000000000D2BBh
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F58E0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1F0368h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[21D528h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[1D2078h]
++140  call 0000000000078640h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[1D1FE0h]
++154  call 0000000000078640h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[28F1C0h]
++182  call 00000000000F6990h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 00000000000101D0h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010730h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[287F60h]
++1E3  call 00000000000212C0h
++1E8  int 3
++1E9  lea rcx,[287F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053240h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3D0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053240h
++25C  nop
++25D  add rsp,28h
++261  ret
+; workstation Mix58 RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053130h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  jne short 000000000000D284h
++0AD  jmp short 000000000000D2BBh
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F57A0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1B4268h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[1E1428h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[195F78h]
++140  call 0000000000078640h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[195EE0h]
++154  call 0000000000078640h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[24F9E0h]
++182  call 00000000000F6850h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 00000000000101D0h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010730h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[248F60h]
++1E3  call 00000000000212C0h
++1E8  int 3
++1E9  lea rcx,[248F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 0000000000053240h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A3D0h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 0000000000053240h
++25C  nop
++25D  add rsp,28h
++261  ret
+; server Slim RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053090h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F5840h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1F0328h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[21D4E8h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[1D2038h]
++140  call 00000000000785A0h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[1D1FA0h]
++154  call 00000000000785A0h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[28F1C0h]
++182  call 00000000000F68F0h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 00000000000101D0h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010690h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[287F60h]
++1E3  call 0000000000021220h
++1E8  int 3
++1E9  lea rcx,[287F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 00000000000531A0h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A330h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 00000000000531A0h
++25C  nop
++25D  add rsp,28h
++261  ret
+; workstation Slim RVA D1C0 length 610
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3D4h
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D403h
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053090h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D3B6h
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3EAh
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3EAh
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3EAh
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D354h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D354h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F5700h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D3B6h
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D39Ch
++116  mov rdx,[r12]
++11A  lea rcx,[1B4228h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[1E13E8h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[195F38h]
++140  call 00000000000785A0h
++145  test rax,rax
++148  jne short 000000000000D32Bh
++14A  mov rdx,r12
++14D  lea rcx,[195EA0h]
++154  call 00000000000785A0h
++159  test rax,rax
++15C  je near ptr 000000000000D3A9h
++162  cmp r12,rbx
++165  je near ptr 000000000000D237h
++16B  mov rcx,[rbx+8]
++16F  test rcx,rcx
++172  jne near ptr 000000000000D3EAh
++178  mov rcx,r12
++17B  lea r11,[24F9E0h]
++182  call 00000000000F67B0h
++187  test eax,eax
++189  jne near ptr 000000000000D2BBh
++18F  jmp near ptr 000000000000D284h
++194  cmp edx,[rbx+1Ch]
++197  jae short 000000000000D381h
++199  cmp edx,20h
++19C  jge short 000000000000D371h
++19E  mov r9d,r15d
++1A1  sub r9d,r13d
++1A4  mov r8,r12
++1A7  call 00000000000101D0h
++1AC  jmp near ptr 000000000000D2B8h
++1B1  add edx,0FFFFFFE0h
++1B4  mov r8,r12
++1B7  call 0000000000010690h
++1BC  jmp near ptr 000000000000D2B8h
++1C1  mov r9d,r15d
++1C4  sub r9d,r13d
++1C7  mov rcx,rbx
++1CA  mov r8,r12
++1CD  call 000000000000D430h
++1D2  test eax,eax
++1D4  jne near ptr 000000000000D2B8h
++1DA  jmp short 000000000000D3EAh
++1DC  lea rcx,[248F60h]
++1E3  call 0000000000021220h
++1E8  int 3
++1E9  lea rcx,[248F60h]
++1F0  call 000000000000D480h
++1F5  int 3
++1F6  mov rcx,[rbp-48h]
++1FA  call 00000000000531A0h
++1FF  cmp r15d,r14d
++202  jg short 000000000000D403h
++204  mov ecx,r15d
++207  lea rdi,[rdi+rcx*8]
++20B  sub r14d,r15d
++20E  jne near ptr 000000000000D1EFh
++214  mov eax,1
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000000D409h
++22F  nop
++230  xor eax,eax
++232  add rsp,38h
++236  pop rbx
++237  pop rsi
++238  pop rdi
++239  pop r12
++23B  pop r13
++23D  pop r14
++23F  pop r15
++241  pop rbp
++242  ret
++243  call 000000000002A330h
++248  int 3
++249  sub rsp,28h
++24D  cmp dword ptr [rbp-3Ch],0
++251  je short 000000000000D41Ch
++253  mov rcx,[rbp-48h]
++257  call 00000000000531A0h
++25C  nop
++25D  add rsp,28h
++261  ret
+; server SplitLocal RVA D1C0 length 585
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3BBh
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D3EAh
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053070h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D39Dh
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3D1h
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3D1h
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3D1h
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D350h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D350h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F5820h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D39Dh
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D383h
++116  mov rdx,[r12]
++11A  lea rcx,[1F0310h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[21D4D0h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[1D2020h]
++140  call 0000000000078580h
++145  test rax,rax
++148  jne short 000000000000D327h
++14A  mov rdx,r12
++14D  lea rcx,[1D1F88h]
++154  call 0000000000078580h
++159  test rax,rax
++15C  je short 000000000000D390h
++15E  cmp r12,rbx
++161  je near ptr 000000000000D237h
++167  mov rcx,[rbx+8]
++16B  test rcx,rcx
++16E  jne near ptr 000000000000D3D1h
++174  mov rcx,r12
++177  lea r11,[28F1C0h]
++17E  call 00000000000F68D0h
++183  test eax,eax
++185  jne near ptr 000000000000D2BBh
++18B  jmp near ptr 000000000000D284h
++190  cmp edx,[rbx+1Ch]
++193  jae short 000000000000D368h
++195  mov r9d,r15d
++198  sub r9d,r13d
++19B  mov r8,r12
++19E  call 0000000000010190h
++1A3  jmp near ptr 000000000000D2B8h
++1A8  mov r9d,r15d
++1AB  sub r9d,r13d
++1AE  mov rcx,rbx
++1B1  mov r8,r12
++1B4  call 000000000000D410h
++1B9  test eax,eax
++1BB  jne near ptr 000000000000D2B8h
++1C1  jmp short 000000000000D3D1h
++1C3  lea rcx,[287F60h]
++1CA  call 0000000000021200h
++1CF  int 3
++1D0  lea rcx,[287F60h]
++1D7  call 000000000000D460h
++1DC  int 3
++1DD  mov rcx,[rbp-48h]
++1E1  call 0000000000053180h
++1E6  cmp r15d,r14d
++1E9  jg short 000000000000D3EAh
++1EB  mov ecx,r15d
++1EE  lea rdi,[rdi+rcx*8]
++1F2  sub r14d,r15d
++1F5  jne near ptr 000000000000D1EFh
++1FB  mov eax,1
++200  add rsp,38h
++204  pop rbx
++205  pop rsi
++206  pop rdi
++207  pop r12
++209  pop r13
++20B  pop r14
++20D  pop r15
++20F  pop rbp
++210  ret
++211  call 000000000000D3F0h
++216  nop
++217  xor eax,eax
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000002A310h
++22F  int 3
++230  sub rsp,28h
++234  cmp dword ptr [rbp-3Ch],0
++238  je short 000000000000D403h
++23A  mov rcx,[rbp-48h]
++23E  call 0000000000053180h
++243  nop
++244  add rsp,28h
++248  ret
+; workstation SplitLocal RVA D1C0 length 585
++000  push rbp
++001  push r15
++003  push r14
++005  push r13
++007  push r12
++009  push rdi
++00A  push rsi
++00B  push rbx
++00C  sub rsp,38h
++010  lea rbp,[rsp+70h]
++015  mov rbx,rcx
++018  mov rsi,r8
++01B  mov rdi,[rdx]
++01E  mov r14d,[rdx+8]
++022  xor ecx,ecx
++024  mov [rsi],ecx
++026  test r14d,r14d
++029  je near ptr 000000000000D3BBh
++02F  cmp r14d,20h
++033  jg short 000000000000D1FAh
++035  mov r15d,r14d
++038  jmp short 000000000000D200h
++03A  mov r15d,20h
++040  cmp r15d,r14d
++043  ja near ptr 000000000000D3EAh
++049  mov rcx,[rbx+10h]
++04D  mov [rbp-48h],rcx
++051  xor ecx,ecx
++053  mov [rbp-3Ch],ecx
++056  mov rcx,[rbp-48h]
++05A  call 0000000000053070h
++05F  mov dword ptr [rbp-3Ch],1
++066  xor r13d,r13d
++069  cmp r13d,r15d
++06C  jl near ptr 000000000000D2C9h
++072  jmp near ptr 000000000000D39Dh
++077  mov rcx,[rbx+8]
++07B  test rcx,rcx
++07E  je short 000000000000D2BBh
++080  jmp near ptr 000000000000D3D1h
++085  mov rcx,[rbx+8]
++089  test rcx,rcx
++08C  jne near ptr 000000000000D3D1h
++092  mov rcx,[r12+8]
++097  test rcx,rcx
++09A  je short 000000000000D284h
++09C  mov ecx,[rcx+34h]
++09F  and ecx,1600000h
++0A5  cmp ecx,1000000h
++0AB  je short 000000000000D2BBh
++0AD  jmp short 000000000000D284h
++0AF  mov rcx,[rbx+8]
++0B3  test rcx,rcx
++0B6  jne near ptr 000000000000D3D1h
++0BC  cmp dword ptr [r12+10h],2
++0C2  je short 000000000000D2BBh
++0C4  mov edx,[rbx+18h]
++0C7  mov rcx,[rbx+10h]
++0CB  mov rax,[rcx+8]
++0CF  mov r8d,[rax+8]
++0D3  cmp r8d,edx
++0D6  jbe near ptr 000000000000D350h
++0DC  mov r8d,edx
++0DF  mov rax,[rax+r8*8+10h]
++0E4  test rax,rax
++0E7  je near ptr 000000000000D350h
++0ED  mov rcx,rax
++0F0  mov rdx,r12
++0F3  call 00000000000F56E0h
++0F8  inc dword ptr [rbx+18h]
++0FB  inc r13d
++0FE  inc dword ptr [rsi]
++100  cmp r13d,r15d
++103  jge near ptr 000000000000D39Dh
++109  mov r12,[rdi+r13*8]
++10D  test r12,r12
++110  je near ptr 000000000000D383h
++116  mov rdx,[r12]
++11A  lea rcx,[1B4210h]
++121  cmp rdx,rcx
++124  je short 000000000000D26Fh
++126  lea rcx,[1E13D0h]
++12D  cmp rdx,rcx
++130  je near ptr 000000000000D245h
++136  mov rdx,r12
++139  lea rcx,[195F20h]
++140  call 0000000000078580h
++145  test rax,rax
++148  jne short 000000000000D327h
++14A  mov rdx,r12
++14D  lea rcx,[195E88h]
++154  call 0000000000078580h
++159  test rax,rax
++15C  je short 000000000000D390h
++15E  cmp r12,rbx
++161  je near ptr 000000000000D237h
++167  mov rcx,[rbx+8]
++16B  test rcx,rcx
++16E  jne near ptr 000000000000D3D1h
++174  mov rcx,r12
++177  lea r11,[24F9E0h]
++17E  call 00000000000F6790h
++183  test eax,eax
++185  jne near ptr 000000000000D2BBh
++18B  jmp near ptr 000000000000D284h
++190  cmp edx,[rbx+1Ch]
++193  jae short 000000000000D368h
++195  mov r9d,r15d
++198  sub r9d,r13d
++19B  mov r8,r12
++19E  call 0000000000010190h
++1A3  jmp near ptr 000000000000D2B8h
++1A8  mov r9d,r15d
++1AB  sub r9d,r13d
++1AE  mov rcx,rbx
++1B1  mov r8,r12
++1B4  call 000000000000D410h
++1B9  test eax,eax
++1BB  jne near ptr 000000000000D2B8h
++1C1  jmp short 000000000000D3D1h
++1C3  lea rcx,[248F60h]
++1CA  call 0000000000021200h
++1CF  int 3
++1D0  lea rcx,[248F60h]
++1D7  call 000000000000D460h
++1DC  int 3
++1DD  mov rcx,[rbp-48h]
++1E1  call 0000000000053180h
++1E6  cmp r15d,r14d
++1E9  jg short 000000000000D3EAh
++1EB  mov ecx,r15d
++1EE  lea rdi,[rdi+rcx*8]
++1F2  sub r14d,r15d
++1F5  jne near ptr 000000000000D1EFh
++1FB  mov eax,1
++200  add rsp,38h
++204  pop rbx
++205  pop rsi
++206  pop rdi
++207  pop r12
++209  pop r13
++20B  pop r14
++20D  pop r15
++20F  pop rbp
++210  ret
++211  call 000000000000D3F0h
++216  nop
++217  xor eax,eax
++219  add rsp,38h
++21D  pop rbx
++21E  pop rsi
++21F  pop rdi
++220  pop r12
++222  pop r13
++224  pop r14
++226  pop r15
++228  pop rbp
++229  ret
++22A  call 000000000002A310h
++22F  int 3
++230  sub rsp,28h
++234  cmp dword ptr [rbp-3Ch],0
++238  je short 000000000000D403h
++23A  mov rcx,[rbp-48h]
++23E  call 0000000000053180h
++243  nop
++244  add rsp,28h
++248  ret

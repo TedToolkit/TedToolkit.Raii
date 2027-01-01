@@ -1,6 +1,7 @@
 # Repeat the shipping JIT comparison in fresh hosts. Train once with the same shapes.
 param([Parameter(Mandatory)][string]$Final,[string]$Results="$PSScriptRoot/Results",
-    [long]$Affinity=0xAA1055,[long]$ThreadMask=0x10)
+    [long]$Affinity=0xAA1055,[long]$ThreadMask=0x10,
+    [ValidateSet('Pair','Recheck')][string]$RunName='Pair')
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path $Final).Path
 $proc=[Diagnostics.Process]::GetCurrentProcess()
@@ -22,7 +23,7 @@ try{
             $order=@('Before','Package')
             if($block%4 -in 1,2){[array]::Reverse($order)}
             foreach($id in $order){
-                $dir=(New-Item -ItemType Directory "$root/Pair/$mode/$block/$id").FullName
+                $dir=(New-Item -ItemType Directory "$root/$RunName/$mode/$block/$id").FullName
                 $psi=[Diagnostics.ProcessStartInfo]::new('dotnet')
                 $psi.UseShellExecute=$false
                 $psi.CreateNoWindow=$true

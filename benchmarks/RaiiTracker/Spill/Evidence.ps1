@@ -1,5 +1,9 @@
 param([string]$Root,[string]$Final,[string]$Results="$PSScriptRoot/Results")
 $ErrorActionPreference='Stop'
+$foot=$env:RAII_FOOTPRINT -eq '1'
+$refs=if($foot){'Before','SplitLocal','M4','L2','G5','Legacy'}else{'Before','M4','L2','G5','Legacy'}
+$policies=1+$refs.Count
+$blocks=2*$policies
 & "$PSScriptRoot/../Registers/Evidence.ps1" $Final -Results $Results
 $probes=foreach($gc in 'server','workstation'){
     foreach($id in 'Audit','Race'){
@@ -22,7 +26,7 @@ function Get-Middle([double[]]$Series){
 $shared=foreach($mode in 'server-native','workstation-native','server-off','server-on','workstation-off','workstation-on'){
     $rows=Import-Csv "$Final/Final/$mode/hot.csv"
     $groups=@($rows|Group-Object shape,api,id)
-    if($groups.Count -ne 198){throw $mode}
+    if($groups.Count -ne $policies*33){throw $mode}
     foreach($g in $groups){
         if($g.Count -ne 24){throw $g.Name}
         $x=$g.Group[0]
@@ -31,10 +35,10 @@ $shared=foreach($mode in 'server-native','workstation-native','server-off','serv
 }
 @('mode,id,api,shape,ns,bytes')+$shared|Set-Content "$Results/Shared.csv"
 $memory=Import-Csv "$Results/ProductionImages.csv"
-if($memory.Count -ne 288){throw 'Expected 12 complete blocks per collector'}
+if($memory.Count -ne 2*$blocks*$blocks){throw "Expected $blocks complete blocks per collector"}
 $median=foreach($group in ($memory|Group-Object gc,{$_.id -replace '^Copy_',''})){
     $x=$group.Group
-    if($x.Count -ne 24){throw $group.Name}
+    if($x.Count -ne 2*$blocks){throw $group.Name}
     $gc=$x[0].gc
     $id=$x[0].id -replace '^Copy_',''
     $values=foreach($field in 'ownerBytes','heap','workingSet','privateBytes'){
@@ -49,7 +53,7 @@ foreach($file in 'team','spill','partial'){
     $data=foreach($mode in $all){
         $lines=Get-Content "$Final/Final/$mode/$file.csv"
         $n=switch($file){team {3*16} spill {13*16} partial {3*24}}
-        if($lines.Count -ne 1+6*$n){throw "$mode $file"}
+        if($lines.Count -ne 1+$policies*$n){throw "$mode $file"}
         $lines|Select-Object -Skip 1|ForEach-Object {"$mode,$_"}
     }
     @("mode,$($lines[0])")+$data|Set-Content "$Results/Shared-$file.csv"
@@ -87,13 +91,13 @@ $stats=foreach($group in (Import-Csv "$Results/WriterPairs.csv"|Group-Object mod
 @('mode,input,beforeFirst,packageFirst,secondPct,packagePct,whenSecondPct,whenFirstPct,bothOverlap,overlapOnlyPct')+$stats|Set-Content "$Results/WriterOrder.csv"
 $times=@{}
 foreach($g in (Import-Csv "$Results/ProductionCells.csv"|Where-Object test -Match '^(private|shared)'|Group-Object gc,{$_.id -replace '^Copy_',''},input,test)){
-    if($g.Count -ne 24){throw $g.Name}
+    if($g.Count -ne 2*$blocks){throw $g.Name}
     $times[$g.Name]=Get-Middle $g.Group.ns
 }
 $lanes=foreach($g in (Import-Csv "$Results/ProductionLatency.csv"|Group-Object gc,{$_.id -replace '^Copy_',''},shape,group)){
     $x=$g.Group
     $ns=$times[$g.Name]
-    if($g.Count -ne 24 -or !$ns){throw $g.Name}
+    if($g.Count -ne 2*$blocks -or !$ns){throw $g.Name}
     "$($g.Name.Replace(', ',',')),$ns,$([Math]::Round(1e9/$ns)),$(Get-Middle $x.p50Ns),$(Get-Middle $x.p95Ns),$(Get-Middle $x.p99Ns)"
 }
 @('gc,id,shape,group,nsPerBatch,batchesPerSecond,p50Ns,p95Ns,p99Ns')+$lanes|Set-Content "$Results/Lanes.csv"
@@ -115,8 +119,8 @@ $aggregate=foreach($mode in $all){
     foreach($g in (@('id,key,time')+$set|ConvertFrom-Csv|Group-Object id,key)){
         $logs[$g.Name]=($g.Group.time|ForEach-Object {[Math]::Log([double]$_)}|Measure-Object -Average).Average
     }
-    if($logs.Count -ne 6*8){throw "Missing shared cells in $mode"}
-    foreach($ref in 'Before','M4','L2','G5','Legacy'){
+    if($logs.Count -ne $policies*8){throw "Missing shared cells in $mode"}
+    foreach($ref in $refs){
         $values=foreach($key in 'plain','first','poly','other','spill','scan','size','shared4'){
             [Math]::Round(100*([Math]::Exp($logs["Package, $key"]-$logs["$ref, $key"])-1),2)
         }

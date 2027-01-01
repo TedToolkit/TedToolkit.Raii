@@ -28,6 +28,7 @@ string[] modes=["workstation-off","workstation-on","server-off","server-on","wor
 if(stage=="Trace")
 {
     int count=Environment.GetEnvironmentVariable("RAII_SPILL")=="1"?6:Environment.GetEnvironmentVariable("RAII_HOT")=="1"?5:Environment.GetEnvironmentVariable("RAII_REUSE")=="1"?30:Environment.GetEnvironmentVariable("RAII_REGISTERS")=="1"?34:33;
+    if(Environment.GetEnvironmentVariable("RAII_FOOTPRINT")=="1")count=7;
     Code.Report(root,modes,Csv,count,500,1600,16);
     return;
 }

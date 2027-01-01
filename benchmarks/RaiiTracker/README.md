@@ -1,5 +1,7 @@
 # RaiiTracker performance and lifetime checks
 
+The [Native AOT layout study](Footprint/README.md) compares 28 candidates and five follow-ups against six references. See the [layout comparison](Footprint/Results/AcrossLayouts.csv), [shipping measurements](Footprint/Results/ProductionComparison.csv) and [method sizes](Footprint/Results/Methods.csv).
+
 The [overflow and compaction study](Spill/README.md) compares 27 candidates against five baselines. See the [independent production runs](Spill/Results/Shipping/ProductionComparison.csv), [writer order control](Spill/Results/Shipping/WriterOrder.csv) and [shared and private tracker latency](Spill/Results/Shipping/Lanes.csv).
 
 The [hot registration comparison](HotRange/README.md) measures three range APIs on four baselines, 27 candidates and six follow-ups. See the [production timings](HotRange/Results/ProductionComparison.csv), [linked code](HotRange/Results/Linked.csv) and [memory readings](HotRange/Results/Resident.csv).

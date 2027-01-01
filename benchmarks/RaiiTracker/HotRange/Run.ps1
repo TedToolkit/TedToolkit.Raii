@@ -6,6 +6,9 @@ if(!($Affinity -band $ThreadMask) -or ($ThreadMask -band ($ThreadMask-1))){throw
 $rootPath=(Resolve-Path $Root).Path
 $spill=$env:RAII_SPILL -eq '1'
 $ids=if($spill){@('Before','M4','L2','G5','Legacy')+$Candidates}else{@('Before','L2','G5','Legacy')+$Candidates}
+if($env:RAII_FOOTPRINT -eq '1'){
+    $ids=if($env:RAII_FOCUS -eq '1'){@('Before','SplitLocal')+$Candidates}else{@('Before','SplitLocal','M4','L2','G5','Legacy')+$Candidates}
+}
 $ids+=@($ids|ForEach-Object {"Copy_$_"})
 # Use a constant length for all process paths. Rotate copies halfway round the order.
 $out=(New-Item -ItemType Directory "$rootPath/$Stage").FullName
@@ -19,6 +22,7 @@ if($spill){
     $steps=switch($Stage){
         Screen {'memory,hot,sift'}
         Confirm {'memory,matched,study'}
+        Direct {'memory,matched'}
         Production {'memory,matched,ship,lanes'}
         default {throw "Unsupported spill stage $Stage"}
     }

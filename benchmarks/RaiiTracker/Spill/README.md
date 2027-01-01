@@ -1,5 +1,7 @@
 # Overflow registration, compaction and concurrent writers
 
+This historical study replays [Mix48](../Footprint/Mix48.cs.txt). The [follow-up](../Footprint/README.md) compares it with the current implementation under three code layouts.
+
 [Production source](../../../src/TedToolkit.Raii/RaiiTracker.cs) · [Five references](Results/Shipping/ProductionRank.csv) · [Paired measurements](Results/Shipping/ProductionComparison.csv) · [Reproduction](#reproduction)
 
 ## Decision
