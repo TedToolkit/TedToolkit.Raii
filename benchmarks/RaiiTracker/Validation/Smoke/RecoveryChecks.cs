@@ -9,11 +9,34 @@ internal static class RecoveryChecks
         await Reenter(true);
         await ScanAndAppend(32);
         await ScanAndAppend(64);
+        await FillBeforeScan(32);
+        await FillBeforeScan(64);
         foreach (var n in new[] { 0, 1, 2, 15, 31, 32, 33, 63 })
             await DeferredPrefix(n);
         using var first = new Probe();
         using var bad = new Probe();
         await Retry(first, bad);
+    }
+
+    private static async Task FillBeforeScan(int threshold)
+    {
+        using var probe = new Probe();
+        using var nested = new Probe();
+        await using var last = AsyncRaiiGuard.Defer(static () => default);
+        var prefix = Enumerable.Range(1, threshold - 1).Select(_ => RaiiGuard.Defer(static () => { })).ToArray();
+        await using (var owner = new RaiiTracker(false))
+        {
+            owner.TrackRange(prefix);
+            probe.OnRead = () =>
+            {
+                probe.OnRead = null;
+                owner.TrackRange(nested);
+            };
+            if (!owner.TryTrackRange([owner, probe, last], out int count) || count != 3)
+                throw new Exception("Wrong progress after nested registration");
+        }
+        if (!nested.IsDisposed || !probe.IsDisposed || !last.IsDisposed || prefix.Any(g => !g.IsDisposed))
+            throw new Exception("A nested registration was overwritten");
     }
 
     private static async Task ScanAndAppend(int threshold)
@@ -80,6 +103,8 @@ internal static class RecoveryChecks
         {
             if (owner.TryTrackRange([child], out int n) || n != 0)
                 throw new Exception("Accepted a guard after reentrant disposal");
+            if (owner.TryTrackRange([owner], out int self) || self != 0)
+                throw new Exception("Counted self after reentrant disposal");
         }
         catch { gate.TrySetResult(); throw; }
         gate.SetResult();

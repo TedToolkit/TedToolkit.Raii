@@ -1,6 +1,6 @@
 # Loaded by FirstItem/Native/Generate.ps1. All changes are local to the non-dynamic range loop.
 $frozen=(Get-Content "$PSScriptRoot/C4.cs.txt" -Raw).ReplaceLineEndings("$lf")
-$live=(Get-Content "$PSScriptRoot/../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw).ReplaceLineEndings("$lf")
+$live=& "$PSScriptRoot/../Registers/G5.ps1"
 $policies=@(& "$PSScriptRoot/Policies.ps1")
 $ids=@('Before','Twin','Legacy','Package','Replica')+$policies
 

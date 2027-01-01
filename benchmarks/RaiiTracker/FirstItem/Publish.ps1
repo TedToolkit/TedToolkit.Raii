@@ -21,6 +21,11 @@ $env:DOTNET_PROCESSOR_COUNT='4'
 $env:UseSharedCompilation='false'
 $env:UseArtifactsOutput='true'
 $env:ArtifactsPath="$out/objects/$Child"
+$scratch=$null
+if($env:RAII_REGISTERS -eq '1'){
+    $scratch=New-Item -ItemType Directory -Path (Join-Path $out ([guid]::NewGuid().ToString('N')))
+    $env:ArtifactsPath=$scratch.FullName
+}
 $env:RAII_FIRST_SINGLE=if($id -ne 'Matrix'){$id}else{$null}
 $target=if($id -eq 'Matrix'){$out}else{"$out/single/$id"}
 $dir="$target/net11.0/$gc/native"
@@ -38,4 +43,8 @@ if($id -ne 'Matrix'){
 & "$dir/Native.exe" $dir $gc native check *> "$dir/check.log"
 if($LASTEXITCODE){Get-Content "$dir/check.log" -Tail 8;throw $Child}
 $Child|Set-Content "$dir/verified.txt"
+if($scratch -and $scratch.Parent.FullName -eq $out -and $scratch.Name -match '^[a-f0-9]{32}$'){
+    # Only the intermediate tree created by this invocation. Keep the PDB, executable and map.
+    Remove-Item -LiteralPath $scratch.FullName -Recurse -Force
+}
 Write-Host "$(Get-Date -Format T) $Child"

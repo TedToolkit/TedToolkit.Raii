@@ -1,5 +1,7 @@
 # RaiiTracker performance and lifetime checks
 
+The [G5 and Mix1 comparison](Registers/README.md) covers 28 range loops, eight finalists and two builds per policy and collector. See [production timing](Registers/Results/CombinedComparison.csv), [linked x64 registers](Registers/Results/Registers.csv) and [the disassembly](Registers/Results/Native.asm.txt).
+
 The [Native AOT range study](CompactRange/README.md) compares 28 candidates and two extra combinations with C4. See [independent dual builds](CompactRange/Results/IsolatedRank.csv), [production timing and A/A controls](CompactRange/Results/ShippingComparison.csv) and [linked code sizes](CompactRange/Results/LinkedCode.csv).
 
 The [first registration study](FirstItem/README.md) compares 29 variants, two fallback experiments and the frozen C4 implementation. See [independent Native AOT executables](FirstItem/Results/ShippingSummary.csv), [A/A controls and timings](FirstItem/Results/Comparison.csv) and [paired BenchmarkDotNet results](FirstItem/Results/Bench/Paired.csv).

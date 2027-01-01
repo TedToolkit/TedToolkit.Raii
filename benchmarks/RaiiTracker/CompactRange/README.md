@@ -1,5 +1,7 @@
 # Native AOT range registration after C4
 
+This study freezes G5 at 4e479ee. See the [follow-up comparison against G5 and Mix1](../Registers/README.md) for the current implementation.
+
 [Production loop](../../../src/TedToolkit.Raii/RaiiTracker.cs) · [All 28 candidates](Results/IsolatedRank.csv) · [Five-block confirmation](Results/ConfirmRank.csv) · [Production comparison](Results/ShippingComparison.csv) · [Linked code](Results/LinkedCode.csv)
 
 ## Selection
@@ -146,4 +148,4 @@ pwsh -NoProfile -File "$lab/Verify.ps1" -Root $final
 Remove-Item Env:RAII_COMPACT
 ```
 
-The FirstItem projects are already in the solution. Without the environment switch they reproduce the previous C4 study. The compact range generator reads the current production source for Package and Replica unless FrozenScreen is used. Keep the source at the revision under test. A missing Tier1 body can be retried with the Trace stage and the affected mode only.
+The FirstItem projects are already in the solution. Without the environment switch they reproduce the previous C4 study. The compact range generator reconstructs G5 for Package and Replica unless FrozenScreen is used. A missing Tier1 body can be retried with the Trace stage and the affected mode only.

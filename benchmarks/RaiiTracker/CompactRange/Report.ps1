@@ -8,6 +8,7 @@ $screen=(Resolve-Path $ScreenRoot).Path
 $final=if($FinalRoot){(Resolve-Path $FinalRoot).Path}else{$screen}
 $dest=(New-Item -Type Directory -Force $Results).FullName
 $first="$PSScriptRoot/../FirstItem"
+$registers=$env:RAII_REGISTERS -eq '1'
 dotnet build "$first/Analysis" -c Release --source $screen -p:NuGetAudit=false -m:1 -o "$screen/analysis" -v:q
 if($LASTEXITCODE){throw 'Analysis'}
 function Get-Middle([double[]]$a){
@@ -40,10 +41,14 @@ foreach($stage in $Stages){
         dotnet "$screen/analysis/Analysis.dll" $root Dual $dest $stage $count
         if($LASTEXITCODE){throw "Dual $stage"}
     }
-    if($stage -eq 'Fresh'){
-        $images=@(Get-ChildItem "$root/Fresh/*/*/*/image.csv"|ForEach-Object {Get-Content $_.FullName})
-        if($images.Count -ne 10*$ShippingTrials){throw 'Missing image logs'}
-        @('gc,trial,id,order,baseAddress')+$images|Set-Content "$dest/FreshImages.csv"
+    if($stage -eq 'Fresh' -or ($registers -and $stage -in 'Isolated','Confirm')){
+        $images=@(Get-ChildItem "$root/$stage/*/*/*/image.csv"|ForEach-Object {Get-Content $_.FullName})
+        if($images.Count -ne @(Import-Csv "$dest/${stage}Memory.csv").Count){throw 'Missing image logs'}
+        @('gc,trial,id,order,baseAddress')+$images|Set-Content "$dest/${stage}Images.csv"
+        if($registers -and $stage -eq 'Fresh' -and (Test-Path "$dest/ShippingCells.csv")){
+            dotnet "$screen/analysis/Analysis.dll" $root Dual $dest Combined ($ShippingTrials*2)
+            if($LASTEXITCODE){throw 'Combined'}
+        }
     }
     if($stage -eq 'Shipping'){
         if(!$Winner){throw 'Specify the policy implemented in production'}
@@ -65,10 +70,11 @@ foreach($stage in $Stages){
                 $sum=0
                 foreach($v in $g.Group.vsBeforePct){$sum+=[Math]::Log(1+$v/100)}
                 [pscustomobject]@{mode=$mode;workload=$g.Group[0].workload;metric=$g.Group[0].metric
-                    vsC4Pct=[Math]::Round(100*([Math]::Exp($sum/$g.Count)-1),2)}
+                    vsBeforePct=[Math]::Round(100*([Math]::Exp($sum/$g.Count)-1),2)}
             }
         }
         if($rows.Count -ne 49){throw 'Incomplete checks'}
-        $rows|Export-Csv "$dest/Checks.csv" -UseQuotes AsNeeded
+        $label=if($registers){'vsG5Pct'}else{'vsC4Pct'}
+        $rows|Select-Object mode,workload,metric,@{Name=$label;Expression={$_.vsBeforePct}}|Export-Csv "$dest/Checks.csv" -UseQuotes AsNeeded
     }
 }

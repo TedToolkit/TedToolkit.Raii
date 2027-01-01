@@ -12,6 +12,37 @@ namespace TedToolkit.Raii.Tests.Recovery;
 public sealed class TrackerRecoveryTests
 {
     [Test]
+    [Arguments(32)]
+    [Arguments(64)]
+    public async Task Getter_Can_Fill_The_Last_Slot_Before_The_Outer_Append(int threshold)
+    {
+        var order = new List<int>();
+        using var nested = RaiiGuard.Defer(() => order.Add(1));
+        using var probe = new Child<int>() { Release = () => order.Add(2), };
+        await using var last = AsyncRaiiGuard.Defer(() =>
+        {
+            order.Add(3);
+            return default;
+        });
+        var prefix = Enumerable.Range(1, threshold - 1).Select(_ => RaiiGuard.Defer(static () => { })).ToArray();
+        await using (var owner = new RaiiTracker(false))
+        {
+            owner.TrackRange(prefix);
+            probe.Read = () =>
+            {
+                probe.Read = null;
+                owner.TrackRange(nested);
+            };
+
+            var ok = owner.TryTrackRange([owner, probe, last,], out var count);
+            await Assert.That((ok, count)).IsEqualTo((true, 3));
+        }
+
+        await Assert.That(order.SequenceEqual([3, 2, 1,])).IsTrue();
+        await Assert.That(prefix.All(item => item.IsDisposed)).IsTrue();
+    }
+
+    [Test]
     [Arguments(32, false)]
     [Arguments(32, true)]
     [Arguments(64, false)]
@@ -247,6 +278,10 @@ public sealed class TrackerRecoveryTests
                 1 => owner.TryTrackRange([trigger,], out count),
                 _ => owner.TryTrackRange([first, second, third, trigger,], out count),
             };
+
+            // Self is a successful skip only while the tracker is active.
+            var self = owner.TryTrackRange([owner,], out var progress);
+            await Assert.That((self, progress)).IsEqualTo((false, 0));
         }
         finally
         {

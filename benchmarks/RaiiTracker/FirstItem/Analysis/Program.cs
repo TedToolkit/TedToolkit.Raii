@@ -3,6 +3,11 @@ using System.Text.RegularExpressions;
 CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
 var (root,stage,dest)=(args[0],args[1],args[2]);
 Directory.CreateDirectory(dest);
+if(stage=="Registers")
+{
+    RegisterReport.Run(root,args[3],dest,args.Length>4?args[4]:"");
+    return;
+}
 if(stage=="Dual")
 {
     Dual.Report(dest,args[3],int.Parse(args[4]));
@@ -17,7 +22,7 @@ StreamWriter Csv(string name,string columns)
 string[] modes=["workstation-off","workstation-on","server-off","server-on","workstation-native","server-native"];
 if(stage=="Trace")
 {
-    Code.Report(root,modes,Csv,33,500,1600,16);
+    Code.Report(root,modes,Csv,Environment.GetEnvironmentVariable("RAII_REGISTERS")=="1"?34:33,500,1600,16);
     return;
 }
 if(stage=="Final") Validation.Report(root,modes,Csv,"Legacy");

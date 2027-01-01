@@ -1,0 +1,4 @@
+mode,id,first,syncFirst,asyncFirst,tail31,plain,poly,deep,shift,period3,backToPlain,mixed,warm,cold,score,controlAA,candidateAA
+workstation-native,Package,2.09,1.15,1.47,2.10,0.20,-1.69,-0.44,-1.66,-0.20,0.59,-0.52,-0.56,-1.01,0.10,-1.18,0.14
+server-native,Package,0.90,0.58,1.74,0.90,0.60,-1.22,-1.83,-1.75,-1.26,0.20,-0.30,-0.54,0.81,0.70,-1.47,-0.61
+both,Package,1.48,1.18,2.22,1.04,0.47,-0.95,-2.11,-1.33,-0.77,0.14,-1.19,-0.59,0.13,0.46,-2.18,-0.26

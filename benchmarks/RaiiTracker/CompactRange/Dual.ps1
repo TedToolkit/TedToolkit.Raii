@@ -5,15 +5,22 @@ param([Parameter(Mandatory)][string]$Root,
       [long]$ThreadMask=0x100,[string]$Controls=$Root,
       [ValidateSet('server','workstation')][string[]]$Collectors=@('server','workstation'))
 $ErrorActionPreference='Stop'
-if(!$Candidates){$Candidates=@(& "$PSScriptRoot/Policies.ps1")}
+$registers=$env:RAII_REGISTERS -eq '1'
+if(!$Candidates){
+    $list=if($registers){"$PSScriptRoot/../Registers/Policies.ps1"}else{"$PSScriptRoot/Policies.ps1"}
+    $Candidates=@(& $list)
+}
 if(!($ThreadMask -band $Affinity) -or ($ThreadMask -band ($ThreadMask-1))){throw 'Choose a single processor within the process mask'}
 $rootPath=(Resolve-Path $Root).Path
 $controlPath=(Resolve-Path $Controls).Path
 if($Stage -in 'Shipping','Fresh'){
     $ids=@('Before','Package','Legacy','Twin','Replica')
+    if($registers){$ids+='LegacyTwin'}
 }else{
     $ids=@('Before')+$Candidates+@('Legacy','Twin')+@($Candidates|ForEach-Object {"Copy_$_"})
+    if($registers){$ids+='LegacyTwin'}
 }
+$newImage=$Stage -eq 'Fresh' -or ($registers -and $Stage -in 'Isolated','Confirm')
 $parent=[Diagnostics.Process]::GetCurrentProcess()
 $old=$parent.ProcessorAffinity
 try{
@@ -29,7 +36,7 @@ try{
                 if((Get-Content "$pub/verified.txt") -ne "$id-$gc"){throw $pub}
                 $out=(New-Item -Type Directory "$rootPath/$Stage/$i/$gc/$id").FullName
                 $exe="$pub/Native.exe"
-                if($Stage -eq 'Fresh'){
+                if($newImage){
                     # Preserve file content but give every launch a fresh Windows image.
                     Copy-Item -LiteralPath $exe -Destination "$out/Native.exe"
                     $exe="$out/Native.exe"
@@ -47,7 +54,7 @@ try{
                     $thread=$proc.Threads|Sort-Object StartTime|Select-Object -First 1
                     $thread.ProcessorAffinity=[intptr]$ThreadMask
                     $header=$proc.StandardOutput.ReadLine()
-                    if($Stage -eq 'Fresh'){
+                    if($newImage){
                         $address=$proc.MainModule.BaseAddress.ToInt64()
                         if(!$address){throw 'Missing image address'}
                         "$gc,$i,$id,$j,$address"|Set-Content "$out/image.csv"

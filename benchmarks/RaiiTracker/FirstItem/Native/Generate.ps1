@@ -6,6 +6,10 @@ $lf=[char]10
 function Read-Body($file){(Get-Content "$PSScriptRoot/$file" -Raw).ReplaceLineEndings("$lf")}
 . "$PSScriptRoot/../../LifetimeCost/Native/Shared.ps1"
 $base=Read-Body 'Mix1.cs.txt'
+if($env:RAII_REGISTERS -eq '1'){
+    . "$PSScriptRoot/../../Registers/Generate.ps1"
+    return
+}
 if($env:RAII_COMPACT -eq '1'){
     . "$PSScriptRoot/../../CompactRange/Generate.ps1"
     return

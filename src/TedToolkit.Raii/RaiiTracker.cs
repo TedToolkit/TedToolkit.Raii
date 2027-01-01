@@ -241,9 +241,23 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                     }
                     else
                     {
-                        if (guard is not RaiiGuard and not AsyncRaiiGuard)
+                        // Only an asynchronous guard can be this tracker.
+                        if (guard is not RaiiGuard)
                         {
-                            ThrowUnsupportedGuard(nameof(guards));
+                            if (guard is not AsyncRaiiGuard)
+                            {
+                                ThrowUnsupportedGuard(nameof(guards));
+                            }
+
+                            if (ReferenceEquals(guard, this))
+                            {
+                                if (State != RaiiGuardState.Active)
+                                {
+                                    return false;
+                                }
+
+                                continue;
+                            }
                         }
 
                         if (State != RaiiGuardState.Active)
@@ -251,7 +265,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                             return false;
                         }
 
-                        skip = ReferenceEquals(guard, this) || guard.IsDisposed;
+                        skip = guard.IsDisposed;
                     }
 
                     if (!skip)
