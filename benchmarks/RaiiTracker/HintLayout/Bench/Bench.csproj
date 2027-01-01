@@ -1,0 +1,4 @@
+<Project>
+  <ItemGroup><Compile Include="../../LifetimeCost/Bench/Program.cs" /></ItemGroup>
+  <Import Project="../../LifetimeCost/Bench/Bench.csproj" />
+</Project>

@@ -1,5 +1,6 @@
 #requires -Version 7.2
-param([Parameter(Mandatory)][string]$Root,[int]$Trials=7,[long]$Affinity=0x154500)
+param([Parameter(Mandatory)][string]$Root,[int]$Trials=7,[long]$Affinity=0x154500,
+      [string]$HostFolder='bench',[string]$ResultsPath="$PSScriptRoot/Results",[string[]]$Policies=@('Before','Package'))
 $ErrorActionPreference='Stop'
 $out=(Resolve-Path $Root).Path
 $env:DOTNET_TC_CallCountingDelayMs='0'
@@ -16,7 +17,7 @@ try{
         foreach($mode in 'off','on','native'){
             $base="$out/net11.0/$gc/$mode"
             $env:DOTNET_TieredPGO=[int]($mode -eq 'on')
-            $ids=@('Before','Package')
+            $ids=@($Policies)
             foreach($trial in 0..$Trials){
                 [array]::Reverse($ids)
                 foreach($id in $ids){
@@ -31,7 +32,7 @@ try{
                     if($mode -eq 'native'){
                         & "$base/Native.exe" $dir $gc $mode memory $id *> "$dir/run.log"
                     }else{
-                        dotnet exec --runtimeconfig "$base/blend/mode.json" "$out/bench/Native.dll" $dir $gc $mode memory $id *> "$dir/run.log"
+                        dotnet exec --runtimeconfig "$base/blend/mode.json" "$out/$HostFolder/Native.dll" $dir $gc $mode memory $id *> "$dir/run.log"
                     }
                     if($LASTEXITCODE){throw "Memory $dir"}
                     if($trial){
@@ -64,8 +65,8 @@ try{
             }
         }
     }
-    $memory|Set-Content "$PSScriptRoot/Results/Memory.csv"
-    $code|Set-Content "$PSScriptRoot/Results/Code.csv"
+    $memory|Set-Content "$ResultsPath/Memory.csv"
+    $code|Set-Content "$ResultsPath/Code.csv"
 }finally{
     $proc.ProcessorAffinity=$old
     $env:DOTNET_JitDisasm=$null

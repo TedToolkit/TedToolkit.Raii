@@ -1,5 +1,7 @@
 # Tracker allocation, release and sustained throughput
 
+This study freezes Package at [3733a5d](../HintLayout/Native/Prior.cs.txt) so the original comparisons can still be rerun. The [follow-up](../HintLayout/README.md) measures the current implementation.
+
 [Production tracker](../../../src/TedToolkit.Raii/RaiiTracker.cs) · [Comparison tables](Results/Comparison.md) · [Candidate matrix](Results/Screen/Summary.csv) · [Confirmed sizes](Results/Confirm/Sizes.csv) · [Sustained load](Results/Confirm/Pressure.csv) · [Paired BenchmarkDotNet](Results/Bench/Paired.csv)
 
 ## Decision

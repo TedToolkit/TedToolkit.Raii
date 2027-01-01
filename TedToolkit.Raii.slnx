@@ -154,6 +154,11 @@
     <Project Path="benchmarks/RaiiTracker/TailCost/Native/Native.csproj" />
     <Project Path="benchmarks/RaiiTracker/TailCost/Variants/Variants.csproj" />
   </Folder>
+  <Folder Name="/benchmarks/RaiiTracker/HintLayout/">
+    <Project Path="benchmarks/RaiiTracker/HintLayout/Analysis/Analysis.csproj" />
+    <Project Path="benchmarks/RaiiTracker/HintLayout/Bench/Bench.csproj" />
+    <Project Path="benchmarks/RaiiTracker/HintLayout/Native/Native.csproj" />
+  </Folder>
   <Folder Name="/benchmarks/RaiiTracker/LifetimeCost/">
     <Project Path="benchmarks/RaiiTracker/LifetimeCost/Analysis/Analysis.csproj" />
     <Project Path="benchmarks/RaiiTracker/LifetimeCost/Bench/Bench.csproj" />

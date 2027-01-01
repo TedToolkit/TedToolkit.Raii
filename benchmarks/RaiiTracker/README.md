@@ -1,6 +1,8 @@
 # RaiiTracker performance and lifetime checks
 
-The [current comparison](LifetimeCost/README.md) measures cold batches, single-item registration, disposal and sustained load through 16,384 guards. See the [paired BenchmarkDotNet results](LifetimeCost/Results/Bench/Paired.csv), [candidate matrix](LifetimeCost/Results/Screen/Summary.csv) and [breakdown by size](LifetimeCost/Results/Confirm/Sizes.csv).
+The [current comparison](HintLayout/README.md) evaluates 28 ways to preserve the first allocation hint while reusing warm weak handles. See [fresh-process registration](HintLayout/Results/Trials.csv), [stack references and machine code](HintLayout/Results/FinalCode.csv) and [paired BenchmarkDotNet results](HintLayout/Results/Bench/Paired.csv).
+
+The [capacity and release study](LifetimeCost/README.md) measures cold batches, single-item registration, disposal and sustained load through 16,384 guards. See the [paired BenchmarkDotNet results](LifetimeCost/Results/Bench/Paired.csv), [candidate matrix](LifetimeCost/Results/Screen/Summary.csv) and [breakdown by size](LifetimeCost/Results/Confirm/Sizes.csv).
 
 The [recovery study](Recovery/README.md) covers reentrant disposal, retries and weak handle reuse. See the [lifecycle results](Recovery/Results/LifecycleSummary.csv), [batch timings](Recovery/Results/Direct.csv) and [offline report](Recovery/Results/Report.html).
 

@@ -216,16 +216,16 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             var chunk = guards[..Math.Min(guards.Length, 32)];
             lock (_entries)
             {
-                var remaining = chunk.Length;
-                foreach (var guard in chunk)
+                for (var i = 0; i < chunk.Length; i++)
                 {
+                    var guard = chunk[i];
                     ArgumentNullException.ThrowIfNull(guard, nameof(guards));
                     if (guard is not RaiiGuard and not AsyncRaiiGuard)
                     {
                         ThrowUnsupportedGuard(nameof(guards));
                     }
 
-                    if (!TryTrackLocked(guard, remaining--))
+                    if (!TryTrackLocked(guard, chunk.Length, i))
                     {
                         return false;
                     }
@@ -255,10 +255,9 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                 Type? first = null;
                 Type? second = null;
                 var replaced = false;
-                var index = 0;
-                while (index < chunk.Length)
+                for (var index = 0; index < chunk.Length; index++)
                 {
-                    var guard = chunk[index++];
+                    var guard = chunk[index];
                     ArgumentNullException.ThrowIfNull(guard, nameof(guards));
 
                     bool skip;
@@ -289,7 +288,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                             // of this miss. It never adds a type to either slot.
                             if (replaced)
                             {
-                                if (!RemainingLocked(guard, chunk[index..], ref processedCount))
+                                if (!RemainingLocked(guard, chunk[(index + 1)..], ref processedCount))
                                 {
                                     return false;
                                 }
@@ -330,7 +329,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                         skip = ReferenceEquals(guard, this) || guard.IsDisposed;
                     }
 
-                    if (!skip && !TryAppendLocked(guard, chunk.Length - index + 1))
+                    if (!skip && !TryAppendLocked(guard, chunk.Length, index))
                     {
                         return false;
                     }
@@ -357,7 +356,8 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                 ThrowUnsupportedGuard(nameof(guards));
             }
 
-            if (!TryTrackLocked(current, guards.Length - index + 1))
+            // The suffix excludes the first item, which is already in current.
+            if (!TryTrackLocked(current, guards.Length + 1, index))
             {
                 return false;
             }
@@ -392,7 +392,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private bool TryTrackLocked(IRaiiGuard guard, int remaining = 1)
+    private bool TryTrackLocked(IRaiiGuard guard, int length = 1, int position = 0)
     {
         if (State != RaiiGuardState.Active)
         {
@@ -404,11 +404,11 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             return true;
         }
 
-        return TryAppendLocked(guard, remaining);
+        return TryAppendLocked(guard, length, position);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private bool TryAppendLocked(IRaiiGuard guard, int remaining)
+    private bool TryAppendLocked(IRaiiGuard guard, int length, int position)
     {
         // A negative count also takes the slow path after a reentrant getter.
         var index = Volatile.Read(ref _count);
@@ -424,7 +424,8 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 
         if (!_entries.TryReuse(index, guard))
         {
-            _entries.Add(index, guard, remaining);
+            // Reuse the loop bounds so a cache hit needs no separate countdown.
+            _entries.Add(index, guard, length - position);
         }
 
         _count++;

@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup><DefineConstants>$(DefineConstants);HINT_LAYOUT</DefineConstants></PropertyGroup>
+  <ItemGroup><Compile Include="../../LifetimeCost/Native/*.cs" /></ItemGroup>
+  <Import Project="../../LifetimeCost/Native/Native.csproj" />
+</Project>

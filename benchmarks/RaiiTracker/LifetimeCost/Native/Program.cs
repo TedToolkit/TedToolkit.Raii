@@ -23,6 +23,11 @@ internal static partial class Program
             Console.WriteLine($"{DateTime.Now:HH:mm:ss} {step}");
             switch (step)
             {
+#if HINT_LAYOUT
+                case "matrix": Matrix(dir, subjects, 12); break;
+                case "final": Matrix(dir, subjects, 32); break;
+                case "trace": Train(subjects); Train(subjects); break;
+#endif
                 case "check": Check(); break;
                 case "writers": Writers.Run(dir); break;
                 case "warm": Warm(dir); break;

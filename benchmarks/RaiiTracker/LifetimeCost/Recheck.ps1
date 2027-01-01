@@ -1,6 +1,6 @@
 #requires -Version 7.2
 param([Parameter(Mandatory)][string]$Root,[int]$Trials=3,[long]$Affinity=0x154500,
-      [string]$OutputFile="$PSScriptRoot/Results/Repeat.csv")
+      [string]$OutputFile="$PSScriptRoot/Results/Repeat.csv",[string]$HostFolder='bench')
 $ErrorActionPreference='Stop'
 $out=(Resolve-Path $Root).Path
 $env:DOTNET_TC_CallCountingDelayMs='0'
@@ -24,7 +24,7 @@ try{
                 if($mode -eq 'native'){
                     & "$base/Native.exe" $dir $gc $mode warm,writers *> "$dir/run.log"
                 }else{
-                    dotnet exec --runtimeconfig "$base/blend/mode.json" "$out/bench/Native.dll" $dir $gc $mode warm,writers *> "$dir/run.log"
+                    dotnet exec --runtimeconfig "$base/blend/mode.json" "$out/$HostFolder/Native.dll" $dir $gc $mode warm,writers *> "$dir/run.log"
                 }
                 if($LASTEXITCODE){throw "Recheck $dir"}
                 foreach($test in 'warm','writers'){

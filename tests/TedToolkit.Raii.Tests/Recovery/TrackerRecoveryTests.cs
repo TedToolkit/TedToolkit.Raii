@@ -42,6 +42,56 @@ public sealed class TrackerRecoveryTests
     }
 
     [Test]
+    [Arguments(0, 9, 16)]
+    [Arguments(3, 8, 8)]
+    [Arguments(4, 9, 16)]
+    [Arguments(28, 4, 4)]
+    [Arguments(32, 5, 8)]
+    public async Task First_Live_Append_Sizes_Only_The_Unprocessed_Chunk(int skipped, int remaining, int expected)
+    {
+        var result = await Task.Factory.StartNew(async () =>
+        {
+            await using var owner = new RaiiTracker(false);
+            using var a = new Child<int>();
+            using var b = new Child<long>();
+            using var c = new Child<byte>();
+            a.Dispose();
+            b.Dispose();
+            c.Dispose();
+            IRaiiGuard[] prefix = [a, b, c, owner,];
+            var items = Enumerable.Range(0, skipped + remaining)
+                .Select(i => i == skipped ? RaiiGuard.Defer(static () => { }) : prefix[i % prefix.Length]).ToArray();
+            var ok = owner.TryTrackRange(items, out var count);
+            var holder = typeof(RaiiTracker).GetField("_entries", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(owner)!;
+            var slots = (Array)holder.GetType().GetField("_handles", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(holder)!;
+            await owner.DisposeAsync();
+            return (ok, count, slots.Length, items.All(item => item.IsDisposed));
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default).Unwrap();
+        await Assert.That(result).IsEqualTo((true, skipped + remaining, expected, true));
+    }
+
+    [Test]
+    public async Task Last_Getter_Can_Replace_The_Next_Chunk_Before_Validation()
+    {
+        await using var owner = new RaiiTracker(false);
+        using var trigger = new Child<int>();
+        using var original = new Child<long>();
+        using var replacement = new Child<byte>();
+        var items = Enumerable.Repeat<IRaiiGuard>(owner, 34).ToArray();
+        items[31] = trigger;
+        items[32] = original;
+        items[33] = null!;
+        trigger.Read = () => items[32] = replacement;
+        var count = 0;
+        var error = await Assert.That(() => owner.TryTrackRange(items, out count)).Throws<ArgumentNullException>();
+        await Assert.That(error!.ParamName).IsEqualTo("guards");
+        await Assert.That(count).IsEqualTo(33);
+        await owner.DisposeAsync();
+        await Assert.That(replacement.IsDisposed).IsTrue();
+        await Assert.That(original.IsDisposed).IsFalse();
+    }
+
+    [Test]
     public async Task Interrupted_First_Batch_Can_Continue_Through_Overflow_And_Retry()
     {
         await using var owner = new RaiiTracker(false);
