@@ -1,5 +1,7 @@
 # Hot registration on Native AOT
 
+This study now replays the frozen SplitLocal implementation. The [follow-up](../Spill/README.md) measures the current source and fixes the two-policy writer order. The historical writer deltas below used a fixed starting policy.
+
 [Production](../../../src/TedToolkit.Raii/RaiiTracker.cs) · [All candidates](Results/ScreenRank.csv) · [Final comparison](Results/ProductionComparison.csv) · [Machine code](Results/Linked.csv) · [Reproduction](#reproduction)
 
 ## Decision

@@ -4,7 +4,8 @@ param([Parameter(Mandatory)][string]$Root,[Parameter(Mandatory)][string]$Stage,
 $ErrorActionPreference='Stop'
 if(!($Affinity -band $ThreadMask) -or ($ThreadMask -band ($ThreadMask-1))){throw 'Choose one timing processor'}
 $rootPath=(Resolve-Path $Root).Path
-$ids=@('Before','L2','G5','Legacy')+$Candidates
+$spill=$env:RAII_SPILL -eq '1'
+$ids=if($spill){@('Before','M4','L2','G5','Legacy')+$Candidates}else{@('Before','L2','G5','Legacy')+$Candidates}
 $ids+=@($ids|ForEach-Object {"Copy_$_"})
 # Use a constant length for all process paths. Rotate copies halfway round the order.
 $out=(New-Item -ItemType Directory "$rootPath/$Stage").FullName
@@ -13,6 +14,14 @@ $steps=switch($Stage){
     Confirm {'memory,matched'}
     Layout {'memory,matched'}
     default {'memory,matched,solo'}
+}
+if($spill){
+    $steps=switch($Stage){
+        Screen {'memory,hot,sift'}
+        Confirm {'memory,matched,study'}
+        Production {'memory,matched,ship,lanes'}
+        default {throw "Unsupported spill stage $Stage"}
+    }
 }
 $proc=[Diagnostics.Process]::GetCurrentProcess()
 $old=$proc.ProcessorAffinity

@@ -1,0 +1,17 @@
+mode,order,medianRightPct,minPct,maxPct
+server-off,AA,-0.356,-0.567,0.374
+server-off,AB,-1.142,-28.429,35.091
+server-off,BA,1.197,-24.534,2.302
+server-off,BB,0.297,-0.078,39.39
+server-on,AA,0.032,-29.102,0.977
+server-on,AB,0.563,-0.271,37.228
+server-on,BA,1.111,-33.51,42.6
+server-on,BB,-0.25,-29.593,0.213
+workstation-off,AA,16.197,-0.871,22.648
+workstation-off,AB,15.76,-0.022,17.756
+workstation-off,BA,15.797,-2.346,21.443
+workstation-off,BB,15.558,-1.287,18.201
+workstation-on,AA,0.119,-25.824,19.831
+workstation-on,AB,-1.326,-26.842,17.789
+workstation-on,BA,17.087,-0.328,24.008
+workstation-on,BB,17.678,-0.223,24.435

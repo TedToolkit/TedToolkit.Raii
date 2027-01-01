@@ -23,6 +23,12 @@ internal static partial class Program
             Console.WriteLine($"{DateTime.Now:HH:mm:ss} {step}");
             switch (step)
             {
+#if SPILL
+                case "sift": MeasureSpill(dir,subjects,8); break;
+                case "study": MeasureSpill(dir,subjects,16); break;
+                case "ship": MeasureSpill(dir,subjects,24); break;
+                case "lanes": LaneSweep(dir,subjects); break;
+#endif
 #if HOT_RANGE
                 case "hot": Hot(dir,subjects,12); break;
                 case "matched": Hot(dir,subjects,24); break;

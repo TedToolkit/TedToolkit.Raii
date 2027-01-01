@@ -1,4 +1,7 @@
 <Project>
+  <PropertyGroup Condition="'$(RAII_SPILL)'=='1'">
+    <DefineConstants>$(DefineConstants);SPILL</DefineConstants>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(RAII_HOT)'=='1'">
     <DefineConstants>$(DefineConstants);HOT_RANGE</DefineConstants>
   </PropertyGroup>

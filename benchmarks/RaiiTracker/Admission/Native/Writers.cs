@@ -29,8 +29,11 @@ internal static class Writers
                 for(int round=-6;round<32;round++)
                 for(int j=0;j<ids.Length;j++)
                 {
-                    int k=(j+7*(round+6))%ids.Length;
-                    var id=ids[round%2==0?k:ids.Length-1-k];
+                    // Rotating and reversing on every round cancelled for two policies.
+                    // Reverse each pair and only then advance the starting position.
+                    int pair = round >= 0 ? round / 2 : (round + 6) / 2;
+                    int offset = (round & 1) == 0 ? j : ids.Length - 1 - j;
+                    var id = ids[(pair + offset) % ids.Length];
                     foreach(var sample in data)input.Fill(sample);
                     owner=Calls.Owner(id,true);
                     register=data[0].Select(id);

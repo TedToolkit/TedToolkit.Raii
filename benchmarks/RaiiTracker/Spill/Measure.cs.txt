@@ -1,0 +1,137 @@
+#nullable enable
+using System.Diagnostics;
+using TedToolkit.Raii;
+using static System.Diagnostics.Stopwatch;
+
+internal static partial class Program
+{
+    // Prefix creation, disposal of holes, cleanup and verification are outside the timer.
+    static void MeasureSpill(string dir, Subject[] subjects, int rounds)
+    {
+        using var file = File.CreateText(Path.Combine(dir,"spill.csv"));
+        file.WriteLine("shape,group,id,round,ns,bytes");
+        foreach (var s in subjects)
+        {
+            var call = Dispatch.Select(Enum.Parse<Policy>(s.Id),Api.Count);
+            void Measure(string group, string shape, int prefix, int length, int stride = 0)
+            {
+                var head = new IRaiiGuard[prefix];
+                var tail = new IRaiiGuard[length];
+                int reps = Math.Clamp(1024 / (prefix+length), 2, 32);
+                for (int round = -3; round < rounds; round++)
+                {
+                    long sum = 0, bytes = 0;
+                    for (int rep = 0; rep < reps; rep++)
+                    {
+                        var tracker = s.Create();
+                        for (int i=0;i<prefix;i++) head[i] = RaiiGuard.Defer(static () => {});
+                        if (prefix>0 && call(tracker,head)!=prefix) throw new Exception("Prefix");
+                        if (stride!=0)
+                            for (int i=0;i<prefix;i+=stride) ((RaiiGuard)head[i]).Dispose();
+                        for (int i=0;i<length;i++) tail[i] = RaiiGuard.Defer(static () => {});
+                        long a = GC.GetAllocatedBytesForCurrentThread();
+                        long start = GetTimestamp();
+                        int processed = call(tracker,tail);
+                        sum += GetTimestamp()-start;
+                        bytes += GC.GetAllocatedBytesForCurrentThread()-a;
+                        tracker.DisposeAsync().GetAwaiter().GetResult();
+                        if (processed!=length) throw new Exception("Lost progress");
+                        foreach(var item in head) if (!item.IsDisposed) throw new Exception("Prefix lost");
+                        foreach(var item in tail) if (!item.IsDisposed) throw new Exception("Tail lost");
+                    }
+                    if (round>=0) file.WriteLine($"{shape},{group},{s.Id},{round},{sum*Ns/reps:F4},{bytes/(double)reps:F4}");
+                }
+            }
+            Measure("spill","33+3",33,3);
+            Measure("spill","36+1",36,1);
+            Measure("spill","40+24",40,24);
+            Measure("spill","96+32",96,32);
+            foreach (int n in new[]{32,128})
+            foreach (int stride in new[]{0,8,2})
+                Measure("scan",$"{n}/{stride}",n,1,stride);
+            foreach (int n in rounds==24 ? new[]{31,32,33,36,37,64,65,128,129,4096} : new[]{33,129,4096})
+                Measure("size",n.ToString(),0,n);
+        }
+        using var output = File.CreateText(Path.Combine(dir,"team.csv"));
+        output.WriteLine("shape,group,id,round,ns,overlapFraction");
+        foreach (var s in subjects) Contest(s,4,false,rounds,output,null);
+    }
+
+    static void LaneSweep(string dir, Subject[] subjects)
+    {
+        using var output = File.CreateText(Path.Combine(dir,"lanes.csv"));
+        using var latency = File.CreateText(Path.Combine(dir,"latency.csv"));
+        output.WriteLine("shape,group,id,round,ns,overlapFraction");
+        latency.WriteLine("shape,group,id,round,batchNs");
+        foreach (int lanes in new[]{1,2,4,8})
+        foreach (bool separate in new[]{false,true})
+        foreach (var s in subjects) Contest(s,lanes,separate,12,output,latency);
+    }
+
+    static void Contest(Subject s,int lanes,bool separate,int rounds,StreamWriter output,StreamWriter? latency)
+    {
+        const int batches=128;
+        string group=(separate?"private":"shared")+lanes;
+        var data=Enumerable.Range(0,batches).Select(_=>new Data("Plain",32)).ToArray();
+        var call=Dispatch.Select(Enum.Parse<Policy>(s.Id),Api.Track);
+        var owners=new AsyncRaiiGuard[separate?lanes:1];
+        var begin=new long[lanes];
+        var end=new long[lanes];
+        var elapsed=new long[batches];
+        bool stop=false;
+        using var barrier=new Barrier(lanes+1);
+        var workers=Enumerable.Range(0,lanes).Select(i=>new Thread(()=>Work(i)){IsBackground=true}).ToArray();
+        foreach (var t in workers) t.Start();
+        try
+        {
+            foreach(string shape in new[]{"Plain","P16x32","ABThenPair"})
+            {
+                var input=new Cases.Input(shape);
+                for(int round=-3;round<rounds;round++)
+                {
+                    foreach(var d in data) input.Fill(d);
+                    for(int i=0;i<owners.Length;i++) owners[i]=s.Create();
+                    barrier.SignalAndWait();
+                    barrier.SignalAndWait();
+                    long wall=end.Max()-begin.Min();
+                    double fraction=Math.Max(0,end.Min()-begin.Max())/(double)wall;
+                    foreach(var owner in owners) owner.DisposeAsync().GetAwaiter().GetResult();
+                    foreach(var d in data) d.Verify();
+                    if(round<0) continue;
+                    output.WriteLine($"{shape},{group},{s.Id},{round},{wall*Ns/batches:F4},{fraction:F6}");
+                    if(latency!=null)
+                        foreach(var ticks in elapsed) latency.WriteLine($"{shape},{group},{s.Id},{round},{ticks*Ns:F1}");
+                }
+            }
+        }
+        finally
+        {
+            stop=true;
+            barrier.SignalAndWait();
+            foreach(var t in workers) t.Join();
+        }
+
+        void Work(int lane)
+        {
+            while(true)
+            {
+                barrier.SignalAndWait();
+                if(stop) return;
+                var owner=owners[separate?lane:0];
+                begin[lane]=GetTimestamp();
+                for(int j=lane;j<batches;j+=lanes)
+                {
+                    if(latency==null) call(owner,data[j].Items);
+                    else
+                    {
+                        long t=GetTimestamp();
+                        call(owner,data[j].Items);
+                        elapsed[j]=GetTimestamp()-t;
+                    }
+                }
+                end[lane]=GetTimestamp();
+                barrier.SignalAndWait();
+            }
+        }
+    }
+}

@@ -74,7 +74,7 @@ foreach($stage in $Stages){
             }
         }
         if($rows.Count -ne 49){throw 'Incomplete checks'}
-        $label=if($env:RAII_HOT -eq '1'){'vsM4Pct'}elseif($env:RAII_REUSE -eq '1'){'vsL2Pct'}elseif($registers){'vsG5Pct'}else{'vsC4Pct'}
+        $label=if($env:RAII_SPILL -eq '1'){'vsSplitLocalPct'}elseif($env:RAII_HOT -eq '1'){'vsM4Pct'}elseif($env:RAII_REUSE -eq '1'){'vsL2Pct'}elseif($registers){'vsG5Pct'}else{'vsC4Pct'}
         $rows|Select-Object mode,workload,metric,@{Name=$label;Expression={$_.vsBeforePct}}|Export-Csv "$dest/Checks.csv" -UseQuotes AsNeeded
     }
 }

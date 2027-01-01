@@ -37,7 +37,8 @@ try{
                 '^Screen$' {'check,matrix,split'}
                 '^Trace$' {'trace'}
                 '^Final$' {
-                    if($env:RAII_HOT -eq '1'){'check,matched,final,sizes,repeat,writers,confirm,stress'}
+                    if($env:RAII_SPILL -eq '1'){'check,matched,study,final,sizes,repeat,writers,confirm,stress'}
+                    elseif($env:RAII_HOT -eq '1'){'check,matched,final,sizes,repeat,writers,confirm,stress'}
                     else{'check,final,sizes,repeat,writers,confirm,stress'}
                     $Finalists
                 }

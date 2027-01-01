@@ -13,6 +13,9 @@ if (GCSettings.IsServerGC != (args[1] == "server") ||
     Environment.GetEnvironmentVariable("DOTNET_TieredPGO") != (args[2] == "on" ? "1" : "0"))
     throw new Exception("Wrong GC or PGO");
 Paired.Candidate = args[3];
+#if PARTIAL_CONTROL
+Paired.Reference = args[4];
+#endif
 var job = Job.Default.WithToolchain(InProcessEmitToolchain.Instance).DontEnforcePowerPlan()
     .WithStrategy(RunStrategy.Monitoring).WithInvocationCount(1).WithUnrollFactor(1)
     .WithWarmupCount(3).WithIterationCount(9).WithGcForce(false)
@@ -42,7 +45,12 @@ public class Paired
 {
     internal static string Candidate = "";
     internal static readonly Dictionary<string,List<(long A,long B,long X,long Y)>> Timings = [];
+#if PARTIAL_CONTROL
+    public static string Reference = "";
+    public static readonly string[] Shapes = ["Partial_P16x4"];
+#else
     public static readonly string[] Shapes = ["Track_Plain","Discard_Plain","Count_Plain","Partial_P16x4","Discard_ABCCCC","Discard_P16x32","Discard_Period3"];
+#endif
     public IEnumerable<string> Inputs => Shapes;
     [ParamsSource(nameof(Inputs))] public string Shape { get; set; } = "";
     const int Blocks = 192;
@@ -52,7 +60,11 @@ public class Paired
     [GlobalSetup]
     public void Setup()
     {
+#if PARTIAL_CONTROL
+        before = new(Shape, Reference);
+#else
         before = new(Shape, "Before");
+#endif
         after = new(Shape, Candidate);
         Timings[Shape] = new(32);
     }

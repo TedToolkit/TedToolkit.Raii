@@ -284,6 +284,11 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                                     return false;
                                 }
                             }
+                            else if (index >= INITIAL_COMPACTION_THRESHOLD)
+                            {
+                                // No scan ran, so this index still belongs to the overflow array.
+                                _entries.AddOverflow(index - INITIAL_COMPACTION_THRESHOLD, guard);
+                            }
                             else
                             {
                                 _entries.Add(index, guard, chunk.Length - i);
@@ -518,10 +523,38 @@ public sealed class RaiiTracker : AsyncRaiiGuard
         _compactionThreshold = int.MaxValue;
         try
         {
+            // Keep one profiled loop on JIT. Native AOT folds the runtime checks
+            // and scans each array separately, avoiding a branch per live read.
             var holes = false;
-            for (var i = 0; i < count; i++)
+            for (var i = 0; i < (RuntimeFeature.IsDynamicCodeSupported ? count : Math.Min(count, INITIAL_COMPACTION_THRESHOLD)); i++)
             {
-                var guard = _entries.GetTarget(i);
+                var guard = RuntimeFeature.IsDynamicCodeSupported
+                    ? _entries.GetTarget(i)
+                    : _entries.ReadSlot(i, primary: true);
+                if (guard is null)
+                {
+                    holes = true;
+                    continue;
+                }
+
+                var disposed = guard.IsDisposed;
+                if (Volatile.Read(ref _compactionThreshold) != int.MaxValue)
+                {
+                    // A reentrant disposal took ownership, even if it later failed.
+                    return false;
+                }
+
+                if (disposed)
+                {
+                    _entries.Clear(i);
+                    holes = true;
+                }
+            }
+
+            // A getter can grow the overflow array, so reacquire it on every iteration.
+            for (var i = INITIAL_COMPACTION_THRESHOLD; !RuntimeFeature.IsDynamicCodeSupported && i < count; i++)
+            {
+                var guard = _entries.ReadSlot(i, primary: false);
                 if (guard is null)
                 {
                     holes = true;
@@ -666,6 +699,32 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 #endif
         }
 
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void Grow(int index)
+        {
+            // Allow a short spill before growing total capacity to 64, 128, 256, ...
+            var capacity = index switch
+            {
+                0 => INITIAL_OVERFLOW_CAPACITY,
+                < PRIMARY_CAPACITY => PRIMARY_CAPACITY,
+                _ => (int)Math.Min((2L * index) + PRIMARY_CAPACITY, int.MaxValue - PRIMARY_CAPACITY),
+            };
+            Array.Resize(ref _overflow, capacity);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public IRaiiGuard? ReadSlot(int index, bool primary)
+        {
+            ref var slot = ref (primary ? ref _handles[index] : ref _overflow[index - PRIMARY_CAPACITY]);
+#if NET10_0_OR_GREATER
+            slot.TryGetTarget(out var guard);
+#else
+            var guard = (IRaiiGuard?)slot.Target;
+#endif
+            GC.KeepAlive(this);
+            return guard;
+        }
+
         public void Clear(int index)
         {
 #if NET10_0_OR_GREATER
@@ -807,18 +866,11 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             GC.SuppressFinalize(this);
         }
 
-        private void AddOverflow(int index, IRaiiGuard guard)
+        public void AddOverflow(int index, IRaiiGuard guard)
         {
             if (index == _overflow.Length)
             {
-                // Allow a short spill before growing total capacity to 64, 128, 256, ...
-                var capacity = index switch
-                {
-                    0 => INITIAL_OVERFLOW_CAPACITY,
-                    < PRIMARY_CAPACITY => PRIMARY_CAPACITY,
-                    _ => (int)Math.Min((2L * index) + PRIMARY_CAPACITY, int.MaxValue - PRIMARY_CAPACITY),
-                };
-                Array.Resize(ref _overflow, capacity);
+                Grow(index);
             }
 
 #if NET10_0_OR_GREATER

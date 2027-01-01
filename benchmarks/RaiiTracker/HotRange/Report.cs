@@ -13,8 +13,9 @@ internal static class HotReport
     }
     static double Geo(IEnumerable<double> values) => Math.Exp(values.Average(x => Math.Log(x)));
     static string Percent(double x) => (100*x-100).ToString("F2");
-    static string Name(string id) => id switch { "Before" => "M4", "Legacy" => "Mix1", _ => id };
-    static readonly string[] References = ["Before","L2","G5","Legacy"];
+    static readonly bool Spill = Environment.GetEnvironmentVariable("RAII_SPILL")=="1";
+    static string Name(string id) => id switch { "Before" => Spill ? "SplitLocal" : "M4", "Legacy" => "Mix1", _ => id };
+    static readonly string[] References = Spill ? ["Before","M4","L2","G5","Legacy"] : ["Before","L2","G5","Legacy"];
 
     static void Inspect(string root, string dest, string winner)
     {
@@ -75,6 +76,8 @@ internal static class HotReport
         }
         using var images = Csv("Images","block,gc,id,position,affinity,mainThreadMask,address,sha256,ownerBytes,heap,workingSet,privateBytes");
         using var raw = Csv("Cells","block,gc,id,test,input,ns,bytes");
+        using var teams = Spill ? Csv("Team","block,gc,id,shape,group,round,ns,overlapFraction") : null;
+        using var latency = Spill && stage=="Production" ? Csv("Latency","block,gc,id,shape,group,observations,p50Ns,p95Ns,p99Ns") : null;
         var cells = new List<Sample>();
         var launches = new List<(string GC,string Id,int Position)>();
         foreach (var path in Directory.GetFiles(Path.Combine(root,stage),"image.csv",SearchOption.AllDirectories).Order())
@@ -99,15 +102,42 @@ internal static class HotReport
                     if (!g.Select(x=>int.Parse(x[^3])).Order().SequenceEqual(Enumerable.Range(0,rounds)))
                         throw new InvalidDataException("Round "+path);
                     var ns = Median(g.Select(x=>double.Parse(x[^2])));
-                    var bytes = Median(g.Select(x=>double.Parse(x[^1])));
+                    bool concurrent = file is "team" or "lanes";
+                    var bytes = concurrent ? double.NaN : Median(g.Select(x=>double.Parse(x[^1])));
                     var (test,input) = g.Key;
+                    if (concurrent)
+                    {
+                        if (file=="team") test="four";
+                        foreach (var x in g)
+                            teams!.WriteLine($"{trial},{gc},{id},{input},{test},{x[^3]},{x[^2]},{x[^1]}");
+                    }
                     if (ns<=0 || ((file=="hot" || test=="warm") && bytes!=0)) throw new InvalidDataException(path);
                     cells.Add(new(trial,gc,id,test,input,ns,bytes));
-                    raw.WriteLine($"{trial},{gc},{id},{test},{input},{ns:F4},{bytes:F4}");
+                    raw.WriteLine($"{trial},{gc},{id},{test},{input},{ns:F4},{(concurrent?"":bytes.ToString("F4"))}");
                 }
             }
             Read("hot",stage=="Screen"?12:24,33);
-            if (stage is not ("Screen" or "Confirm" or "Layout")) { Read("solo",32,32); Read("split",32,22); }
+            if (Spill)
+            {
+                int rounds = stage switch {"Screen"=>8,"Confirm"=>16,_=>24};
+                Read("spill",rounds,stage=="Production"?20:13);
+                Read("team",rounds,3);
+                if (stage=="Production")
+                {
+                    Read("lanes",12,24);
+                    var distributions=File.ReadLines(Path.Combine(dir,"latency.csv")).Skip(1)
+                        .Select(x=>x.Split(',')).GroupBy(x=>(x[0],x[1])).ToArray();
+                    if(distributions.Length!=24)throw new InvalidDataException(dir);
+                    foreach(var sample in distributions)
+                    {
+                        var times=sample.Select(x=>double.Parse(x[^1])).Order().ToArray();
+                        if(times.Length!=12*128)throw new InvalidDataException(dir);
+                        double P(double q)=>times[(int)Math.Ceiling(times.Length*q)-1];
+                        latency!.WriteLine($"{trial},{gc},{id},{sample.Key.Item1},{sample.Key.Item2},{times.Length},{P(.5)},{P(.95)},{P(.99)}");
+                    }
+                }
+            }
+            else if (stage is not ("Screen" or "Confirm" or "Layout")) { Read("solo",32,32); Read("split",32,22); }
         }
         var ids = cells.Select(c=>c.Id).Distinct().Order().ToArray();
         int blocks = cells.Max(c=>c.Trial)+1;
@@ -132,6 +162,37 @@ internal static class HotReport
         {
             var k = g.Key;
             detail.WriteLine($"{k.GC},{k.Id},{Name(k.Ref)},{k.Test},{k.Input},{g.Count()},{Median(g.Select(p=>p.Control)):F3},{Median(g.Select(p=>p.Ns)):F3},{Percent(Median(g.Select(p=>p.Ratio)))},{Percent(g.Min(p=>p.Ratio))},{Percent(g.Max(p=>p.Ratio))},{g.Count(p=>p.Ratio<1)},{Percent(Median(g.Select(p=>p.AA)))},{Percent(Median(g.Select(p=>p.BB)))}");
+        }
+        if (Spill)
+        {
+            using var scores=Csv("Rank","gc,id,reference,plain,first,poly,other,spill,scan,size,four,score");
+            foreach(var group in pairs.GroupBy(x=>(x.Id,x.Ref)).OrderBy(g=>g.Key))
+            {
+                var blocksByGC=group.GroupBy(p=>(p.GC,p.Trial)).Select(t=>
+                {
+                    double Metric(Func<Pair,bool> keep)=>Geo(t.Where(keep).Select(p=>p.Ratio));
+                    bool Hot(Pair p)=>p.Test is "Track" or "Count" or "Discard";
+                    double plain=Metric(p=>Hot(p)&&p.Input=="Plain");
+                    double first=Metric(p=>Hot(p)&&p.Input.StartsWith("First"));
+                    double poly=Metric(p=>Hot(p)&&p.Input=="P16x32");
+                    double other=Metric(p=>Hot(p)&&p.Input is "Sync" or "Async" or "Tail31" or "Reverse" or "Random" or "Period3" or "ABThenPair");
+                    double spill=Metric(p=>p.Test=="spill"),scan=Metric(p=>p.Test=="scan");
+                    double size=Metric(p=>p.Test=="size"&&p.Input is "33" or "129" or "4096");
+                    double four=Metric(p=>p.Test=="four");
+                    double score=Geo([plain,first,poly,poly,other,spill,scan,size,four,four]);
+                    return (t.Key.GC,Values:new[]{plain,first,poly,other,spill,scan,size,four,score});
+                }).ToArray();
+                foreach(var gc in new[]{"server","workstation","both"})
+                {
+                    var metrics=Enumerable.Range(0,9).Select(i=>
+                    {
+                        double M(string mode)=>Median(blocksByGC.Where(x=>x.GC==mode).Select(x=>x.Values[i]));
+                        return Percent(gc=="both"?Math.Sqrt(M("server")*M("workstation")):M(gc));
+                    });
+                    scores.WriteLine($"{gc},{group.Key.Id},{Name(group.Key.Ref)},{string.Join(',',metrics)}");
+                }
+            }
+            return;
         }
         using var rank = Csv("Rank","gc,id,reference,track,discard,count,plain,first,poly,tail31,other,score");
         var hot = pairs.Where(x=>x.Test is "Track" or "Count" or "Discard");

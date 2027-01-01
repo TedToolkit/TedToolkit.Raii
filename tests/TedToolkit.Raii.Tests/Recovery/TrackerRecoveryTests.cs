@@ -13,6 +13,40 @@ public sealed class TrackerRecoveryTests
 {
     [Test]
     [Arguments(0)]
+    [Arguments(32)]
+    [Arguments(48)]
+    public async Task Overflow_Getter_Can_Grow_Storage_During_Compaction(int holes)
+    {
+        var order = new List<int>();
+        using var probe = new Child<int>() { Release = () => order.Add(32), };
+        var guards = Enumerable.Range(0, 161)
+            .Select(i => i == 32 ? (IRaiiGuard)probe : RaiiGuard.Defer(i, index => order.Add(index))).ToArray();
+        await using (var owner = new RaiiTracker(false))
+        {
+            owner.TrackRange(guards.AsSpan(0, 64));
+            for (var i = 0; i < holes; i++)
+            {
+                ((RaiiGuard)guards[i < 32 ? i : i + 1]).Dispose();
+            }
+
+            order.Clear();
+            probe.Read = () =>
+            {
+                probe.Read = null;
+                owner.TrackRange(guards.AsSpan(64, 96));
+            };
+
+            var ok = owner.TryTrackRange(guards.AsSpan(160), out var count);
+            await Assert.That((ok, count)).IsEqualTo((true, 1));
+        }
+
+        var expected = Enumerable.Range(0, guards.Length).Where(i => i == 32 || (i < 32 ? i : i - 1) >= holes);
+        await Assert.That(order.SequenceEqual(expected.Reverse())).IsTrue();
+        GC.KeepAlive(guards);
+    }
+
+    [Test]
+    [Arguments(0)]
     [Arguments(1)]
     [Arguments(31)]
     [Arguments(32)]

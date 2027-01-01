@@ -1,4 +1,7 @@
 <Project>
+  <PropertyGroup Condition="'$(RAII_PARTIAL_CONTROL)'=='1'">
+    <DefineConstants>$(DefineConstants);PARTIAL_CONTROL</DefineConstants>
+  </PropertyGroup>
   <ItemGroup><Compile Include="../../LifetimeCost/Bench/Program.cs" /></ItemGroup>
   <Import Project="../../LifetimeCost/Bench/Bench.csproj" />
 </Project>

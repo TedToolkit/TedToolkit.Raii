@@ -5,6 +5,7 @@ internal static class RecoveryChecks
 {
     internal static async Task Run()
     {
+        await GrowDuringScan();
         await Reenter(false);
         await Reenter(true);
         await ScanAndAppend(32);
@@ -20,6 +21,26 @@ internal static class RecoveryChecks
         using var first = new Probe();
         using var bad = new Probe();
         await Retry(first, bad);
+    }
+
+    private static async Task GrowDuringScan()
+    {
+        using var probe = new Probe();
+        var items = Enumerable.Range(0, 161)
+            .Select(i => i == 32 ? (IRaiiGuard)probe : RaiiGuard.Defer(static () => { })).ToArray();
+        await using (var owner = new RaiiTracker(false))
+        {
+            owner.TrackRange(items.AsSpan(0, 64));
+            for (int i = 0; i < 32; i++) ((RaiiGuard)items[i]).Dispose();
+            probe.OnRead = () =>
+            {
+                probe.OnRead = null;
+                owner.TrackRange(items.AsSpan(64, 96));
+            };
+            if (!owner.TryTrackRange(items.AsSpan(160), out int count) || count != 1)
+                throw new Exception("Wrong progress after overflow growth during a scan");
+        }
+        if (items.Any(g => !g.IsDisposed)) throw new Exception("Lost a guard during overflow growth");
     }
 
     private static async Task Mixed(int n)

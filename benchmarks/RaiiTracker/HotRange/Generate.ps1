@@ -4,12 +4,32 @@ $g5=& "$PSScriptRoot/../Registers/G5.ps1"
 $loop=Segment $l2 '    private bool GenericRange(' '    [MethodImpl(MethodImplOptions.NoInlining)]'
 $frozen=(Get-Content "$PSScriptRoot/M4.cs.txt" -Raw).TrimEnd()
 $m4=(Swap $l2 $loop ($frozen+$lf+$lf)).Replace('const int PRIMARY_CAPACITY = 32;', 'const int PRIMARY_CAPACITY = INITIAL_COMPACTION_THRESHOLD;')
-$production=(Get-Content "$PSScriptRoot/../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw).ReplaceLineEndings("$lf")
+$spill=$env:RAII_SPILL -eq '1'
+$range=Segment $m4 '    private bool GenericRange(' '    [MethodImpl(MethodImplOptions.NoInlining)]'
+$split=Swap $m4 $range ((Get-Content "$PSScriptRoot/../Spill/SplitLocal.cs.txt" -Raw).TrimEnd()+$lf+$lf)
+$clear='        public void Clear(int index)'
+$split=Swap $split $clear ((Get-Content "$PSScriptRoot/../Spill/ReuseAt.cs.txt" -Raw).TrimEnd()+$lf+$lf+$clear)
+# Keep the duplicate control in screening and the dedicated A/A run reproducible.
+$production=if($spill -and !$env:RAII_FIRST_SCREEN -and !$env:RAII_SPILL_AA){
+    (Get-Content "$PSScriptRoot/../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw).ReplaceLineEndings("$lf")
+}else{$split}
+if($spill -and $env:RAII_SPILL_UNIFIED -eq '1' -and !$env:RAII_FIRST_SCREEN -and !$env:RAII_SPILL_AA){
+    # Retain the first Mix48 experiment where JIT and Native AOT both split the scan.
+    $production=Swap $production '(RuntimeFeature.IsDynamicCodeSupported ? count : Math.Min(count, INITIAL_COMPACTION_THRESHOLD))' 'Math.Min(count, INITIAL_COMPACTION_THRESHOLD)'
+    $production=Swap $production '!RuntimeFeature.IsDynamicCodeSupported && i < count' 'i < count'
+    $old=Segment $production '                var guard = RuntimeFeature.IsDynamicCodeSupported' '                if (guard is null)'
+    $production=Swap $production $old ('                var guard = _entries.ReadSlot(i, primary: true);'+$lf)
+}
 $ids=@('Before','L2','G5','Legacy','Package')
-if($env:RAII_FIRST_SCREEN){$ids+=@(& "$PSScriptRoot/Policies.ps1")+@('Slice','LocalHead','LocalSlice')}
+if($spill){
+    $ids+='M4'
+    Copy-Item "$PSScriptRoot/../Spill/Measure.cs.txt" "$dir/Spill.g.cs"
+    if($env:RAII_FIRST_SCREEN){$ids+=@(& "$PSScriptRoot/../Spill/Policies.ps1")}
+}elseif($env:RAII_FIRST_SCREEN){$ids+=@(& "$PSScriptRoot/Policies.ps1")+@('Slice','LocalHead','LocalSlice')}
 function Get-HotTracker([string]$key){
     switch($key -replace '^Copy_',''){
-        Before {return $m4}
+        Before {if($spill){return $split};return $m4}
+        M4 {return $m4}
         L2 {return $l2}
         G5 {return $g5}
         Legacy {return $base}
@@ -32,7 +52,10 @@ function Get-HotTracker([string]$key){
             $probe=(Get-Content "$PSScriptRoot/../SlotReuse/$key.cs.txt" -Raw).Replace('EXPECT_OVERWRITE','false')
             return Swap $body '    private bool GenericRange(' ($probe+$lf+'    private bool GenericRange(')
         }
-        default {return & "$PSScriptRoot/Variant.ps1" ($key -replace '^Copy_','')}
+        default {
+            if($spill){return & "$PSScriptRoot/../Spill/Variant.ps1" ($key -replace '^Copy_','')}
+            return & "$PSScriptRoot/Variant.ps1" ($key -replace '^Copy_','')
+        }
     }
 }
 Copy-Item "$PSScriptRoot/Matched.cs.txt" "$dir/Matched.g.cs"
