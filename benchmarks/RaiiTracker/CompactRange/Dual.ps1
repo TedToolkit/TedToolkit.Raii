@@ -7,7 +7,8 @@ param([Parameter(Mandatory)][string]$Root,
 $ErrorActionPreference='Stop'
 $registers=$env:RAII_REGISTERS -eq '1'
 if(!$Candidates){
-    $list=if($registers){"$PSScriptRoot/../Registers/Policies.ps1"}else{"$PSScriptRoot/Policies.ps1"}
+    $list=if($env:RAII_REUSE -eq '1'){"$PSScriptRoot/../SlotReuse/Policies.ps1"}
+          elseif($registers){"$PSScriptRoot/../Registers/Policies.ps1"}else{"$PSScriptRoot/Policies.ps1"}
     $Candidates=@(& $list)
 }
 if(!($ThreadMask -band $Affinity) -or ($ThreadMask -band ($ThreadMask-1))){throw 'Choose a single processor within the process mask'}
@@ -19,6 +20,10 @@ if($Stage -in 'Shipping','Fresh'){
 }else{
     $ids=@('Before')+$Candidates+@('Legacy','Twin')+@($Candidates|ForEach-Object {"Copy_$_"})
     if($registers){$ids+='LegacyTwin'}
+}
+if($env:RAII_REUSE -eq '1'){
+    if(!$registers){throw 'Reuse requires RAII_REGISTERS=1'}
+    $ids+=@('G5','G5Twin')
 }
 $newImage=$Stage -eq 'Fresh' -or ($registers -and $Stage -in 'Isolated','Confirm')
 $parent=[Diagnostics.Process]::GetCurrentProcess()

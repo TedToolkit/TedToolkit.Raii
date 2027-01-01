@@ -11,11 +11,34 @@ internal static class RecoveryChecks
         await ScanAndAppend(64);
         await FillBeforeScan(32);
         await FillBeforeScan(64);
+        foreach (int kept in new[] { 0, 1, 31, 32, 33, 64 })
+            await Refill(kept);
         foreach (var n in new[] { 0, 1, 2, 15, 31, 32, 33, 63 })
             await DeferredPrefix(n);
         using var first = new Probe();
         using var bad = new Probe();
         await Retry(first, bad);
+    }
+
+    private static async Task Refill(int kept)
+    {
+        int next = 129;
+        var items = new IRaiiGuard[next];
+        for (int i = 0; i < items.Length; i++)
+            items[i] = i < 64 - kept ? RaiiGuard.Defer(static () => { }) :
+                RaiiGuard.Defer(i, index =>
+                {
+                    if (--next != index) throw new Exception("Wrong order after compaction");
+                });
+        await using (var owner = new RaiiTracker(false))
+        {
+            owner.TrackRange(items.AsSpan(0, 64));
+            for (int i = 0; i < 64 - kept; i++) ((RaiiGuard)items[i]).Dispose();
+            if (!owner.TryTrackRange(items.AsSpan(64), out int count) || count != 65)
+                throw new Exception("Wrong progress after refilling primary slots");
+        }
+        if (next != 64 - kept) throw new Exception("Lost a live handle");
+        GC.KeepAlive(items);
     }
 
     private static async Task FillBeforeScan(int threshold)

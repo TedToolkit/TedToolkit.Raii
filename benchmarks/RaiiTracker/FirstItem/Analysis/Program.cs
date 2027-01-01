@@ -22,7 +22,8 @@ StreamWriter Csv(string name,string columns)
 string[] modes=["workstation-off","workstation-on","server-off","server-on","workstation-native","server-native"];
 if(stage=="Trace")
 {
-    Code.Report(root,modes,Csv,Environment.GetEnvironmentVariable("RAII_REGISTERS")=="1"?34:33,500,1600,16);
+    int count=Environment.GetEnvironmentVariable("RAII_REUSE")=="1"?30:Environment.GetEnvironmentVariable("RAII_REGISTERS")=="1"?34:33;
+    Code.Report(root,modes,Csv,count,500,1600,16);
     return;
 }
 if(stage=="Final") Validation.Report(root,modes,Csv,"Legacy");
@@ -80,7 +81,7 @@ if(stage is "Isolated" or "Confirm" or "Shipping" or "Fresh")
     foreach(var trialDir in Directory.GetDirectories(Path.Combine(root,stage)).Order())
     foreach(var gc in new[]{"workstation","server"})
     {
-        var trial=int.Parse(Path.GetFileName(trialDir));
+        if(!int.TryParse(Path.GetFileName(trialDir),out int trial))continue;
         var all=new List<Row>();
         foreach(var folder in Directory.GetDirectories(Path.Combine(trialDir,gc)).Order())
         {

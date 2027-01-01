@@ -4,7 +4,7 @@ internal static class Dual
 {
     private sealed record Time(int Trial,string Mode,string Id,string Test,string Input,double Ns,double Bytes);
     private sealed record Pair(int Trial,string Mode,string Id,string Test,string Input,double Ns,
-        double Reference,double Legacy,double AA,double BB,double Bytes,double LegacyAA)
+        double Reference,double Legacy,double AA,double BB,double Bytes,double LegacyAA,double G5,double G5AA)
     {
         public double Ratio => Ns/Reference;
     }
@@ -31,9 +31,11 @@ internal static class Dual
             ["workstation-native","server-native"];
         var ids=raw.Select(t=>t.Id).Distinct().Order().ToArray();
         bool registers=ids.Contains("LegacyTwin");
-        var policies=ids.Where(id=>id is not ("Before" or "Twin" or "Legacy" or "LegacyTwin" or "Replica") && !id.StartsWith("Copy_")).ToArray();
+        bool triple=ids.Contains("G5Twin");
+        var controls=triple ? new[]{"Before","Legacy","G5"} : new[]{"Before","Legacy"};
+        var policies=ids.Where(id=>!controls.Contains(id) && id is not ("Twin" or "LegacyTwin" or "Replica" or "G5Twin") && !id.StartsWith("Copy_")).ToArray();
         string Copy(string id)=>id=="Package"?"Replica":"Copy_"+id;
-        if(ids.Length!=(registers?4:3)+2*policies.Length || policies.Length==0 || stage=="Isolated" && policies.Length!=28)
+        if(ids.Length!=(triple?6:registers?4:3)+2*policies.Length || policies.Length==0 || stage=="Isolated" && policies.Length!=(triple?22:28))
             throw new InvalidDataException("Incomplete policy set");
         var pairs=new List<Pair>();
         foreach(var group in raw.GroupBy(t=>(t.Trial,t.Mode,t.Test,t.Input)))
@@ -48,14 +50,16 @@ internal static class Dual
                 string copy=Copy(id);
                 pairs.Add(new(key.Trial,key.Mode,id,key.Test,key.Input,Math.Sqrt(Ns(id)*Ns(copy)),
                     Math.Sqrt(Ns("Before")*Ns("Twin")),mix1,Ns("Twin")/Ns("Before"),
-                    Ns(copy)/Ns(id),Math.Max(map[id].Bytes,map[copy].Bytes),registers?Ns("LegacyTwin")/Ns("Legacy"):1));
+                    Ns(copy)/Ns(id),Math.Max(map[id].Bytes,map[copy].Bytes),registers?Ns("LegacyTwin")/Ns("Legacy"):1,
+                    triple?Math.Sqrt(Ns("G5")*Ns("G5Twin")):1,triple?Ns("G5Twin")/Ns("G5"):1));
             }
         }
 
         using var detail=File.CreateText(PathOf("Comparison"));
-        string control=registers?"G5":"C4";
+        string control=triple?"L2":registers?"G5":"C4";
         detail.WriteLine($"mode,id,test,input,controlNs,candidateNs,vs{control}Pct,minPct,maxPct,vsMix1Pct,controlAAPct,candidateAAPct,bytes"+
-            (registers?",mix1Ns,mix1AAPct,winBlocksVsG5,winBlocksVsMix1":""));
+            (registers?$",mix1Ns,mix1AAPct,winBlocksVs{control},winBlocksVsMix1":"")+
+            (triple?",g5Ns,vsG5Pct,g5AAPct,winBlocksVsG5":""));
         foreach(var g in pairs.GroupBy(p=>(p.Mode,p.Id,p.Test,p.Input)).OrderBy(g=>g.Key))
         {
             var k=g.Key;
@@ -63,7 +67,8 @@ internal static class Dual
             detail.WriteLine($"{k.Mode},{k.Id},{k.Test},{k.Input},{Median(g.Select(p=>p.Reference)):F3},{Median(g.Select(p=>p.Ns)):F3},"+
                 $"{Percent(Median(g.Select(p=>p.Ratio)))},{Percent(g.Min(p=>p.Ratio))},{Percent(g.Max(p=>p.Ratio))},"+
                 $"{Percent(Median(g.Select(p=>p.Ns/p.Legacy)))},{Percent(Median(g.Select(p=>p.AA)))},{Percent(Median(g.Select(p=>p.BB)))},{Median(g.Select(p=>p.Bytes)):F3}"+
-                (registers?$",{Median(g.Select(p=>p.Legacy)):F3},{Percent(Median(g.Select(p=>p.LegacyAA)))},{g.Count(p=>p.Ratio<1)},{g.Count(p=>p.Ns<p.Legacy)}":""));
+                (registers?$",{Median(g.Select(p=>p.Legacy)):F3},{Percent(Median(g.Select(p=>p.LegacyAA)))},{g.Count(p=>p.Ratio<1)},{g.Count(p=>p.Ns<p.Legacy)}":"")+
+                (triple?$",{Median(g.Select(p=>p.G5)):F3},{Percent(Median(g.Select(p=>p.Ns/p.G5)))},{Percent(Median(g.Select(p=>p.G5AA)))},{g.Count(p=>p.Ns<p.G5)}":""));
         }
 
         if(!shared && stage!="Combined")
@@ -72,9 +77,9 @@ internal static class Dual
             using var sizes=File.CreateText(PathOf("Footprint"));
             sizes.WriteLine("mode,id,ownerBytes,heap,workingSet,privateBytes,rangeBytes,trackerBytes");
             foreach(string mode in modes)
-            foreach(string id in policies.Concat(["Before","Legacy"]))
+            foreach(string id in policies.Concat(controls))
             {
-                string other=id switch {"Legacy" when registers=>"LegacyTwin","Legacy"=>"Legacy","Before"=>"Twin",_=>Copy(id)};
+                string other=id switch {"G5" when triple=>"G5Twin","Legacy" when registers=>"LegacyTwin","Legacy"=>"Legacy","Before"=>"Twin",_=>Copy(id)};
                 var rows=memory.Where(r=>r[1]==mode&&(r[2]==id || r[2]==other)).ToArray();
                 if(rows.Length!=(id==other?1:2)*trials || rows.Any(r=>r[3]!="72") ||
                     rows.Select(r=>r[9]).Distinct().Count()!=1 || rows.Select(r=>r[8]).Distinct().Count()!=1)
@@ -83,6 +88,8 @@ internal static class Dual
             }
         }
         RankCore(PathOf("Rank"),pairs,modes,policies,trials,shared);
+        if(triple)
+            RankCore(PathOf("RankVsG5"),pairs.Select(p=>p with {Reference=p.G5, AA=p.G5AA}).ToList(),modes,policies,trials,shared);
         if(registers)
             RankCore(PathOf("RankVsMix1"),pairs.Select(p=>p with {Reference=p.Legacy, AA=p.LegacyAA}).ToList(),modes,policies,trials,shared);
     }

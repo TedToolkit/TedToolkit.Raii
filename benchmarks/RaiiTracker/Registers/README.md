@@ -1,5 +1,7 @@
 # Native AOT registration after G5
 
+This experiment freezes L2 at 571efad. See the [subsequent primary slot comparison](../SlotReuse/README.md) for the current implementation.
+
 [Production source](../../../src/TedToolkit.Raii/RaiiTracker.cs) · [28 candidates](Results/IsolatedRank.csv) · [Finalists](Results/ConfirmRank.csv) · [Production vs both baselines](Results/CombinedComparison.csv) · [Machine code](Results/Registers.csv)
 
 ## Decision
@@ -156,4 +158,4 @@ if($LASTEXITCODE){throw 'Regression tests failed'}
 Remove-Item Env:RAII_REGISTERS
 ```
 
-The FirstItem host, analysis and BenchmarkDotNet projects are already in the solution. The screen uses a frozen G5 for Package and Replica. The final build uses the production file in this revision. The earlier CompactRange lab continues to use G5 even if the production file changes. If tier promotion misses the trace window, repeat Trace with the affected mode before reporting.
+The FirstItem host, analysis and BenchmarkDotNet projects are already in the solution. The screen uses frozen G5 for Package and Replica. The final build reconstructs L2 from the [frozen range loop](../SlotReuse/L2.cs.txt). The earlier CompactRange lab continues to use G5 even if production changes. If tier promotion misses the trace window, repeat Trace with the affected mode before reporting.

@@ -1,0 +1,54 @@
+    // Compile only in the two race probes. Force a failed async release to publish
+    // the retry list after a miss at -1 and before the fallback chooses its index.
+    private static int _checked;
+    private static Action? _afterMiss;
+
+    private static void CheckSlots()
+    {
+        var prime = new RaiiTracker(false);
+        var p = new Probe();
+        prime.TrackRange(p, p, p, p);
+        prime.DisposeAsync().GetAwaiter().GetResult();
+        var owner = new RaiiTracker(false);
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var fail = true;
+        var blocking = AsyncRaiiGuard.Defer(() => fail ? new ValueTask(gate.Task) : default);
+        owner.TrackRange(blocking);
+        Task? cleanup = null;
+        var item = new Probe();
+        item.Read = () =>
+        {
+            item.Read = null;
+            cleanup = owner.DisposeAsync().AsTask();
+            if (cleanup.IsCompleted) throw new Exception("Expected suspension");
+        };
+        bool invoked = false, overwrite = false;
+        _afterMiss = () =>
+        {
+            _afterMiss = null;
+            if (Volatile.Read(ref owner._count) != -1) throw new Exception("Expected closed tracker");
+            gate.SetException(new FormatException());
+            try { cleanup!.GetAwaiter().GetResult(); throw new Exception("Expected failure"); }
+            catch (FormatException) { }
+            if (Volatile.Read(ref owner._count) != 1) throw new Exception("Missing retry publication");
+            invoked = true;
+        };
+        try
+        {
+            if (owner.TryTrackRange([item], out int n) || n != 0) throw new Exception("Unexpected acceptance");
+        }
+        catch (Exception ex) when (ex.Message == "Overwrite") { overwrite = true; }
+        if (!invoked || overwrite != EXPECT_OVERWRITE) throw new Exception("Unexpected overwrite result");
+        fail = false;
+        owner.TrackRange(item);
+        owner.DisposeAsync().GetAwaiter().GetResult();
+        if (!blocking.IsDisposed || !item.IsDisposed) throw new Exception("Failed retry");
+        Console.WriteLine($"Retry publication -1 to 1, overwrite trapped = {overwrite}, retry passed");
+    }
+
+    private sealed class Probe : RaiiGuard, IRaiiGuard
+    {
+        public Action? Read;
+        bool IRaiiGuard.IsDisposed { get { Read?.Invoke(); return IsDisposed; } }
+        protected override void Exit() { }
+    }

@@ -7,6 +7,7 @@ param([Parameter(Mandatory)][string]$Root,
       [ValidateSet('server','workstation')][string]$Lane)
 $ErrorActionPreference='Stop'
 $env:RAII_REGISTERS='1'
+if(!$Candidates -and $env:RAII_REUSE -eq '1'){$Candidates=@(& "$PSScriptRoot/../SlotReuse/Policies.ps1")}
 if($Lane){
     $opts=if($Lane -eq 'server'){@{Affinity=$ServerMask;ThreadMask=$ServerThread}}
           else{@{Affinity=$WorkstationMask;ThreadMask=$WorkstationThread}}

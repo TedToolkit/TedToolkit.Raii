@@ -16,7 +16,38 @@ internal static class RegisterReport
             x.MemoryBase==Register.RBX && x.MemoryIndex==Register.None && x.MemoryDisplacement64==offset)
             .Select(x=>x.Op0Register));
     static string Policy(string name)=>name switch {
-        "Twin"=>"Before","LegacyTwin"=>"Legacy","Replica"=>"Package",_=>Regex.Replace(name,"^Copy_","")};
+        "Twin"=>"Before","LegacyTwin"=>"Legacy","G5Twin"=>"G5","Replica"=>"Package",_=>Regex.Replace(name,"^Copy_","")};
+
+    // Some builds rotate the item loop, placing the guard load after the increment.
+    // Count instructions that are reachable from the load and can return to it,
+    // cutting off the outer chunk loop at the item-index initialization.
+    static Instruction[] ItemLoop(List<Instruction> body)
+    {
+        var init=body.Single(x=>x.Mnemonic==Mnemonic.Xor && x.Op0Register==Register.R13D && x.Op1Register==Register.R13D);
+        var load=body.Single(x=>x.Mnemonic==Mnemonic.Mov && x.Op1Kind==OpKind.Memory &&
+            x.MemoryIndex==Register.R13 && x.MemoryIndexScale==8 && x.MemoryDisplacement64==0);
+        var edges=new List<(ulong From,ulong To)>();
+        foreach(var op in body.Where(x=>x.IP>init.IP))
+        {
+            if(op.FlowControl is FlowControl.UnconditionalBranch or FlowControl.ConditionalBranch)
+                edges.Add((op.IP,op.NearBranchTarget));
+            if(op.FlowControl is FlowControl.Next or FlowControl.ConditionalBranch or FlowControl.Call or FlowControl.IndirectCall)
+                edges.Add((op.IP,op.NextIP));
+        }
+        HashSet<ulong> Reach(ILookup<ulong,ulong> graph)
+        {
+            var seen=new HashSet<ulong>();
+            var pending=new Stack<ulong>();
+            pending.Push(load.IP);
+            while(pending.TryPop(out var node))
+                if(seen.Add(node)) foreach(var next in graph[node]) pending.Push(next);
+            return seen;
+        }
+        var loop=Reach(edges.ToLookup(e=>e.From,e=>e.To));
+        loop.IntersectWith(Reach(edges.ToLookup(e=>e.To,e=>e.From)));
+        if(loop.Count<40)throw new InvalidDataException("Missing item loop");
+        return body.Where(op=>loop.Contains(op.IP)).ToArray();
+    }
 
     public static void Run(string screen,string final,string dest,string winner)
     {
@@ -53,6 +84,7 @@ internal static class RegisterReport
             var back=body.First(x=>x.FlowControl==FlowControl.ConditionalBranch &&
                 x.NearBranchTarget>=(ulong)rva && x.NearBranchTarget+80<x.IP);
             var loop=body.Where(x=>x.IP>=back.NearBranchTarget && x.IP<=back.IP).ToArray();
+            if(Environment.GetEnvironmentVariable("RAII_REUSE")=="1")loop=ItemLoop(body);
             var frame=string.Join('|',body.TakeWhile(x=>x.Mnemonic==Mnemonic.Push).Select(x=>x.Op0Register));
             var targets=string.Join('|',loop.Where(x=>x.MemoryIndexScale==8 && x.MemoryIndex!=Register.None &&
                 x.MemoryDisplacement64==16 && x.Op0Kind==OpKind.Register).Select(x=>x.Op0Register));
@@ -70,7 +102,7 @@ internal static class RegisterReport
                 $"{loop.Count(Copy)},{calls},{jumps},{frame},{count},{holder},{targets},{hash},{text.Length},{Sha(text)}");
             if(id==policy)
             {
-                asm.WriteLine($"; {gc} {policy} RVA {rva:X} length {size} inner {back.NearBranchTarget-(ulong)rva:X}..{back.IP-(ulong)rva:X}");
+                asm.WriteLine($"; {gc} {policy} RVA {rva:X} length {size} inner {loop[0].IP-(ulong)rva:X}..{loop[^1].IP-(ulong)rva:X}");
                 foreach(var op in body)asm.WriteLine($"+{op.IP-(ulong)rva:X3}  {op}");
             }
         }

@@ -270,17 +270,29 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 
                     if (!skip)
                     {
-                        // The getter may have reentered the tracker. Only reuse a live
-                        // slot below the scan threshold. Keep all misses on the checked path.
-                        var count = Volatile.Read(ref _count);
-                        if ((uint)count < (uint)_compactionThreshold && _entries.TryReuse(count, guard))
+                        // Read once after the getter. A failed asynchronous release can
+                        // publish its retry count even while this monitor is held.
+                        var index = Volatile.Read(ref _count);
+
+                        // A reusable primary slot is always below the scan threshold.
+                        if (!_entries.TryReuse(index, guard))
                         {
-                            _count++;
+                            if ((uint)index >= (uint)_compactionThreshold)
+                            {
+                                if (index < 0 || !CompactLocked())
+                                {
+                                    return false;
+                                }
+
+                                // The scan covered the entire primary array. A compacted
+                                // prefix leaves its next slot free, even after reentry.
+                                index = _count;
+                            }
+
+                            _entries.Add(index, guard, chunk.Length - i);
                         }
-                        else if (!TryAppendLocked(guard, chunk.Length, i))
-                        {
-                            return false;
-                        }
+
+                        _count++;
                     }
                 }
             }
@@ -541,7 +553,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
     /// </summary>
     private sealed class GuardEntries : CriticalFinalizerObject, IDisposable
     {
-        private const int PRIMARY_CAPACITY = 32;
+        private const int PRIMARY_CAPACITY = INITIAL_COMPACTION_THRESHOLD;
 
         private const int INITIAL_OVERFLOW_CAPACITY = 4;
 

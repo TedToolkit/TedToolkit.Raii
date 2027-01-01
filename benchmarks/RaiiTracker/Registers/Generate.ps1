@@ -1,6 +1,6 @@
 # Dot-sourced by FirstItem/Native/Generate.ps1. Leave the JIT and scalar paths intact.
 $prior=& "$PSScriptRoot/G5.ps1"
-$production=(Get-Content "$PSScriptRoot/../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw).ReplaceLineEndings("$lf")
+$production=& "$PSScriptRoot/../SlotReuse/L2.ps1"
 $policies=@(& "$PSScriptRoot/Policies.ps1")
 $ids=@('Before','Twin','Legacy','LegacyTwin','Package','Replica')+$policies
 

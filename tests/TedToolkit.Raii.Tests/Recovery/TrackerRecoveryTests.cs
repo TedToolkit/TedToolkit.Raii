@@ -12,6 +12,39 @@ namespace TedToolkit.Raii.Tests.Recovery;
 public sealed class TrackerRecoveryTests
 {
     [Test]
+    [Arguments(32, 0)]
+    [Arguments(32, 1)]
+    [Arguments(32, 31)]
+    [Arguments(32, 32)]
+    [Arguments(64, 0)]
+    [Arguments(64, 1)]
+    [Arguments(64, 31)]
+    [Arguments(64, 32)]
+    [Arguments(64, 33)]
+    [Arguments(64, 64)]
+    public async Task Refill_After_Compaction_Preserves_The_Live_Tail(int threshold, int kept)
+    {
+        var log = new List<int>();
+        var items = Enumerable.Range(0, threshold + 65)
+            .Select(i => (IRaiiGuard)RaiiGuard.Defer(i, index => log.Add(index))).ToArray();
+        await using (var owner = new RaiiTracker(false))
+        {
+            owner.TrackRange(items.AsSpan(0, threshold));
+            for (var i = 0; i < threshold - kept; i++)
+            {
+                ((RaiiGuard)items[i]).Dispose();
+            }
+
+            log.Clear();
+            var ok = owner.TryTrackRange(items.AsSpan(threshold), out var count);
+            await Assert.That((ok, count)).IsEqualTo((true, 65));
+        }
+
+        await Assert.That(log.SequenceEqual(Enumerable.Range(threshold - kept, kept + 65).Reverse())).IsTrue();
+        GC.KeepAlive(items);
+    }
+
+    [Test]
     [Arguments(32)]
     [Arguments(64)]
     public async Task Getter_Can_Fill_The_Last_Slot_Before_The_Outer_Append(int threshold)

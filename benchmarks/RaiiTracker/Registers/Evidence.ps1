@@ -26,15 +26,18 @@ $rounds=foreach($mode in 'workstation-off','workstation-on','server-off','server
 }
 $rounds|Export-Csv "$Results/BenchRounds.csv" -UseQuotes AsNeeded
 $registers=Import-Csv "$Results/Registers.csv"
+$reuse=$env:RAII_REUSE -eq '1'
+$expectedImages=if($reuse){52}else{62}
+$positions=if($reuse){64}else{36}
 foreach($gc in 'server','workstation'){
     $images=@($registers|Where-Object gc -eq $gc)
-    if($images.Count -ne 62){throw "Missing $gc image"}
+    if($images.Count -ne $expectedImages){throw "Missing $gc image"}
     foreach($pair in ($images|Group-Object policy)){
         if($pair.Count -ne 2 -or $pair.Group[0].rangeSHA256 -ne $pair.Group[1].rangeSHA256){throw $pair.Name}
     }
     $balanced=Import-Csv "$Results/Balanced/FreshImages.csv"|Where-Object gc -eq $gc
     $groups=@($balanced|Group-Object id,order)
-    if($groups.Count -ne 36 -or ($groups|Where-Object Count -ne 2)){throw "Unbalanced $gc launches"}
+    if($groups.Count -ne $positions -or ($groups|Where-Object Count -ne 2)){throw "Unbalanced $gc launches"}
 }
 $hashes=@{}
 foreach($trial in 'Shipping','Fresh','Balanced/Fresh'){
