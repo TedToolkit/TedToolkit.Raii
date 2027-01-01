@@ -1,5 +1,7 @@
 # Batch registration with a cached primary array
 
+The historical Package slot is frozen at [1e12685](../FirstItem/Native/Mix1.cs.txt). The [first registration study](../FirstItem/README.md) covers the subsequent AOT specialization.
+
 [Production source](../../../src/TedToolkit.Raii/RaiiTracker.cs) · [All candidates](Results/ScreenSummary.csv) · [Finalists](Results/Selection/Race.csv) · [Fresh processes](Results/Trials.csv) · [Machine code](Results/FinalCode.csv) · [Memory](Results/MemoryMedian.csv)
 
 ## Decision

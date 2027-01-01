@@ -4,6 +4,7 @@ using static System.Diagnostics.Stopwatch;
 
 internal static partial class Program
 {
+#if !FIRST_ITEM
     static void Warm(string dir)
     {
         using var file = File.CreateText(Path.Combine(dir,"warm.csv"));
@@ -37,6 +38,7 @@ internal static partial class Program
         }
     }
 
+#endif
     static void Memory(string dir, Subject s)
     {
         using var proc = Process.GetCurrentProcess();

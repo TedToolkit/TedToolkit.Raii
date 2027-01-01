@@ -71,6 +71,62 @@ public sealed class TrackerRecoveryTests
     }
 
     [Test]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(2)]
+    [Arguments(15)]
+    [Arguments(31)]
+    [Arguments(32)]
+    [Arguments(33)]
+    [Arguments(63)]
+    public async Task Deferred_Prefix_Preserves_The_First_Custom_Getter_And_Error_Position(int length)
+    {
+        await using var owner = new RaiiTracker(false);
+        using var custom = new Child<int>();
+        using var replacement = new Child<byte>();
+        using var original = new Child<long>();
+        using var skipped = RaiiGuard.Defer(static () => { });
+        skipped.Dispose();
+        var items = new IRaiiGuard[length + 5];
+        var released = new List<int>();
+        for (var i = 0; i < length; i++)
+        {
+            var position = i;
+            items[i] = i % 2 == 0
+                ? RaiiGuard.Defer(() => released.Add(position))
+                : AsyncRaiiGuard.Defer(() =>
+                {
+                    released.Add(position);
+                    return default;
+                });
+        }
+
+        items[length] = custom;
+        items[length + 1] = original;
+        items[length + 2] = owner;
+        items[length + 3] = skipped;
+        var reads = 0;
+        custom.Read = () =>
+        {
+            reads++;
+            items[length + 1] = replacement;
+        };
+        var count = 0;
+        var error = await Assert.That(() => owner.TryTrackRange(items, out count)).Throws<ArgumentNullException>();
+        await Assert.That(error!.ParamName).IsEqualTo("guards");
+        await Assert.That(count).IsEqualTo(length + 4);
+
+        // Appending the replacement at capacity scans the just-registered custom guard.
+        await Assert.That(reads).IsEqualTo(length is 31 or 63 ? 2 : 1);
+        custom.Read = null;
+        await owner.DisposeAsync();
+        await Assert.That(replacement.IsDisposed).IsTrue();
+        await Assert.That(original.IsDisposed).IsFalse();
+        await Assert.That(released.SequenceEqual(Enumerable.Range(0, length).Reverse())).IsTrue();
+        GC.KeepAlive(items);
+    }
+
+    [Test]
     public async Task Last_Getter_Can_Replace_The_Next_Chunk_Before_Validation()
     {
         await using var owner = new RaiiTracker(false);

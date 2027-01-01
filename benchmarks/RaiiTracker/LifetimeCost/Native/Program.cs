@@ -23,6 +23,11 @@ internal static partial class Program
             Console.WriteLine($"{DateTime.Now:HH:mm:ss} {step}");
             switch (step)
             {
+#if FIRST_ITEM
+                case "split": Split(dir, subjects, 12); break;
+                case "sizes": Split(dir, subjects, 32); break;
+                case "solo": Solo(dir, subjects.Single()); break;
+#endif
 #if HINT_LAYOUT
                 case "matrix": Matrix(dir, subjects, 12); break;
                 case "final": Matrix(dir, subjects, 32); break;
@@ -30,7 +35,9 @@ internal static partial class Program
 #endif
                 case "check": Check(); break;
                 case "writers": Writers.Run(dir); break;
+#if !FIRST_ITEM
                 case "warm": Warm(dir); break;
+#endif
                 case "memory": Memory(dir,subjects.Single()); break;
                 case "cycle": Cycle(dir, subjects, 12); break;
                 case "grid": Grid(dir, subjects, 12); break;

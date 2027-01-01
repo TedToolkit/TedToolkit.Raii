@@ -13,10 +13,16 @@ function Segment([string]$s,$a,$b){
     $s.Substring($i,$j-$i)
 }
 function Write-Dispatch {
+param([switch]$Single)
 $writers=Read-Body '../../Admission/Native/Writers.cs'
-Write-Body Writers (Swap $writers 'var ids=Cases.Ids;' 'var ids=new[]{Policy.Before,Policy.Package};')
+$all=$ids
+if(!$Single){
+    $writers=Swap $writers 'var ids=Cases.Ids;' 'var ids=new[]{Policy.Before,Policy.Package};'
+    $all=$ids+'Development'
+}
+Write-Body Writers $writers
 $owners=foreach($key in $ids){"        Policy.$key => new " + $key + "Tracker(enabled),"}
-$adds=foreach($key in ($ids+'Development')){
+$adds=foreach($key in $all){
     "        new(""$key"", static () => new "+$key+"Tracker(), static (owner, guards, start, end) => { var t = ("+$key+"Tracker)owner; for(int i=start;i<end;i++) t.Track(guards[i]); }),"
 }
 $entries=foreach($key in $ids){

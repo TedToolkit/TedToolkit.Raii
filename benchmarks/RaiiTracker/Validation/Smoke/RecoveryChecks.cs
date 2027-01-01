@@ -7,9 +7,37 @@ internal static class RecoveryChecks
     {
         await Reenter(false);
         await Reenter(true);
+        foreach (var n in new[] { 0, 1, 2, 15, 31, 32, 33, 63 })
+            await DeferredPrefix(n);
         using var first = new Probe();
         using var bad = new Probe();
         await Retry(first, bad);
+    }
+
+    private static async Task DeferredPrefix(int n)
+    {
+        await using var owner = new RaiiTracker(false);
+        using var probe = new Probe();
+        using var replacement = new Probe();
+        var input = new IRaiiGuard[n + 3];
+        int released = 0, reads = 0;
+        for (int i = 0; i < n; i++)
+            input[i] = i % 2 == 0 ? RaiiGuard.Defer(() => released++) :
+                AsyncRaiiGuard.Defer(() => { released++; return default; });
+        input[n] = probe;
+        probe.OnRead = () => { reads++; input[n + 1] = replacement; };
+        int count = 0;
+        try
+        {
+            owner.TryTrackRange(input, out count);
+            throw new Exception("Missing null failure");
+        }
+        // At 32 and 64 entries, compaction reads the probe a second time.
+        catch (ArgumentNullException ex) when (ex.ParamName == "guards" && count == n + 2 && reads == (n is 31 or 63 ? 2 : 1)) { }
+        probe.OnRead = null;
+        await owner.DisposeAsync();
+        if (!replacement.IsDisposed || released != n) throw new Exception("Lost accepted prefix");
+        GC.KeepAlive(input);
     }
 
     private static async Task Reenter(bool pending)

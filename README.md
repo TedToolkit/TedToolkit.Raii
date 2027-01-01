@@ -224,7 +224,9 @@ dotnet build TedToolkit.Raii.slnx -c Release
 dotnet run --project tests/TedToolkit.Raii.Tests/TedToolkit.Raii.Tests.csproj -c Release
 ```
 
-On a cache miss the first live item can reserve space for the remaining part of its 32-item chunk. A cache hit reuses the weak handle without maintaining a separate countdown. The tracker reads guards in order. Skipped items, exceptions and callbacks can shorten the batch. Cleanup trims unused speculative capacity before returning the array to the thread cache. For thousands of items, budget for synchronous release of every overflow handle. See the [cold and warm registration measurements](benchmarks/RaiiTracker/HintLayout/README.md) and [disposal by size and sustained load](benchmarks/RaiiTracker/LifetimeCost/README.md).
+On a cache miss the first live item can reserve space for the remaining part of its 32-item chunk. A cache hit reuses the weak handle without maintaining a separate countdown. The tracker reads guards in order. Skipped items, exceptions and callbacks can shorten the batch. Cleanup trims unused speculative capacity before returning the array to the thread cache. For thousands of items, budget for synchronous release of every overflow handle.
+
+Native AOT recognizes the two sealed types used by ordinary synchronous and asynchronous `Defer`. Custom guards keep their own `IRaiiGuard.IsDisposed` behavior. Callers use the same overloads on JIT and Native AOT. See [first registration and isolated Native AOT measurements](benchmarks/RaiiTracker/FirstItem/README.md), [cache sizing](benchmarks/RaiiTracker/HintLayout/README.md) and [disposal by size](benchmarks/RaiiTracker/LifetimeCost/README.md).
 
 The [recovery study](benchmarks/RaiiTracker/Recovery/README.md) covers reentrant disposal, retries and weak handle reuse. See the [lifecycle results](benchmarks/RaiiTracker/Recovery/Results/LifecycleSummary.csv), [batch timings](benchmarks/RaiiTracker/Recovery/Results/Direct.csv) and [offline report](benchmarks/RaiiTracker/Recovery/Results/Report.html).
 

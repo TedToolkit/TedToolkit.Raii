@@ -1,6 +1,8 @@
 # RaiiTracker performance and lifetime checks
 
-The [current comparison](HintLayout/README.md) evaluates 28 ways to preserve the first allocation hint while reusing warm weak handles. See [fresh-process registration](HintLayout/Results/Trials.csv), [stack references and machine code](HintLayout/Results/FinalCode.csv) and [paired BenchmarkDotNet results](HintLayout/Results/Bench/Paired.csv).
+The [first registration study](FirstItem/README.md) compares 29 variants, two fallback experiments and the production implementation. See [independent Native AOT executables](FirstItem/Results/ShippingSummary.csv), [A/A controls and timings](FirstItem/Results/Comparison.csv) and [paired BenchmarkDotNet results](FirstItem/Results/Bench/Paired.csv).
+
+The [cache sizing comparison](HintLayout/README.md) evaluates 28 ways to preserve the first allocation hint while reusing warm weak handles. See [fresh-process registration](HintLayout/Results/Trials.csv), [stack references and machine code](HintLayout/Results/FinalCode.csv) and [paired BenchmarkDotNet results](HintLayout/Results/Bench/Paired.csv).
 
 The [capacity and release study](LifetimeCost/README.md) measures cold batches, single-item registration, disposal and sustained load through 16,384 guards. See the [paired BenchmarkDotNet results](LifetimeCost/Results/Bench/Paired.csv), [candidate matrix](LifetimeCost/Results/Screen/Summary.csv) and [breakdown by size](LifetimeCost/Results/Confirm/Sizes.csv).
 

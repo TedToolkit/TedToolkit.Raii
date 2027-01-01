@@ -5,7 +5,8 @@ using System.Text.RegularExpressions;
 
 static class Code
 {
-    public static void Report(string root,string[] modes,Func<string,string,StreamWriter> output)
+    public static void Report(string root,string[] modes,Func<string,string,StreamWriter> output,
+        int expected=31, int minBytes=700, int maxBytes=1200, int minBodies=19)
     {
         using var file = output("Code","mode,id,rangeBytes,stackOps,trackerBytes,methodCount");
         foreach(var mode in modes)
@@ -43,7 +44,7 @@ static class Code
                     int stack = body.Count(x=>x.IP>=back.NearBranchTarget && x.IP<=back.IP && x.Mnemonic!=Mnemonic.Lea && x.MemoryBase is Register.RBP or Register.RSP);
                     file.WriteLine($"{mode},{g.Key},{range.Sum(Size)},{stack},{g.Sum(Size)},{g.Count()}");
                 }
-                if(seen!=31) throw new InvalidDataException(mode);
+                if(seen!=expected) throw new InvalidDataException(mode);
                 continue;
             }
             var trace = File.ReadAllText(Path.Combine(root,"Trace",mode,"disasm.txt"));
@@ -55,14 +56,14 @@ static class Code
                 var bodies = g.DistinctBy(m=>m.Groups[2].Value).ToArray();
                 int Size(Match m)=>int.Parse(m.Groups[4].Value);
                 var range = bodies.SingleOrDefault(m=>m.Groups[2].Value.StartsWith(":OptimizedRange("));
-                if(range==null || Size(range)<700 || Size(range)>1200 || bodies.Length<19)
+                if(range==null || Size(range)<minBytes || Size(range)>maxBytes || bodies.Length<minBodies)
                     throw new InvalidDataException($"Retry Trace for {mode}, incomplete Tier1 output for {g.Key}");
                 count++;
                 var lines = range.Groups[3].Value.Split('\n');
                 int stack = lines.Count(l=>!l.TrimStart().StartsWith("lea ") && (l.Contains("[rbp")||l.Contains("[rsp")));
                 file.WriteLine($"{mode},{g.Key},{Size(range)},{stack},{bodies.Sum(Size)},{bodies.Length}");
             }
-            if(count!=31) throw new InvalidDataException($"Retry Trace for {mode}");
+            if(count!=expected) throw new InvalidDataException($"Retry Trace for {mode}");
         }
     }
 }

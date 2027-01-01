@@ -209,7 +209,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
 
     private bool GenericRange(ReadOnlySpan<IRaiiGuard> guards, out int processedCount)
     {
-        // Native AOT can discard the specialized loop and avoids creating RuntimeType objects.
+        // Native AOT can discard OptimizedRange and avoids creating RuntimeType objects.
         processedCount = 0;
         while (!guards.IsEmpty)
         {
@@ -220,14 +220,53 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                 {
                     var guard = chunk[i];
                     ArgumentNullException.ThrowIfNull(guard, nameof(guards));
-                    if (guard is not RaiiGuard and not AsyncRaiiGuard)
+                    bool skip;
+                    if (guard is RaiiGuard.DeferredGuard<Action> sync)
                     {
-                        ThrowUnsupportedGuard(nameof(guards));
+                        if (State != RaiiGuardState.Active)
+                        {
+                            return false;
+                        }
+
+                        skip = sync.IsDisposed;
+                    }
+                    else if (guard is AsyncRaiiGuard.DeferredGuard<Func<ValueTask>> asyncGuard)
+                    {
+                        if (State != RaiiGuardState.Active)
+                        {
+                            return false;
+                        }
+
+                        skip = asyncGuard.IsDisposed;
+                    }
+                    else
+                    {
+                        if (guard is not RaiiGuard and not AsyncRaiiGuard)
+                        {
+                            ThrowUnsupportedGuard(nameof(guards));
+                        }
+
+                        if (State != RaiiGuardState.Active)
+                        {
+                            return false;
+                        }
+
+                        skip = ReferenceEquals(guard, this) || guard.IsDisposed;
                     }
 
-                    if (!TryTrackLocked(guard, chunk.Length, i))
+                    if (!skip)
                     {
-                        return false;
+                        // The getter may have reentered the tracker. Only reuse a live
+                        // slot below the scan threshold. Keep all misses on the checked path.
+                        var count = Volatile.Read(ref _count);
+                        if ((uint)count < (uint)_compactionThreshold && _entries.TryReuse(count, guard))
+                        {
+                            _count++;
+                        }
+                        else if (!TryAppendLocked(guard, chunk.Length, i))
+                        {
+                            return false;
+                        }
                     }
 
                     processedCount++;

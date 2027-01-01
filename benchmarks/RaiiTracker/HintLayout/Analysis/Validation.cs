@@ -1,8 +1,8 @@
 static class Validation
 {
-    public static void Report(string root,string[] modes,Func<string,string,StreamWriter> output)
+    public static void Report(string root,string[] modes,Func<string,string,StreamWriter> output,string reference="Prior")
     {
-        using var file = output("Checks","mode,workload,input,id,metric,rounds,median,vsPriorPct,vsBeforePct");
+        using var file = output("Checks",$"mode,workload,input,id,metric,rounds,median,vs{reference}Pct,vsBeforePct");
         foreach(var mode in modes)
         foreach(var (test,cases,rounds) in new[]{("cycle",15,32),("stress",4,3),("grid",28,48),("writers",16,32)})
         {
@@ -27,7 +27,7 @@ static class Validation
                         return (100*Median(values.Zip(control,(a,b)=>Parse(a)/Parse(b)))-100).ToString("F2");
                     }
                     double value = headings[j]=="overlap"?values.Sum(Parse):Median(values.Select(Parse));
-                    file.WriteLine($"{mode},{test},{input},{id},{headings[j]},{rounds},{value:F3},{Ratio("Prior")},{Ratio("Before")}");
+                    file.WriteLine($"{mode},{test},{input},{id},{headings[j]},{rounds},{value:F3},{Ratio(reference)},{Ratio("Before")}");
                 }
             }
         }
