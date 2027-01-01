@@ -1,4 +1,7 @@
 <Project>
+  <PropertyGroup Condition="'$(RAII_HOT)'=='1'">
+    <DefineConstants>$(DefineConstants);HOT_RANGE</DefineConstants>
+  </PropertyGroup>
   <PropertyGroup><DefineConstants>$(DefineConstants);HINT_LAYOUT;FIRST_ITEM</DefineConstants></PropertyGroup>
   <ItemGroup>
     <Compile Include="../../LifetimeCost/Native/*.cs" />

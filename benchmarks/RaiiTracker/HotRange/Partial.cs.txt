@@ -1,0 +1,49 @@
+using TedToolkit.Raii;
+using static System.Diagnostics.Stopwatch;
+
+internal static partial class Program
+{
+    // Only linked in the multi-policy host. Pin the old cache in one live owner,
+    // then return a newly allocated eight-slot primary array to the thread.
+    static void PartialCache(string dir, Subject[] subjects)
+    {
+        using var file = File.CreateText(Path.Combine(dir, "partial.csv"));
+        file.WriteLine("id,api,round,ns,bytes");
+        var data = new Data("Plain",32);
+        var prefix = new IRaiiGuard[8];
+        foreach (var s in subjects)
+        {
+            var policy = Enum.Parse<Policy>(s.Id);
+            Entry[] apis = [Dispatch.Select(policy,Api.Track), Dispatch.Select(policy,Api.Discard), Dispatch.Select(policy,Api.Count)];
+            for (int round = -6; round < 24; round++)
+            for (int j = 0; j < 3; j++)
+            {
+                int api = ((round + 6) / 2 + (round % 2 == 0 ? j : 2-j)) % 3;
+                var call = apis[api];
+                long ticks = 0, bytes = 0;
+                for (int i = 0; i < 64; i++)
+                {
+                    var drain = s.Create();
+                    using var held = RaiiGuard.Defer(static () => {});
+                    s.Add(drain,[held],0,1);
+                    var prime = s.Create();
+                    for (int k = 0; k < prefix.Length; k++) prefix[k] = RaiiGuard.Defer(static () => {});
+                    if (apis[2](prime,prefix) != 8) throw new Exception("Partial cache seed");
+                    prime.DisposeAsync().GetAwaiter().GetResult();
+                    data.Prepare();
+                    var owner = s.Create();
+                    long a = GC.GetAllocatedBytesForCurrentThread();
+                    long t = GetTimestamp();
+                    int result = call(owner,data.Items);
+                    ticks += GetTimestamp()-t;
+                    bytes += GC.GetAllocatedBytesForCurrentThread()-a;
+                    owner.DisposeAsync().GetAwaiter().GetResult();
+                    drain.DisposeAsync().GetAwaiter().GetResult();
+                    if (result != 32 || !held.IsDisposed) throw new Exception("Partial cache");
+                    data.Verify();
+                }
+                if (round >= 0) file.WriteLine($"{s.Id},{(Api)api},{round},{ticks*Ns/64:F4},{bytes/64d:F4}");
+            }
+        }
+    }
+}

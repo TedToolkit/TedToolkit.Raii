@@ -25,6 +25,7 @@ $rounds=foreach($mode in 'workstation-off','workstation-on','server-off','server
     $rows|Select-Object @{Name='mode';Expression={$mode}},*
 }
 $rounds|Export-Csv "$Results/BenchRounds.csv" -UseQuotes AsNeeded
+if($env:RAII_HOT -eq '1'){return}
 $registers=Import-Csv "$Results/Registers.csv"
 $reuse=$env:RAII_REUSE -eq '1'
 $expectedImages=if($reuse){52}else{62}

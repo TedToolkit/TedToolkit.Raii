@@ -42,6 +42,9 @@ if($id -ne 'Matrix'){
 }
 & "$dir/Native.exe" $dir $gc native check *> "$dir/check.log"
 if($LASTEXITCODE){Get-Content "$dir/check.log" -Tail 8;throw $Child}
+if($env:RAII_HOT -eq '1' -and $id -ne 'Matrix'){
+    & "$PSScriptRoot/../HotRange/Symbols.ps1" $dir
+}
 $Child|Set-Content "$dir/verified.txt"
 if($scratch -and $scratch.Parent.FullName -eq $out -and $scratch.Name -match '^[a-f0-9]{32}$'){
     # Only the intermediate tree created by this invocation. Keep the PDB, executable and map.

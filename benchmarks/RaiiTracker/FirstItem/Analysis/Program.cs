@@ -3,6 +3,11 @@ using System.Text.RegularExpressions;
 CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
 var (root,stage,dest)=(args[0],args[1],args[2]);
 Directory.CreateDirectory(dest);
+if(stage=="HotRange")
+{
+    HotReport.Run(root,args[3],dest,args.Length>4?args[4]:"");
+    return;
+}
 if(stage=="Registers")
 {
     RegisterReport.Run(root,args[3],dest,args.Length>4?args[4]:"");
@@ -22,7 +27,7 @@ StreamWriter Csv(string name,string columns)
 string[] modes=["workstation-off","workstation-on","server-off","server-on","workstation-native","server-native"];
 if(stage=="Trace")
 {
-    int count=Environment.GetEnvironmentVariable("RAII_REUSE")=="1"?30:Environment.GetEnvironmentVariable("RAII_REGISTERS")=="1"?34:33;
+    int count=Environment.GetEnvironmentVariable("RAII_HOT")=="1"?5:Environment.GetEnvironmentVariable("RAII_REUSE")=="1"?30:Environment.GetEnvironmentVariable("RAII_REGISTERS")=="1"?34:33;
     Code.Report(root,modes,Csv,count,500,1600,16);
     return;
 }

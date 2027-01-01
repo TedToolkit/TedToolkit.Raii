@@ -1,5 +1,7 @@
 # Native AOT primary slot reuse
 
+The benchmark freezes M4 from 6850f51. See the [hot registration study](../HotRange/README.md) for the subsequent production change.
+
 [Production source](../../../src/TedToolkit.Raii/RaiiTracker.cs) · [22 candidates](Results/IsolatedRank.csv) · [Nine finalists](Results/ConfirmRank.csv) · [Production vs three references](Results/CombinedComparison.csv) · [Same-core runs](Results/Balanced/FreshComparison.csv) · [Reproduction](#reproduction)
 
 ## Decision
@@ -179,4 +181,4 @@ $settings=@{
 & "$lab/Replay.ps1" @settings
 ```
 
-[Replay.ps1](Replay.ps1) accepts a subset of stages via `-Stages`. Run Build, Preview, Rank and Confirm to reproduce selection. Production uses the source in this revision. Holdout requires the earlier controls and confirmation hashes. Balanced and Shared use the production builds. Matched normalizes path lengths for the memory-only control. Verify runs the regression and native smoke suites. Evidence collects verification receipts and checks balanced order and binary identity. The sequential replay avoids overlapping the independent and shared workloads. The measurements here overlapped the exploratory screen with compilation and ran the additional same-core and matched-memory checks alongside parts of the shared workload on separate masks. Use [Paths.ps1](Paths.ps1) with this x64 toolchain only. If code generation changes, inspect branch offsets and register assignments before using its results.
+[Replay.ps1](Replay.ps1) accepts a subset of stages via `-Stages`. Run Build, Preview, Rank and Confirm to reproduce selection. Production reconstructs M4 with its [frozen loop](../HotRange/M4.cs.txt). Holdout requires the earlier controls and confirmation hashes. Balanced and Shared use the production builds. Matched normalizes path lengths for the memory-only control. Verify runs the regression and native smoke suites. Evidence collects verification receipts and checks balanced order and binary identity. The sequential replay avoids overlapping the independent and shared workloads. The measurements here overlapped the exploratory screen with compilation and ran the additional same-core and matched-memory checks alongside parts of the shared workload on separate masks. Use [Paths.ps1](Paths.ps1) with this x64 toolchain only. If code generation changes, inspect branch offsets and register assignments before using its results.

@@ -21,7 +21,8 @@ try{
             & "$PSScriptRoot/../Admission/Observe.ps1" $out config
             dotnet build "$PSScriptRoot/Bench" -c Release --source $out -p:NuGetAudit=false -m:1 -o "$out/host" *> "$out/build.log"
             if($LASTEXITCODE){Get-Content "$out/build.log" -Tail 14;throw 'Build'}
-            & "$PSScriptRoot/Publish.ps1" $out
+            if($env:RAII_HOT -eq '1'){& "$PSScriptRoot/Publish.ps1" $out -Affinity $Affinity}
+            else{& "$PSScriptRoot/Publish.ps1" $out}
             continue
         }
         if($Affinity){$proc.ProcessorAffinity=[intptr]$Affinity}
@@ -35,7 +36,11 @@ try{
             [string[]]$options=switch -Regex ($stage){
                 '^Screen$' {'check,matrix,split'}
                 '^Trace$' {'trace'}
-                '^Final$' {'check,final,sizes,repeat,writers,confirm,stress';$Finalists}
+                '^Final$' {
+                    if($env:RAII_HOT -eq '1'){'check,matched,final,sizes,repeat,writers,confirm,stress'}
+                    else{'check,final,sizes,repeat,writers,confirm,stress'}
+                    $Finalists
+                }
                 '^Trial[0-9]+$' {'final,sizes';$Finalists}
                 '^Bench$' {'Package'}
                 default {throw $stage}

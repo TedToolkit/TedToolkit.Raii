@@ -12,6 +12,48 @@ namespace TedToolkit.Raii.Tests.Recovery;
 public sealed class TrackerRecoveryTests
 {
     [Test]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(31)]
+    [Arguments(32)]
+    [Arguments(33)]
+    [Arguments(63)]
+    [Arguments(64)]
+    [Arguments(65)]
+    [Arguments(129)]
+    public async Task Mixed_Ranges_Keep_Order_Across_Registration_APIs(int length)
+    {
+        // Reuse the same thread cache across changes of both length and API.
+        foreach (var size in new[] { 8, length, 32, length, })
+        {
+            var log = new List<int>();
+            var items = new IRaiiGuard[size];
+            for (var i = 0; i < size; i++)
+            {
+                items[i] = (i & 1) == 0
+                    ? RaiiGuard.Defer(i, index => log.Add(index))
+                    : AsyncRaiiGuard.Defer(i, index =>
+                    {
+                        log.Add(index);
+                        return default;
+                    });
+            }
+
+            await using (var owner = new RaiiTracker(false))
+            {
+                var prefix = Math.Min(1, size);
+                owner.TrackRange(items.AsSpan(0, prefix));
+                var ok = owner.TryTrackRange(items.AsSpan(prefix), out var count);
+                await Assert.That((ok, count)).IsEqualTo((true, size - prefix));
+                await Assert.That(owner.TryTrackRange([owner,], out _)).IsTrue();
+            }
+
+            await Assert.That(log.SequenceEqual(Enumerable.Range(0, size).Reverse())).IsTrue();
+            GC.KeepAlive(items);
+        }
+    }
+
+    [Test]
     [Arguments(32, 0)]
     [Arguments(32, 1)]
     [Arguments(32, 31)]

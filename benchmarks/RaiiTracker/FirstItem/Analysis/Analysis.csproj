@@ -4,4 +4,5 @@
   <ItemGroup><Compile Include="../../HintLayout/Analysis/Code.cs;../../HintLayout/Analysis/Validation.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../../CompactRange/Compare.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../../Registers/Registers.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../HotRange/Report.cs" /></ItemGroup>
 </Project>

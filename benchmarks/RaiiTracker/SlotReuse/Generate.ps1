@@ -1,7 +1,10 @@
 # Loaded in the FirstItem host with the frozen declarations shared by all policies.
 $l2=& "$PSScriptRoot/L2.ps1"
 $g5=& "$PSScriptRoot/../Registers/G5.ps1"
-$production=(Get-Content "$PSScriptRoot/../../../src/TedToolkit.Raii/RaiiTracker.cs" -Raw).ReplaceLineEndings("$lf")
+# Keep the original production comparison reproducible after the hot range study.
+$original=Segment $l2 '    private bool GenericRange(' '    [MethodImpl(MethodImplOptions.NoInlining)]'
+$m4loop=(Get-Content "$PSScriptRoot/../HotRange/M4.cs.txt" -Raw).TrimEnd()
+$production=(Swap $l2 $original ($m4loop+$lf+$lf)).Replace('const int PRIMARY_CAPACITY = 32;', 'const int PRIMARY_CAPACITY = INITIAL_COMPACTION_THRESHOLD;')
 $ids=@('Before','Twin','G5','G5Twin','Legacy','LegacyTwin','Package','Replica')+@(& "$PSScriptRoot/Policies.ps1")
 function New-ReuseLoop([string]$id){
     $id=$id -replace '^Copy_',''

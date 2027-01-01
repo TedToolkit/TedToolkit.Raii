@@ -275,21 +275,19 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                         var index = Volatile.Read(ref _count);
 
                         // A reusable primary slot is always below the scan threshold.
-                        if (!_entries.TryReuse(index, guard))
+                        if (!_entries.ReuseAt(index, guard))
                         {
                             if ((uint)index >= (uint)_compactionThreshold)
                             {
-                                if (index < 0 || !CompactLocked())
+                                if (!RangeScanAdd(index, guard, chunk.Length - i))
                                 {
                                     return false;
                                 }
-
-                                // The scan covered the entire primary array. A compacted
-                                // prefix leaves its next slot free, even after reentry.
-                                index = _count;
                             }
-
-                            _entries.Add(index, guard, chunk.Length - i);
+                            else
+                            {
+                                _entries.Add(index, guard, chunk.Length - i);
+                            }
                         }
 
                         _count++;
@@ -300,6 +298,21 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             guards = guards[chunk.Length..];
         }
 
+        return true;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private bool RangeScanAdd(int index, IRaiiGuard guard, int remaining)
+    {
+        // Keep scanning out of the Native AOT loop. Only a successful scan permits
+        // a fresh count read. The scan covers the entire primary array, so the next
+        // slot after the compacted prefix is free even after nested registration.
+        if (index < 0 || !CompactLocked())
+        {
+            return false;
+        }
+
+        _entries.Add(_count, guard, remaining);
         return true;
     }
 
@@ -625,6 +638,31 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             _handles[index] = new(guard, trackResurrection: false);
 #else
             _handles[index] = GCHandle.Alloc(guard, GCHandleType.Weak);
+#endif
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool ReuseAt(int index, IRaiiGuard guard)
+        {
+#if NET10_0_OR_GREATER
+            var handles = _handles;
+            if ((uint)index >= (uint)handles.Length)
+            {
+                return false;
+            }
+
+            // A local copy lets Native AOT use the same handle for the check and
+            // target update. Ownership and disposal stay with the array slot.
+            var handle = handles[index];
+            if (!handle.IsAllocated)
+            {
+                return false;
+            }
+
+            handle.SetTarget(guard);
+            return true;
+#else
+            return TryReuse(index, guard);
 #endif
         }
 

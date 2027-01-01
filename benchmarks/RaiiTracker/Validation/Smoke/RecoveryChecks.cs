@@ -11,6 +11,8 @@ internal static class RecoveryChecks
         await ScanAndAppend(64);
         await FillBeforeScan(32);
         await FillBeforeScan(64);
+        foreach (int n in new[] { 8, 0, 31, 32, 33, 1, 63, 64, 65, 129 })
+            await Mixed(n);
         foreach (int kept in new[] { 0, 1, 31, 32, 33, 64 })
             await Refill(kept);
         foreach (var n in new[] { 0, 1, 2, 15, 31, 32, 33, 63 })
@@ -18,6 +20,26 @@ internal static class RecoveryChecks
         using var first = new Probe();
         using var bad = new Probe();
         await Retry(first, bad);
+    }
+
+    private static async Task Mixed(int n)
+    {
+        var items = new IRaiiGuard[n];
+        int next = n;
+        void Take(int index)
+        {
+            if (--next != index) throw new Exception("Mixed registration order");
+        }
+        for (int i = 0; i < n; i++)
+            items[i] = (i & 1) == 0 ? RaiiGuard.Defer(i, Take) :
+                AsyncRaiiGuard.Defer(i, j => { Take(j); return default; });
+        await using (var owner = new RaiiTracker(false))
+        {
+            if (!owner.TryTrackRange(items, out int count) || count != n ||
+                !owner.TryTrackRange([owner], out _)) throw new Exception("Mixed registration progress");
+        }
+        if (next != 0) throw new Exception("Mixed registration lost a guard");
+        GC.KeepAlive(items);
     }
 
     private static async Task Refill(int kept)

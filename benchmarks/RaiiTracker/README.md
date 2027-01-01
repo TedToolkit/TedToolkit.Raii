@@ -1,5 +1,7 @@
 # RaiiTracker performance and lifetime checks
 
+The [hot registration comparison](HotRange/README.md) measures three range APIs on four baselines, 27 candidates and six follow-ups. See the [production timings](HotRange/Results/ProductionComparison.csv), [linked code](HotRange/Results/Linked.csv) and [memory readings](HotRange/Results/Resident.csv).
+
 The [primary slot reuse study](SlotReuse/README.md) compares 22 range loops with L2, G5 and Mix1. See the [independent production builds](SlotReuse/Results/CombinedComparison.csv), [same-core comparison](SlotReuse/Results/Balanced/FreshComparison.csv) and [reentrant failure probe](SlotReuse/Race.cs.txt).
 
 The [G5 and Mix1 comparison](Registers/README.md) covers 28 range loops, eight finalists and two builds per policy and collector. See [production timing](Registers/Results/CombinedComparison.csv), [linked x64 registers](Registers/Results/Registers.csv) and [the disassembly](Registers/Results/Native.asm.txt).

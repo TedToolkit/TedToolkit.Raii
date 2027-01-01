@@ -23,6 +23,10 @@ internal static partial class Program
             Console.WriteLine($"{DateTime.Now:HH:mm:ss} {step}");
             switch (step)
             {
+#if HOT_RANGE
+                case "hot": Hot(dir,subjects,12); break;
+                case "matched": Hot(dir,subjects,24); break;
+#endif
 #if FIRST_ITEM
                 case "split": Split(dir, subjects, 12); break;
                 case "sizes": Split(dir, subjects, 32); break;
