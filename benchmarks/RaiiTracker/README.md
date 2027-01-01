@@ -1,6 +1,8 @@
 # RaiiTracker performance and lifetime checks
 
-The [first registration study](FirstItem/README.md) compares 29 variants, two fallback experiments and the production implementation. See [independent Native AOT executables](FirstItem/Results/ShippingSummary.csv), [A/A controls and timings](FirstItem/Results/Comparison.csv) and [paired BenchmarkDotNet results](FirstItem/Results/Bench/Paired.csv).
+The [Native AOT range study](CompactRange/README.md) compares 28 candidates and two extra combinations with C4. See [independent dual builds](CompactRange/Results/IsolatedRank.csv), [production timing and A/A controls](CompactRange/Results/ShippingComparison.csv) and [linked code sizes](CompactRange/Results/LinkedCode.csv).
+
+The [first registration study](FirstItem/README.md) compares 29 variants, two fallback experiments and the frozen C4 implementation. See [independent Native AOT executables](FirstItem/Results/ShippingSummary.csv), [A/A controls and timings](FirstItem/Results/Comparison.csv) and [paired BenchmarkDotNet results](FirstItem/Results/Bench/Paired.csv).
 
 The [cache sizing comparison](HintLayout/README.md) evaluates 28 ways to preserve the first allocation hint while reusing warm weak handles. See [fresh-process registration](HintLayout/Results/Trials.csv), [stack references and machine code](HintLayout/Results/FinalCode.csv) and [paired BenchmarkDotNet results](HintLayout/Results/Bench/Paired.csv).
 

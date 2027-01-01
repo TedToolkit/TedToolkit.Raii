@@ -2,4 +2,5 @@
   <PropertyGroup><TargetFrameworks>net11.0</TargetFrameworks></PropertyGroup>
   <ItemGroup><PackageReference Include="BenchmarkDotNet" /></ItemGroup>
   <ItemGroup><Compile Include="../../HintLayout/Analysis/Code.cs;../../HintLayout/Analysis/Validation.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../CompactRange/Compare.cs" /></ItemGroup>
 </Project>

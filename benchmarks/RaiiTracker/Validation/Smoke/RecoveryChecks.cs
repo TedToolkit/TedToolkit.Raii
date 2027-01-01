@@ -7,11 +7,38 @@ internal static class RecoveryChecks
     {
         await Reenter(false);
         await Reenter(true);
+        await ScanAndAppend(32);
+        await ScanAndAppend(64);
         foreach (var n in new[] { 0, 1, 2, 15, 31, 32, 33, 63 })
             await DeferredPrefix(n);
         using var first = new Probe();
         using var bad = new Probe();
         await Retry(first, bad);
+    }
+
+    private static async Task ScanAndAppend(int threshold)
+    {
+        using var probe = new Probe();
+        using var nested = new Probe();
+        using var outer = RaiiGuard.Defer(static () => { });
+        await using var last = AsyncRaiiGuard.Defer(static () => default);
+        var items = new IRaiiGuard[threshold];
+        for (int i = 0; i < items.Length - 1; i++) items[i] = RaiiGuard.Defer(static () => { });
+        items[^1] = probe;
+        await using (var owner = new RaiiTracker(false))
+        {
+            owner.TrackRange(items);
+            ((RaiiGuard)items[0]).Dispose();
+            probe.OnRead = () =>
+            {
+                probe.OnRead = null;
+                owner.TrackRange(nested);
+            };
+            if (!owner.TryTrackRange([owner, items[0], outer, last], out int count) || count != 4)
+                throw new Exception("Wrong progress after compaction");
+        }
+        if (!nested.IsDisposed || !outer.IsDisposed || !last.IsDisposed || items.Any(g => !g.IsDisposed))
+            throw new Exception("Compaction lost a registration");
     }
 
     private static async Task DeferredPrefix(int n)

@@ -6,6 +6,23 @@ if (args.Contains("native") && RuntimeFeature.IsDynamicCodeSupported)
     throw new Exception("Expected native executable");
 
 await RecoveryChecks.Run();
+{
+    var closed = new RaiiTracker(false);
+    await closed.DisposeAsync();
+    // Deliberately exercise validation precedence after disposal.
+#pragma warning disable TAL002
+    int processed = -1;
+    try
+    {
+        closed.TryTrackRange([new Invalid()], out processed);
+        throw new Exception("Inactive tracker hid an invalid guard");
+    }
+    catch (ArgumentException ex) when (ex.ParamName == "guards" && processed == 0) { }
+    using var live = new Child();
+    if (closed.TryTrackRange([live, new Invalid()], out processed) || processed != 0 || live.IsDisposed)
+        throw new Exception("Inactive tracker examined a later guard");
+#pragma warning restore TAL002
+}
 List<int> trace = [];
 using var a = RaiiGuard.Defer(trace, static list => list.Add(1));
 await using var b = AsyncRaiiGuard.Defer(trace, static async list =>

@@ -1,6 +1,8 @@
 # First registration and Native AOT dispatch
 
-[Source](../../../src/TedToolkit.Raii/RaiiTracker.cs) · [Candidate screen](Results/ScreenSummary.csv) · [Isolated builds](Results/IsolatedSummary.csv) · [Five-process selection](Results/ConfirmSummary.csv) · [Production comparison](Results/Comparison.csv)
+[Frozen C4 source](../CompactRange/C4.cs.txt) · [Candidate screen](Results/ScreenSummary.csv) · [Isolated builds](Results/IsolatedSummary.csv) · [Five-process selection](Results/ConfirmSummary.csv) · [Production comparison](Results/Comparison.csv)
+
+This study preserves the implementation at 449ef12. See the [dual-build range comparison](../CompactRange/README.md) for the next iteration.
 
 ## Decision
 

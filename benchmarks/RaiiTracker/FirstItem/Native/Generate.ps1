@@ -6,6 +6,10 @@ $lf=[char]10
 function Read-Body($file){(Get-Content "$PSScriptRoot/$file" -Raw).ReplaceLineEndings("$lf")}
 . "$PSScriptRoot/../../LifetimeCost/Native/Shared.ps1"
 $base=Read-Body 'Mix1.cs.txt'
+if($env:RAII_COMPACT -eq '1'){
+    . "$PSScriptRoot/../../CompactRange/Generate.ps1"
+    return
+}
 
 function Set-Rent($s,$variant){
     $old=Segment $s '            if (index == 0 && _handles.Length == 0)' '            if (index == _handles.Length)'
@@ -308,7 +312,7 @@ function New-Variant($key){
         '^Legacy$' {Read-Body '../../LifetimeCost/Native/Before.cs.txt';break}
         '^Package$' {
             if($env:RAII_FIRST_SCREEN -eq '1'){$base}
-            else{Read-Body '../../../../src/TedToolkit.Raii/RaiiTracker.cs'}
+            else{Read-Body '../../CompactRange/C4.cs.txt'}
             break
         }
         '^A' {Set-Rent $base $key;break}

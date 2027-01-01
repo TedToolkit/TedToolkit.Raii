@@ -12,6 +12,51 @@ namespace TedToolkit.Raii.Tests.Recovery;
 public sealed class TrackerRecoveryTests
 {
     [Test]
+    [Arguments(32, false)]
+    [Arguments(32, true)]
+    [Arguments(64, false)]
+    [Arguments(64, true)]
+    public async Task Range_Uses_The_Post_Scan_Insert_Position(int threshold, bool leaveHole)
+    {
+        await using var owner = new RaiiTracker(false);
+        using var probe = new Child<int>();
+        using var skipped = new Child<byte>();
+        var order = new List<int>();
+        using var nested = RaiiGuard.Defer(() => order.Add(1));
+        using var outer = RaiiGuard.Defer(() => order.Add(2));
+        await using var last = AsyncRaiiGuard.Defer(() =>
+        {
+            order.Add(3);
+            return default;
+        });
+        var items = new IRaiiGuard[threshold];
+        for (var i = 0; i < threshold - 1; i++)
+        {
+            items[i] = RaiiGuard.Defer(static () => { });
+        }
+
+        items[^1] = probe;
+        owner.TrackRange(items);
+        if (leaveHole)
+        {
+            ((RaiiGuard)items[0]).Dispose();
+        }
+
+        skipped.Dispose();
+        probe.Read = () =>
+        {
+            probe.Read = null;
+            owner.TrackRange(nested);
+        };
+
+        var ok = owner.TryTrackRange([owner, skipped, outer, last,], out var count);
+        await owner.DisposeAsync();
+        await Assert.That((ok, count)).IsEqualTo((true, 4));
+        await Assert.That(order.SequenceEqual([3, 2, 1,])).IsTrue();
+        await Assert.That(items.All(item => item.IsDisposed)).IsTrue();
+    }
+
+    [Test]
     [Arguments(1, 4)]
     [Arguments(4, 4)]
     [Arguments(5, 8)]

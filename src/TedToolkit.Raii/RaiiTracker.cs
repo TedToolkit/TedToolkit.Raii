@@ -216,7 +216,7 @@ public sealed class RaiiTracker : AsyncRaiiGuard
             var chunk = guards[..Math.Min(guards.Length, 32)];
             lock (_entries)
             {
-                for (var i = 0; i < chunk.Length; i++)
+                for (var i = 0; i < chunk.Length; i++, processedCount++)
                 {
                     var guard = chunk[i];
                     ArgumentNullException.ThrowIfNull(guard, nameof(guards));
@@ -268,8 +268,6 @@ public sealed class RaiiTracker : AsyncRaiiGuard
                             return false;
                         }
                     }
-
-                    processedCount++;
                 }
             }
 

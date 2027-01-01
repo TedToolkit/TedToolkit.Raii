@@ -3,6 +3,11 @@ using System.Text.RegularExpressions;
 CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
 var (root,stage,dest)=(args[0],args[1],args[2]);
 Directory.CreateDirectory(dest);
+if(stage=="Dual")
+{
+    Dual.Report(dest,args[3],int.Parse(args[4]));
+    return;
+}
 StreamWriter Csv(string name,string columns)
 {
     var writer=File.CreateText(Path.Combine(dest,stage+name+".csv"));
@@ -64,7 +69,7 @@ void Compare(IEnumerable<Row> source,string mode,int trial,bool paired,int round
     }
 }
 
-if(stage is "Isolated" or "Confirm" or "Shipping")
+if(stage is "Isolated" or "Confirm" or "Shipping" or "Fresh")
 {
     using var footprint=Csv("Memory","trial,mode,id,ownerBytes,heap,workingSet,privateBytes,rangeBytes,trackerBytes,rangeHash,sha256");
     foreach(var trialDir in Directory.GetDirectories(Path.Combine(root,stage)).Order())
@@ -75,7 +80,7 @@ if(stage is "Isolated" or "Confirm" or "Shipping")
         foreach(var folder in Directory.GetDirectories(Path.Combine(trialDir,gc)).Order())
         {
             var id=Path.GetFileName(folder);
-            var source=stage=="Shipping"&&id!="Package"?args[3]:root;
+            var source=(stage is "Shipping" or "Fresh") && id is not ("Package" or "Replica") ? args[3] : root;
             var pub=Path.Combine(source,"single",id,"net11.0",gc,"native");
             var hash=File.ReadAllText(Path.Combine(pub,"native.hash")).Trim();
             var mem=File.ReadAllText(Path.Combine(folder,"memory.csv")).Trim().Split(',');
